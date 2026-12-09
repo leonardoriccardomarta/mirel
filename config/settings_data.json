@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "current": {
     "color_sale": "#9B2C2C",
@@ -15,13 +24,20 @@
     "enable_bottom_nav": true,
     "section_spacing": "default",
     "card_image_ratio": "portrait",
+    "show_card_secondary_image": true,
     "show_card_vendor": true,
+    "show_card_metadata": true,
+    "show_card_swatches": true,
+    "card_swatch_options": "Color, Colour, Shade, Tint, Texture, Finish",
+    "card_swatch_colors": "",
     "button_style": "solid",
     "button_radius": 4,
     "button_text_case": "uppercase",
     "button_letter_spacing": 8,
     "free_shipping_threshold": 60,
-    "content_for_index": [],
+    "enable_cart_upsell": true,
+    "enable_order_note": true,
+    "favicon": "shopify://shop_images/lumea-lab-favicon-96.png",
     "sections": {
       "mobile-nav": {
         "type": "mobile-nav",
@@ -42,63 +58,57 @@
         }
       }
     },
-    "enable_cart_upsell": true,
-    "enable_order_note": true,
+    "content_for_index": [],
     "color_schemes": {
       "scheme-1": {
         "settings": {
-          "background": "#FAF9F5",
-          "surface": "#F2EFE9",
+          "background": "#faf9f5",
+          "surface": "#f2efe9",
           "text": "#161615",
-          "muted": "#5A5852",
-          "border": "#DAD6CB",
-          "accent": "#3D5A4C",
-          "accent_hover": "#2F473B",
-          "on_accent": "#FAF9F5"
+          "muted": "#5a5852",
+          "border": "#dad6cb",
+          "accent": "#3d5a4c",
+          "accent_hover": "#2f473b",
+          "on_accent": "#faf9f5"
         }
       },
       "scheme-2": {
         "settings": {
-          "background": "#F2EFE9",
-          "surface": "#FAF9F5",
+          "background": "#f2efe9",
+          "surface": "#faf9f5",
           "text": "#161615",
-          "muted": "#5A5852",
-          "border": "#D2CDC0",
-          "accent": "#3D5A4C",
-          "accent_hover": "#2F473B",
-          "on_accent": "#FAF9F5"
+          "muted": "#5a5852",
+          "border": "#d2cdc0",
+          "accent": "#3d5a4c",
+          "accent_hover": "#2f473b",
+          "on_accent": "#faf9f5"
         }
       },
       "scheme-3": {
         "settings": {
-          "background": "#3D5A4C",
+          "background": "#3d5a4c",
           "surface": "#486656",
-          "text": "#FAF9F5",
-          "muted": "#DCE5DE",
-          "border": "#62806F",
-          "accent": "#FAF9F5",
-          "accent_hover": "#E9E6DC",
-          "on_accent": "#3D5A4C"
+          "text": "#faf9f5",
+          "muted": "#dce5de",
+          "border": "#62806f",
+          "accent": "#faf9f5",
+          "accent_hover": "#e9e6dc",
+          "on_accent": "#3d5a4c"
         }
       },
       "scheme-4": {
         "settings": {
           "background": "#161615",
           "surface": "#232321",
-          "text": "#FAF9F5",
-          "muted": "#B8B5AB",
-          "border": "#3A3935",
-          "accent": "#FAF9F5",
-          "accent_hover": "#E9E6DC",
+          "text": "#faf9f5",
+          "muted": "#b8b5ab",
+          "border": "#3a3935",
+          "accent": "#faf9f5",
+          "accent_hover": "#e9e6dc",
           "on_accent": "#161615"
         }
       }
-    },
-    "show_card_secondary_image": true,
-    "show_card_metadata": true,
-    "show_card_swatches": true,
-    "card_swatch_options": "Color, Colour, Shade, Tint, Texture, Finish",
-    "card_swatch_colors": ""
+    }
   },
   "presets": {
     "Mirel": {
