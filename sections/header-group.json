@@ -27,7 +27,7 @@
         "menu": "main-menu",
         "customer_account_menu": "customer-account-main-menu",
         "enable_mega_menu": true,
-        "show_localization": false
+        "show_localization": true
       }
     }
   },
