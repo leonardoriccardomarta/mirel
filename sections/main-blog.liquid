@@ -1,5 +1,5 @@
 {%- paginate blog.articles by section.settings.articles_per_page -%}
-  <section class="blog page-width">
+  <section class="blog page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}">
     <header class="blog__header">
       <h1 class="blog__title">{{ blog.title }}</h1>
 
@@ -107,6 +107,12 @@
   "tag": "div",
   "class": "section-main-blog",
   "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-1"
+    },
     {
       "type": "range",
       "id": "articles_per_page",

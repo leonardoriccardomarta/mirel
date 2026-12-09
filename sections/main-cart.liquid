@@ -1,5 +1,14 @@
-<section class="cart-page page-width">
-  <h1 class="cart-page__title">{{ 'cart.general.title' | t }}</h1>
+<section class="cart-page page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}">
+  <header class="cart-page__header">
+    <h1 class="cart-page__title">
+      <span>{{ 'cart.general.title' | t }}</span>
+      <span class="cart-drawer__count" data-cart-count>{{ cart.item_count }}</span>
+    </h1>
+    <a class="link link--action cart-page__continue" href="{{ routes.all_products_collection_url }}">
+      {{- 'cart.general.continue_shopping' | t -}}
+      {% render 'icon', name: 'arrow-right' %}
+    </a>
+  </header>
 
   <div
     class="cart-page__content"
@@ -10,63 +19,108 @@
   >
     {%- if cart.item_count == 0 -%}
       <div class="cart-page__empty">
-        <p>{{ 'cart.general.empty' | t }}</p>
+        <p class="h3">{{ 'cart.general.empty' | t }}</p>
         <a class="button button--primary" href="{{ routes.all_products_collection_url }}">
           {{- 'cart.general.continue_shopping' | t -}}
         </a>
       </div>
     {%- else -%}
+      {%- liquid
+        assign shipping_threshold = settings.free_shipping_threshold | times: 100 | round
+        assign shipping_remaining = shipping_threshold | minus: cart.total_price
+        assign shipping_remaining_money = shipping_remaining | money
+        assign shipping_unlocked = false
+        assign shipping_progress = 0
+        if shipping_remaining <= 0
+          assign shipping_unlocked = true
+          assign shipping_remaining_money = 0 | money
+          assign shipping_progress = 1
+        elsif shipping_threshold > 0
+          assign shipping_progress = cart.total_price | times: 1.0 | divided_by: shipping_threshold | round: 4
+        endif
+      -%}
+
       <form action="{{ routes.cart_url }}" method="post" id="CartPageForm" novalidate>
         <p class="form-error" role="alert" data-cart-error hidden></p>
-        {% render 'cart-items', cart: cart, image_size: 400 %}
 
-        <div class="cart-page__footer">
-          <div class="cart-page__summary">
-            {% render 'cart-discounts', cart: cart %}
-
-            <div class="cart-drawer__subtotal">
-              <span>{{ 'cart.general.subtotal' | t }}</span>
-              <span class="cart-drawer__subtotal-value">{{ cart.total_price | money }}</span>
-            </div>
-            {% render 'cart-tax-note' %}
-
-            {%- if settings.enable_order_note -%}
-              <details class="cart-extra" data-cart-extra="note"{% if cart.note != blank %} open{% endif %}>
-                <summary class="cart-extra__summary">
-                  <span>{{ 'cart.general.note_toggle' | t }}</span>
-                  {% render 'icon', name: 'chevron-down' %}
-                </summary>
-                <label class="visually-hidden" for="CartNote">{{ 'cart.general.note_label' | t }}</label>
-                <textarea
-                  class="input cart-note"
-                  id="CartNote"
-                  name="note"
-                  rows="3"
-                  maxlength="500"
-                  placeholder="{{ 'cart.general.note_placeholder' | t }}"
-                  data-cart-note
-                >{{ cart.note | escape }}</textarea>
-              </details>
-            {%- endif -%}
-
-            <noscript>
-              <button class="button button--secondary button--full" type="submit" name="update">
-                {{- 'cart.general.update' | t -}}
-              </button>
-            </noscript>
-            <button class="button button--primary button--full" type="submit" name="checkout">
-              {{- 'cart.general.checkout' | t -}}
-            </button>
-
-            {%- if additional_checkout_buttons -%}
-              {%- comment -%}
-                Accelerated checkout (Shop Pay, Apple Pay, PayPal...). Shopify draws these buttons in its own brand
-                colors; the theme never restyles them.
-              {%- endcomment -%}
-              <div class="cart-page__accelerated">
-                {{ content_for_additional_checkout_buttons }}
+        <div class="cart-page__layout">
+          <div class="cart-page__items">
+            {%- if shipping_threshold > 0 -%}
+              <div
+                class="free-shipping free-shipping--card{% if shipping_unlocked %} is-unlocked{% endif %}"
+                data-free-shipping
+                data-threshold="{{ shipping_threshold }}"
+                data-total="{{ cart.total_price }}"
+                style="--progress: {{ shipping_progress }};"
+              >
+                <p class="free-shipping__message" id="CartPageFreeShippingMessage" data-free-shipping-message>
+                  {%- if shipping_unlocked -%}
+                    {{- 'cart.free_shipping.unlocked' | t -}}
+                  {%- else -%}
+                    {{- 'cart.free_shipping.remaining' | t: amount: shipping_remaining_money -}}
+                  {%- endif -%}
+                </p>
+                <div
+                  class="free-shipping__track"
+                  role="progressbar"
+                  aria-labelledby="CartPageFreeShippingMessage"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="{{ shipping_progress | times: 100 | round }}"
+                  data-free-shipping-track
+                >
+                  <span class="free-shipping__fill"></span>
+                </div>
               </div>
             {%- endif -%}
+
+            {% render 'cart-items', cart: cart, image_size: 400 %}
+          </div>
+
+          <div class="cart-page__footer">
+            <div class="cart-page__summary">
+              {% render 'cart-discounts', cart: cart %}
+              <div class="cart-drawer__subtotal">
+                <span>{{ 'cart.general.subtotal' | t }}</span>
+                <span class="cart-drawer__subtotal-value">{{ cart.total_price | money }}</span>
+              </div>
+              {% render 'cart-tax-note' %}
+
+              {%- if settings.enable_order_note -%}
+                <details class="cart-extra" data-cart-extra="note"{% if cart.note != blank %} open{% endif %}>
+                  <summary class="cart-extra__summary">
+                    <span>{{ 'cart.general.note_toggle' | t }}</span>
+                    {% render 'icon', name: 'chevron-down' %}
+                  </summary>
+                  <label class="visually-hidden" for="CartPageNote">{{ 'cart.general.note_label' | t }}</label>
+                  <textarea
+                    class="input cart-note"
+                    id="CartPageNote"
+                    name="note"
+                    rows="3"
+                    maxlength="500"
+                    placeholder="{{ 'cart.general.note_placeholder' | t }}"
+                    data-cart-note
+                  >{{ cart.note | escape }}</textarea>
+                </details>
+              {%- endif -%}
+
+              <noscript>
+                <button class="button button--secondary button--full" type="submit" name="update">
+                  {{- 'cart.general.update' | t -}}
+                </button>
+              </noscript>
+
+              <button class="button button--primary button--full" type="submit" name="checkout">
+                {{- 'cart.general.checkout' | t -}}
+              </button>
+
+              {%- if additional_checkout_buttons -%}
+                <div class="cart-page__accelerated">
+                  {{ content_for_additional_checkout_buttons }}
+                </div>
+              {%- endif -%}
+            </div>
           </div>
         </div>
       </form>
@@ -87,6 +141,14 @@
   "name": "t:sections.main-cart.name",
   "tag": "div",
   "class": "section-main-cart",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-1"
+    }
+  ],
   "blocks": [
     {
       "type": "@app"

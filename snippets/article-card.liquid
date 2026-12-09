@@ -1,49 +1,58 @@
 {%- comment -%}
-  Blog article card. Like product-card, the whole card is clickable through a stretched link on the title,
-  so there is exactly one tab stop per card.
-
+  Blog article card. Whole card is clickable through a stretched link on the title.
+  Degrades gracefully to a framed editorial text card when the article has no image.
   Accepts:
   - article: {Object} Article object
   - show_image: {Boolean} (optional) Show the featured image
   - show_date: {Boolean} (optional) Show the publish date
   - show_excerpt: {Boolean} (optional) Show a short excerpt
-  - heading_tag: {String} (optional) 'h2' or 'h3' (default); use 'h2' when the cards follow the page's h1 directly
-
-  Usage:
-  {% render 'article-card', article: article, show_image: true, show_date: true, show_excerpt: true %}
+  - heading_tag: {String} (optional) 'h2' or 'h3' (default)
 {%- endcomment -%}
-
-{%- assign title_tag = heading_tag | default: 'h3' -%}
-
-<article class="article-card">
-  {%- if show_image -%}
+{%- liquid
+  assign title_tag = heading_tag | default: 'h3'
+  assign has_media = false
+  if show_image and article.image != blank
+    assign has_media = true
+  endif
+  assign first_tag = article.tags.first
+-%}
+<article class="article-card{% unless has_media %} article-card--text-only{% endunless %}">
+  {%- if has_media -%}
     <div class="article-card__media">
-      {%- if article.image -%}
-        {{
-          article.image
-          | image_url: width: 1200
-          | image_tag:
-            loading: 'lazy',
-            sizes: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw',
-            widths: '400, 600, 800, 1000, 1200',
-            class: 'article-card__image'
-        }}
-      {%- else -%}
-        {{ 'image' | placeholder_svg_tag: 'article-card__image placeholder' }}
-      {%- endif -%}
+      {{
+        article.image
+        | image_url: width: 1200
+        | image_tag:
+          loading: 'lazy',
+          sizes: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw',
+          widths: '400, 600, 800, 1000, 1200',
+          class: 'article-card__image'
+      }}
     </div>
   {%- endif -%}
-
   <div class="article-card__info">
-    {%- if show_date -%}
-      <p class="eyebrow article-card__date">{{ article.published_at | time_tag: format: 'date' }}</p>
+    {%- if show_date or first_tag != blank -%}
+      <p class="eyebrow article-card__date">
+        {%- if first_tag != blank -%}
+          <span>{{ first_tag | escape }}</span>
+        {%- endif -%}
+        {%- if first_tag != blank and show_date -%}
+          <span aria-hidden="true"> &middot; </span>
+        {%- endif -%}
+        {%- if show_date -%}
+          {{- article.published_at | time_tag: format: 'date' -}}
+        {%- endif -%}
+      </p>
     {%- endif -%}
     <{{ title_tag }} class="article-card__title h3">
-      <a class="article-card__link" href="{{ article.url }}">{{ article.title }}</a>
+      <a class="article-card__link" href="{{ article.url }}">{{ article.title | escape }}</a>
     </{{ title_tag }}>
     {%- if show_excerpt -%}
       <p class="article-card__excerpt">{{ article.excerpt_or_content | strip_html | truncatewords: 28 }}</p>
     {%- endif -%}
-    <span class="article-card__more link" aria-hidden="true">{{ 'blogs.general.read_more' | t }}</span>
+    <span class="article-card__more link link--action" aria-hidden="true">
+      {{- 'blogs.general.read_more' | t -}}
+      {% render 'icon', name: 'arrow-right' %}
+    </span>
   </div>
 </article>

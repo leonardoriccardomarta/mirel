@@ -92,7 +92,7 @@
             data-focus-id="remove-{{ item.key }}"
           >
             {{- 'cart.general.remove' | t -}}
-            <span class="visually-hidden">{{ item.product.title }}</span>
+            <span class="visually-hidden"> {{ item.product.title | escape }}</span>
           </a>
         </div>
       </div>

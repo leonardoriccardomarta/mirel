@@ -1,7 +1,8 @@
 {%- paginate collections by section.settings.collections_per_page -%}
-  <section class="collection-list page-width">
-    <h1 class="collection-list__title">{{ 'collections.list.title' | t }}</h1>
-
+  <section class="collection-list page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}">
+    <header class="collection-list__header">
+      <h1 class="collection-list__title">{{ 'collections.list.title' | t }}</h1>
+    </header>
     {%- if collections.size > 0 -%}
       <ul class="collection-grid" role="list">
         {%- for collection in collections -%}
@@ -36,9 +37,10 @@
         {%- endfor -%}
       </ul>
     {%- else -%}
-      <p class="collection-list__empty">{{ 'collections.list.empty' | t }}</p>
+      <div class="product-grid__empty">
+        <p class="product-grid__empty-text">{{ 'collections.list.empty' | t }}</p>
+      </div>
     {%- endif -%}
-
     {%- for block in section.blocks -%}
       {%- if block.type == '@app' -%}
         {% render block %}
@@ -46,7 +48,6 @@
         <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
       {%- endif -%}
     {%- endfor -%}
-
     {%- if paginate.pages > 1 -%}
       {% render 'pagination', paginate: paginate %}
     {%- endif -%}
@@ -59,6 +60,12 @@
   "tag": "div",
   "class": "section-main-list-collections",
   "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-1"
+    },
     {
       "type": "range",
       "id": "collections_per_page",

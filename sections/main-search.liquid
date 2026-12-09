@@ -23,14 +23,15 @@
 -%}
 
 {%- paginate search.results by 12 -%}
-  {%- comment -%}
-    data-collection / data-collection-results make this page use the same in-place filtering and sorting script as
-    the collection page (theme.js, CollectionFilters).
-  {%- endcomment -%}
-  <section class="search page-width" data-collection data-section-id="{{ section.id }}">
-    <h1 class="search__title">{{ 'search.title' | t }}</h1>
-
-    {% render 'predictive-search', input_id: 'SearchInput', terms: search.terms %}
+  <section
+    class="search page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}"
+    data-collection
+    data-section-id="{{ section.id }}"
+  >
+    <header class="search__header">
+      <h1 class="search__title">{{ 'search.title' | t }}</h1>
+      {% render 'predictive-search', input_id: 'SearchInput', terms: search.terms %}
+    </header>
 
     {%- if search.performed -%}
       <div class="collection__layout{% if filters_enabled %} has-filters{% endif %}">
@@ -60,7 +61,6 @@
                 {%- if active_count > 0 %} ({{ active_count }}){% endif -%}
               </button>
             {%- endif -%}
-
             <p class="collection__count search__count" role="status" data-collection-count>
               {%- if search.results_count == 0 -%}
                 {{- 'search.no_results' | t: terms: search.terms -}}
@@ -68,7 +68,6 @@
                 {{- 'search.results_count' | t: count: search.results_count, terms: search.terms -}}
               {%- endif -%}
             </p>
-
             {%- if section.settings.enable_sort and search.results_count > 1 and search.sort_options.size > 0 -%}
               <div class="collection__sort">
                 <label class="collection__sort-label" for="SortBy-{{ section.id }}">{{ 'collections.sorting.label' | t }}</label>
@@ -92,18 +91,50 @@
               {%- for item in search.results -%}
                 <li class="product-grid__item">
                   {%- if item.object_type == 'product' -%}
-                    {% render 'product-card', product: item, heading_tag: 'h2' %}
+                    {% render 'product-card',
+                      product: item,
+                      heading_tag: 'h2',
+                      show_quick_add: section.settings.enable_quick_add
+                    %}
                   {%- else -%}
-                    <a class="search__result-link" href="{{ item.url }}">{{ item.title }}</a>
+                    {%- liquid
+                      if item.object_type == 'article'
+                        assign result_type_label = 'search.predictive.type_article' | t
+                        assign result_excerpt = item.excerpt_or_content | strip_html | truncatewords: 24
+                      else
+                        assign result_type_label = 'search.predictive.type_page' | t
+                        assign result_excerpt = item.content | strip_html | truncatewords: 24
+                      endif
+                    -%}
+                    <article class="search-card">
+                      <p class="eyebrow search-card__type">{{ result_type_label }}</p>
+                      <h2 class="search-card__title h3">
+                        <a class="search-card__link" href="{{ item.url }}">{{ item.title | escape }}</a>
+                      </h2>
+                      {%- if result_excerpt != blank -%}
+                        <p class="search-card__excerpt">{{ result_excerpt }}</p>
+                      {%- endif -%}
+                      <span class="search-card__more link link--action" aria-hidden="true">
+                        {{- 'blogs.general.read_more' | t -}}
+                        {% render 'icon', name: 'arrow-right' %}
+                      </span>
+                    </article>
                   {%- endif -%}
                 </li>
               {%- endfor -%}
             </ul>
-          {%- elsif active_count > 0 -%}
+          {%- else -%}
             <div class="product-grid__empty">
-              <a class="button button--secondary" href="{{ clear_url }}" data-filter-link>
-                {{- 'collections.filters.clear_all' | t -}}
-              </a>
+              <p class="product-grid__empty-text">{{ 'search.no_results' | t: terms: search.terms }}</p>
+              {%- if active_count > 0 -%}
+                <a class="button button--secondary" href="{{ clear_url }}" data-filter-link>
+                  {{- 'collections.filters.clear_all' | t -}}
+                </a>
+              {%- else -%}
+                <a class="button button--secondary" href="{{ routes.all_products_collection_url }}">
+                  {{- 'cart.general.continue_shopping' | t -}}
+                </a>
+              {%- endif -%}
             </div>
           {%- endif -%}
 
@@ -131,6 +162,12 @@
   "class": "section-main-search",
   "settings": [
     {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-1"
+    },
+    {
       "type": "checkbox",
       "id": "enable_sort",
       "label": "t:sections.main-search.settings.enable_sort.label",
@@ -141,6 +178,12 @@
       "id": "enable_filtering",
       "label": "t:sections.main-search.settings.enable_filtering.label",
       "info": "t:sections.main-search.settings.enable_filtering.info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_add",
+      "label": "t:sections.main-collection.settings.enable_quick_add.label",
       "default": true
     }
   ],

@@ -2,17 +2,12 @@
   Off-canvas cart drawer. Bottom sheet on mobile (thumb zone), right-hand panel from 750px.
   Opened/closed by theme.js (data-panel-*). Re-rendered with the Section Rendering API: only the
   [data-cart-refresh] region is swapped, so the open state and focus trap survive updates.
-  Shows a free shipping progress bar driven by settings.free_shipping_threshold, product suggestions (cart-upsell),
-  the discounts already applied and an order note, all without leaving the drawer.
-
   Accepts:
   - section_id: {String} Id of the cart-drawer section (needed for the Section Rendering API)
   - routine_collection: {Object} (optional) Collection used by the "Complete your routine" cross-sell
-
   Usage:
   {% render 'cart-drawer', section_id: section.id, routine_collection: section.settings.routine_collection %}
 {%- endcomment -%}
-
 <div
   id="CartDrawer"
   class="cart-drawer"
@@ -21,7 +16,6 @@
   inert
 >
   <div class="cart-drawer__overlay" data-panel-close></div>
-
   <div
     class="cart-drawer__panel"
     role="dialog"
@@ -32,8 +26,8 @@
   >
     <div class="cart-drawer__header">
       <h2 class="cart-drawer__title h3" id="CartDrawerHeading">
-        {{ 'cart.general.title' | t }}
-        <span class="cart-drawer__count">(<span data-cart-count>{{ cart.item_count }}</span>)</span>
+        <span>{{ 'cart.general.title' | t }}</span>
+        <span class="cart-drawer__count" data-cart-count>{{ cart.item_count }}</span>
       </h2>
       <button class="icon-button" type="button" data-panel-close data-autofocus>
         <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
@@ -51,15 +45,11 @@
       {%- if cart.item_count == 0 -%}
         <div class="cart-drawer__empty">
           <p class="h3">{{ 'cart.general.empty' | t }}</p>
-          <a class="button button--secondary" href="{{ routes.all_products_collection_url }}">
+          <a class="button button--primary" href="{{ routes.all_products_collection_url }}">
             {{- 'cart.general.continue_shopping' | t -}}
           </a>
         </div>
       {%- else -%}
-        {%- comment -%}
-          Free shipping progress. Amounts are in minor units (cents), like cart.total_price.
-          theme.js re-reads data-threshold / data-total after every cart update to animate the fill and rewrite the message.
-        {%- endcomment -%}
         {%- liquid
           assign shipping_threshold = settings.free_shipping_threshold | times: 100 | round
           assign shipping_remaining = shipping_threshold | minus: cart.total_price
@@ -106,13 +96,11 @@
         <div class="cart-drawer__body">
           <p class="form-error" role="alert" data-cart-error hidden></p>
           {% render 'cart-items', cart: cart %}
-
           {% render 'cart-upsell', section_id: section_id, routine_collection: routine_collection %}
         </div>
 
         <div class="cart-drawer__footer">
           {% render 'cart-discounts', cart: cart %}
-
           <div class="cart-drawer__subtotal">
             <span>{{ 'cart.general.subtotal' | t }}</span>
             <span class="cart-drawer__subtotal-value">{{ cart.total_price | money }}</span>
@@ -121,10 +109,6 @@
 
           <form action="{{ routes.cart_url }}" method="post" novalidate data-cart-checkout-form>
             {%- if settings.enable_order_note -%}
-              {%- comment -%}
-                The textarea lives inside the checkout form, so the note travels with the checkout request even if the
-                autosave (theme.js, /cart/update.js) has not finished yet.
-              {%- endcomment -%}
               <details class="cart-extra" data-cart-extra="note"{% if cart.note != blank %} open{% endif %}>
                 <summary class="cart-extra__summary">
                   <span>{{ 'cart.general.note_toggle' | t }}</span>
@@ -151,7 +135,11 @@
               {{- 'cart.general.checkout' | t -}}
             </button>
           </form>
-          <a class="cart-drawer__view-cart link" href="{{ routes.cart_url }}">{{ 'cart.general.view_cart' | t }}</a>
+
+          <a class="cart-drawer__view-cart link link--action" href="{{ routes.cart_url }}">
+            {{- 'cart.general.view_cart' | t -}}
+            {% render 'icon', name: 'arrow-right' %}
+          </a>
         </div>
       {%- endif -%}
     </div>

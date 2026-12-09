@@ -355,7 +355,11 @@
       "post_comment": "Post comment",
       "moderation_notice": "Comments must be approved before they are published.",
       "comment_posted": "Your comment was posted successfully. Thank you!",
-      "comment_moderated": "Thank you! Your comment will appear once it has been approved."
+      "comment_moderated": "Thank you! Your comment will appear once it has been approved.",
+      "reading_time": {
+        "one": "{{ count }} min read",
+        "other": "{{ count }} min read"
+      }
     }
   },
   "contact": {

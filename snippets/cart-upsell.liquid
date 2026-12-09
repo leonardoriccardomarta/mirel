@@ -49,18 +49,22 @@
       {%- if in_cart == false and candidate.available and upsell_shown < 2 -%}
         {%- assign upsell_shown = upsell_shown | plus: 1 -%}
         <li class="cart-routine__item">
-          {%- if candidate.featured_image -%}
-            {{
-              candidate.featured_image
-              | image_url: width: 240
-              | image_tag:
-                loading: 'lazy',
-                sizes: '64px',
-                widths: '64, 128, 192',
-                alt: '',
-                class: 'cart-routine__image'
-            }}
-          {%- endif -%}
+          <a class="cart-routine__media" href="{{ candidate.url }}" tabindex="-1" aria-hidden="true">
+            {%- if candidate.featured_image -%}
+              {{
+                candidate.featured_image
+                | image_url: width: 240
+                | image_tag:
+                  loading: 'lazy',
+                  sizes: '56px',
+                  widths: '64, 128, 192',
+                  alt: '',
+                  class: 'cart-routine__image'
+              }}
+            {%- else -%}
+              {{ 'product-1' | placeholder_svg_tag: 'cart-routine__image placeholder' }}
+            {%- endif -%}
+          </a>
           <div class="cart-routine__info">
             <a class="cart-routine__name" href="{{ candidate.url }}">{{ candidate.title }}</a>
             {% render 'price', product: candidate %}
@@ -72,13 +76,13 @@
               data-quick-add
               data-variant-id="{{ candidate.selected_or_first_available_variant.id }}"
             >
-              {{- 'cart.routine.add' | t -}}
-              <span class="visually-hidden">{{ candidate.title }}</span>
+              <span aria-hidden="true">+ </span>{{- 'cart.routine.add' | t -}}
+              <span class="visually-hidden"> {{ candidate.title | escape }}</span>
             </button>
           {%- else -%}
             <a class="button button--small button--secondary" href="{{ candidate.url }}">
               {{- 'cart.routine.choose' | t -}}
-              <span class="visually-hidden">{{ candidate.title }}</span>
+              <span class="visually-hidden"> {{ candidate.title | escape }}</span>
             </a>
           {%- endif -%}
         </li>

@@ -1,4 +1,4 @@
-<section class="not-found page-width">
+<section class="not-found page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}">
   <p class="eyebrow">{{ 'pages.not_found.eyebrow' | t }}</p>
   <h1 class="not-found__title">{{ 'pages.not_found.title' | t }}</h1>
   <p class="not-found__text">{{ 'pages.not_found.text' | t }}</p>
@@ -27,6 +27,14 @@
   "name": "t:sections.main-404.name",
   "tag": "div",
   "class": "section-main-404",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-1"
+    }
+  ],
   "blocks": [
     {
       "type": "@app"

@@ -22,16 +22,16 @@
 -%}
 
 {%- paginate collection.products by section.settings.products_per_page -%}
-  <section class="collection page-width" data-collection data-section-id="{{ section.id }}">
+  <section
+    class="collection page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}"
+    data-collection
+    data-section-id="{{ section.id }}"
+  >
     {%- assign show_image = false -%}
     {%- if section.settings.show_collection_image and collection.image -%}
       {%- assign show_image = true -%}
     {%- endif -%}
 
-    {%- comment -%}
-      Intro: the heading and description, then the collection image. On phones they stack. From 990px, when there is
-      an image, the intro is two columns (text left, the whole image right).
-    {%- endcomment -%}
     <div class="collection__intro{% if show_image %} collection__intro--with-image{% endif %}">
       <header class="collection__header">
         <h1 class="collection__title">{{ collection.title }}</h1>
@@ -39,7 +39,6 @@
           <div class="collection__description rte">{{ collection.description }}</div>
         {%- endif -%}
       </header>
-
       {%- if show_image -%}
         {%- assign collection_image_alt = collection.image.alt | default: collection.title -%}
         <div class="collection__image">
@@ -84,11 +83,9 @@
               {%- if active_count > 0 %} ({{ active_count }}){% endif -%}
             </button>
           {%- endif -%}
-
           <p class="collection__count" role="status" data-collection-count>
             {{- 'collections.general.products_count' | t: count: collection.products_count -}}
           </p>
-
           {%- if section.settings.enable_sort and collection.products_count > 1 -%}
             <div class="collection__sort">
               <label class="collection__sort-label" for="SortBy-{{ section.id }}">{{ 'collections.sorting.label' | t }}</label>
@@ -109,27 +106,23 @@
 
         <ul class="product-grid" role="list">
           {%- for product in collection.products -%}
-            {%- liquid
-              assign card_loading = 'lazy'
-              if forloop.index <= 2
-                assign card_loading = 'eager'
-              endif
-            -%}
             <li class="product-grid__item">
               {% render 'product-card',
                 product: product,
-                loading: card_loading,
                 heading_tag: 'h2',
-                show_quick_add: section.settings.enable_quick_add,
-                open_cart: true
+                show_quick_add: section.settings.enable_quick_add
               %}
             </li>
           {%- else -%}
             <li class="product-grid__empty">
-              <p>{{ 'collections.general.no_products' | t }}</p>
+              <p class="product-grid__empty-text">{{ 'collections.general.no_products' | t }}</p>
               {%- if active_count > 0 -%}
                 <a class="button button--secondary" href="{{ clear_url }}" data-filter-link>
                   {{- 'collections.filters.clear_all' | t -}}
+                </a>
+              {%- else -%}
+                <a class="button button--secondary" href="{{ routes.all_products_collection_url }}">
+                  {{- 'cart.general.continue_shopping' | t -}}
                 </a>
               {%- endif -%}
             </li>
@@ -158,6 +151,12 @@
   "tag": "div",
   "class": "section-main-collection",
   "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-1"
+    },
     {
       "type": "range",
       "id": "products_per_page",
