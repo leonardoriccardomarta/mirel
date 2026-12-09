@@ -809,33 +809,58 @@
     return { init };
   })();
 
-  /* ------------------------------------------------------------------ Product gallery (thumbnails, counter, lightbox) */
+  /* ------------------------------------------------------------------ Product gallery (mobile nav, counter, instant lightbox) */
   const ProductGallery = (() => {
     const pad = (n) => String(n).padStart(2, '0');
+    let lightboxRequestId = 0;
+
+    const getSlides = (section) => {
+      const gallery = section?.querySelector('[data-gallery-list]');
+      return gallery ? [...gallery.children] : [];
+    };
 
     const syncActive = (section, mediaId, indexFallback) => {
       if (!section) return;
-      const thumbs = [...section.querySelectorAll('[data-gallery-thumb]')];
+      const slides = getSlides(section);
       let activeIndex = typeof indexFallback === 'number' ? indexFallback : 0;
-      thumbs.forEach((btn, idx) => {
-        const match = mediaId ? btn.dataset.galleryThumb === String(mediaId) : idx === activeIndex;
-        if (match) {
-          btn.setAttribute('aria-current', 'true');
-          activeIndex = idx;
-        } else {
-          btn.removeAttribute('aria-current');
-        }
-      });
+      if (mediaId && slides.length) {
+        const matchedIndex = slides.findIndex((el) => el.dataset.mediaId === String(mediaId));
+        if (matchedIndex >= 0) activeIndex = matchedIndex;
+      }
+      section.dataset.galleryActiveIndex = String(activeIndex);
       const currentEl = section.querySelector('[data-gallery-current]');
       if (currentEl) currentEl.textContent = pad(activeIndex + 1);
     };
 
+    const stepGallery = (section, delta) => {
+      const gallery = section?.querySelector('[data-gallery-list]');
+      const slides = getSlides(section);
+      if (!gallery || slides.length < 2) return;
+      const current = Number(section.dataset.galleryActiveIndex) || 0;
+      const nextIndex = (current + delta + slides.length) % slides.length;
+      const target = slides[nextIndex];
+      if (!target) return;
+      const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
+      gallery.scrollTo({ left: target.offsetLeft, behavior });
+      syncActive(section, target.dataset.mediaId, nextIndex);
+    };
+
     const getLightboxItems = (section) =>
-      [...section.querySelectorAll('[data-lightbox-open]')].map((btn) => ({
-        src: btn.dataset.lightboxSrc,
-        alt: btn.dataset.lightboxAlt || '',
-        mediaId: btn.dataset.mediaId
-      }));
+      [...section.querySelectorAll('[data-lightbox-open]')].map((btn) => {
+        const slide = btn.closest('.product__gallery-item');
+        const galleryImg = slide?.querySelector('img.product__image');
+        const previewSrc =
+          (galleryImg?.complete && galleryImg.naturalWidth > 0 && (galleryImg.currentSrc || galleryImg.src)) ||
+          galleryImg?.currentSrc ||
+          galleryImg?.src ||
+          '';
+        return {
+          src: btn.dataset.lightboxSrc,
+          previewSrc,
+          alt: btn.dataset.lightboxAlt || galleryImg?.alt || '',
+          mediaId: btn.dataset.mediaId
+        };
+      });
 
     const renderLightbox = (dialog, items, index) => {
       if (!items.length) return;
@@ -848,10 +873,34 @@
         if (!img) {
           img = document.createElement('img');
           img.className = 'product-lightbox__image';
+          img.decoding = 'sync';
+          img.loading = 'eager';
           host.append(img);
         }
-        img.src = item.src;
+        // Paint the already-decoded gallery image synchronously on frame 1 so the modal never opens empty or delayed
+        const immediateSrc = item.previewSrc || item.src;
         img.alt = item.alt;
+        if (img.src !== immediateSrc) img.src = immediateSrc;
+
+        const reqToken = String(++lightboxRequestId);
+        dialog.dataset.lightboxReq = reqToken;
+
+        // Upgrade silently in the background to the full 2400px master once decoded
+        if (item.src && item.src !== immediateSrc) {
+          const hiRes = new Image();
+          hiRes.decoding = 'async';
+          hiRes.src = item.src;
+          const applyHiRes = () => {
+            if (dialog.dataset.lightboxReq === reqToken && dialog.open) {
+              img.src = item.src;
+            }
+          };
+          if (typeof hiRes.decode === 'function') {
+            hiRes.decode().then(applyHiRes).catch(() => {});
+          } else {
+            hiRes.onload = applyHiRes;
+          }
+        }
       }
       const counter = dialog.querySelector('[data-lightbox-counter]');
       if (counter) counter.textContent = `${pad(safeIndex + 1)} / ${pad(items.length)}`;
@@ -861,38 +910,35 @@
       });
     };
 
+    const openLightboxForButton = (zoomBtn) => {
+      const section = zoomBtn.closest('[data-product-section]');
+      const dialog = section?.querySelector('[data-product-lightbox]');
+      if (!dialog || typeof dialog.showModal !== 'function') return;
+      const items = getLightboxItems(section);
+      const startIndex = Math.max(0, items.findIndex((i) => i.mediaId === zoomBtn.dataset.mediaId));
+      renderLightbox(dialog, items, startIndex);
+      dialog.showModal();
+    };
+
     const init = () => {
       document.addEventListener('click', (event) => {
-        // Thumbnail navigation (mobile carousel & desktop stacked grid)
-        const thumb = event.target.closest('[data-gallery-thumb]');
-        if (thumb) {
-          const section = thumb.closest('[data-product-section]');
-          const gallery = section?.querySelector('[data-gallery-list]');
-          const mediaId = thumb.dataset.galleryThumb;
-          const slide = gallery?.querySelector(`[data-media-id="${mediaId}"]`);
-          if (gallery && slide) {
-            const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
-            if (window.matchMedia('(min-width: 990px)').matches) {
-              slide.scrollIntoView({ behavior, block: 'nearest' });
-            } else {
-              gallery.scrollTo({ left: slide.offsetLeft, behavior });
-            }
-            const slides = [...gallery.children];
-            syncActive(section, mediaId, Math.max(0, slides.indexOf(slide)));
-          }
+        // Mobile prev / next gallery navigation
+        const stepPrev = event.target.closest('[data-gallery-prev]');
+        const stepNext = event.target.closest('[data-gallery-next]');
+        if (stepPrev || stepNext) {
+          const section = (stepPrev || stepNext).closest('[data-product-section]');
+          stepGallery(section, stepNext ? 1 : -1);
           return;
         }
 
-        // Lightbox open
-        const zoomBtn = event.target.closest('[data-lightbox-open]');
+        // Lightbox open via zoom trigger button or clicking the gallery image directly
+        const zoomBtn =
+          event.target.closest('[data-lightbox-open]') ||
+          (event.target.matches('.product__image')
+            ? event.target.closest('.product__gallery-item')?.querySelector('[data-lightbox-open]')
+            : null);
         if (zoomBtn) {
-          const section = zoomBtn.closest('[data-product-section]');
-          const dialog = section?.querySelector('[data-product-lightbox]');
-          if (!dialog || typeof dialog.showModal !== 'function') return;
-          const items = getLightboxItems(section);
-          const startIndex = Math.max(0, items.findIndex((i) => i.mediaId === zoomBtn.dataset.mediaId));
-          renderLightbox(dialog, items, startIndex);
-          dialog.showModal();
+          openLightboxForButton(zoomBtn);
           return;
         }
 

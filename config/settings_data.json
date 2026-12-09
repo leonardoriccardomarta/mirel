@@ -28,7 +28,6 @@
     "free_shipping_threshold": 60,
     "enable_cart_upsell": true,
     "enable_order_note": true,
-    "favicon": "shopify://shop_images/lumea-lab-favicon-96.png",
     "sections": {
       "mobile-nav": {
         "type": "mobile-nav",
@@ -45,7 +44,7 @@
       "cart-drawer": {
         "type": "cart-drawer",
         "settings": {
-          "routine_collection": "serums-and-treatments"
+          "routine_collection": ""
         }
       }
     },

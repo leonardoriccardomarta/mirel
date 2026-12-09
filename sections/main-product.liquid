@@ -183,70 +183,31 @@
         </ul>
       </div>
 
-      {%- if section.settings.show_gallery_thumbnails and media_count > 1 -%}
-        <div class="product__gallery-nav">
-          <ul class="product__thumbs" role="list" aria-label="{{ 'products.product.thumbnails_label' | t }}" data-gallery-thumbs>
-            {%- if lead_position > 0 -%}
-              <li class="product__thumb-item">
-                <button
-                  class="product__thumb"
-                  type="button"
-                  aria-current="true"
-                  aria-label="{{ 'products.product.select_media' | t: index: 1, total: media_count | escape }}"
-                  data-gallery-thumb="{{ lead_media.id }}"
-                >
-                  {{
-                    lead_media.preview_image
-                    | image_url: width: 180
-                    | image_tag:
-                      loading: 'lazy',
-                      widths: '90, 180',
-                      sizes: '64px',
-                      alt: '',
-                      class: 'product__thumb-image'
-                  }}
-                </button>
-              </li>
-            {%- endif -%}
-            {%- assign thumb_index = 0 -%}
-            {%- if lead_position > 0 -%}
-              {%- assign thumb_index = 1 -%}
-            {%- endif -%}
-            {%- for media in product.media -%}
-              {%- if forloop.index == lead_position -%}
-                {%- continue -%}
-              {%- endif -%}
-              {%- assign thumb_index = thumb_index | plus: 1 -%}
-              <li class="product__thumb-item">
-                <button
-                  class="product__thumb"
-                  type="button"
-                  {% if thumb_index == 1 %}
-                    aria-current="true"
-                  {% endif %}
-                  aria-label="{{ 'products.product.select_media' | t: index: thumb_index, total: media_count | escape }}"
-                  data-gallery-thumb="{{ media.id }}"
-                >
-                  {{
-                    media.preview_image
-                    | image_url: width: 180
-                    | image_tag:
-                      loading: 'lazy',
-                      widths: '90, 180',
-                      sizes: '64px',
-                      alt: '',
-                      class: 'product__thumb-image'
-                  }}
-                </button>
-              </li>
-            {%- endfor -%}
-          </ul>
+      {%- if media_count > 1 -%}
+        <div class="product__gallery-nav" aria-label="{{ 'products.product.gallery_label' | t }}">
+          <button
+            class="icon-button product__gallery-step"
+            type="button"
+            aria-label="{{ 'products.product.previous_image' | t }}"
+            data-gallery-prev
+          >
+            {% render 'icon', name: 'chevron-left' %}
+          </button>
 
-          <p class="product__gallery-counter" aria-hidden="true" data-gallery-counter>
+          <p class="product__gallery-counter" aria-live="polite" data-gallery-counter>
             <span data-gallery-current>01</span>
             <span class="product__gallery-counter-sep">/</span>
             <span>{% if media_count < 10 %}0{% endif %}{{ media_count }}</span>
           </p>
+
+          <button
+            class="icon-button product__gallery-step"
+            type="button"
+            aria-label="{{ 'products.product.next_image' | t }}"
+            data-gallery-next
+          >
+            {% render 'icon', name: 'chevron-right' %}
+          </button>
         </div>
       {%- endif -%}
     </div>
@@ -533,7 +494,17 @@
 
           {%- when 'ingredients_accordion' -%}
             {%- liquid
-              assign ingredients_metafield = product.metafields.custom.ingredients | default: product.metafields.custom.inci
+              assign ingredients_metafield = product.metafields.custom.ingredients
+              if ingredients_metafield == blank or ingredients_metafield.value == blank
+                assign ingredients_metafield = product.metafields.custom.inci
+              endif
+              assign has_ingredients_body = false
+              if block.settings.content != blank
+                assign has_ingredients_body = true
+              elsif ingredients_metafield != blank and ingredients_metafield.value != blank
+                assign has_ingredients_body = true
+              endif
+
               assign actives_text = block.settings.key_actives | strip
               if actives_text == blank
                 assign actives_mf = product.metafields.custom.key_actives
@@ -541,13 +512,13 @@
                   if actives_mf.type contains 'list'
                     assign actives_text = actives_mf.value | join: ', '
                   else
-                    assign actives_text = actives_mf.value
+                    assign actives_text = actives_mf.value | strip
                   endif
                 endif
               endif
 
               assign show_ingredients = false
-              if block.settings.content != blank or ingredients_metafield != blank or actives_text != blank
+              if has_ingredients_body or actives_text != blank
                 assign show_ingredients = true
               endif
             -%}
@@ -571,16 +542,15 @@
                 </summary>
                 <div class="accordion__content">
                   {%- if actives_text != blank -%}
-                    <div class="product__actives">
-                      <p class="product__detail-label">{{ 'products.product.key_actives' | t }}</p>
-                      <p class="product__actives-text">{{ actives_text | escape }}</p>
-                    </div>
+                    <dl class="product__detail-meta">
+                      <div class="product__detail-meta-item">
+                        <dt class="product__detail-label">{{ 'products.product.key_actives' | t }}</dt>
+                        <dd class="product__detail-value">{{ actives_text | escape }}</dd>
+                      </div>
+                    </dl>
                   {%- endif -%}
-                  {%- if block.settings.content != blank or ingredients_metafield != blank -%}
-                    {%- if actives_text != blank -%}
-                      <p class="product__detail-label">{{ 'products.product.full_inci' | t }}</p>
-                    {%- endif -%}
-                    <div class="rte{% if block.settings.use_mono_inci %} product__inci{% endif %}">
+                  {%- if has_ingredients_body -%}
+                    <div class="rte product__detail-body">
                       {%- if block.settings.content != blank -%}
                         {{ block.settings.content }}
                       {%- else -%}
@@ -594,7 +564,17 @@
 
           {%- when 'usage_accordion' -%}
             {%- liquid
-              assign usage_metafield = product.metafields.custom.how_to_use | default: product.metafields.custom.application
+              assign usage_metafield = product.metafields.custom.how_to_use
+              if usage_metafield == blank or usage_metafield.value == blank
+                assign usage_metafield = product.metafields.custom.application
+              endif
+              assign has_usage_body = false
+              if block.settings.content != blank
+                assign has_usage_body = true
+              elsif usage_metafield != blank and usage_metafield.value != blank
+                assign has_usage_body = true
+              endif
+
               assign routine_time_label = ''
               case block.settings.routine_time
                 when 'am'
@@ -609,7 +589,7 @@
                     if rt_mf.type contains 'list'
                       assign routine_time_label = rt_mf.value | join: ' / '
                     else
-                      assign routine_time_label = rt_mf.value
+                      assign routine_time_label = rt_mf.value | strip
                     endif
                   endif
               endcase
@@ -621,13 +601,13 @@
                   if rs_mf.type contains 'list'
                     assign routine_step_label = rs_mf.value | join: ' · '
                   else
-                    assign routine_step_label = rs_mf.value
+                    assign routine_step_label = rs_mf.value | strip
                   endif
                 endif
               endif
 
               assign show_usage = false
-              if block.settings.content != blank or usage_metafield != blank or routine_time_label != blank or routine_step_label != blank
+              if has_usage_body or routine_time_label != blank or routine_step_label != blank
                 assign show_usage = true
               endif
             -%}
@@ -651,23 +631,23 @@
                 </summary>
                 <div class="accordion__content">
                   {%- if routine_time_label != blank or routine_step_label != blank -%}
-                    <dl class="routine-meta">
+                    <dl class="product__detail-meta">
                       {%- if routine_time_label != blank -%}
-                        <div class="routine-meta__item">
-                          <dt class="routine-meta__label">{{ 'products.product.routine_time' | t }}</dt>
-                          <dd class="routine-meta__value">{{ routine_time_label | escape }}</dd>
+                        <div class="product__detail-meta-item">
+                          <dt class="product__detail-label">{{ 'products.product.routine_time' | t }}</dt>
+                          <dd class="product__detail-value">{{ routine_time_label | escape }}</dd>
                         </div>
                       {%- endif -%}
                       {%- if routine_step_label != blank -%}
-                        <div class="routine-meta__item">
-                          <dt class="routine-meta__label">{{ 'products.product.routine_step' | t }}</dt>
-                          <dd class="routine-meta__value">{{ routine_step_label | escape }}</dd>
+                        <div class="product__detail-meta-item">
+                          <dt class="product__detail-label">{{ 'products.product.routine_step' | t }}</dt>
+                          <dd class="product__detail-value">{{ routine_step_label | escape }}</dd>
                         </div>
                       {%- endif -%}
                     </dl>
                   {%- endif -%}
-                  {%- if block.settings.content != blank or usage_metafield != blank -%}
-                    <div class="rte">
+                  {%- if has_usage_body -%}
+                    <div class="rte product__detail-body">
                       {%- if block.settings.content != blank -%}
                         {{ block.settings.content }}
                       {%- else -%}
@@ -802,13 +782,6 @@
       "id": "enable_image_zoom",
       "label": "t:sections.main-product.settings.enable_image_zoom.label",
       "info": "t:sections.main-product.settings.enable_image_zoom.info",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_gallery_thumbnails",
-      "label": "t:sections.main-product.settings.show_gallery_thumbnails.label",
-      "info": "t:sections.main-product.settings.show_gallery_thumbnails.info",
       "default": true
     },
     {
@@ -1109,13 +1082,6 @@
           "id": "content",
           "label": "t:sections.main-product.blocks.ingredients_accordion.settings.content.label",
           "info": "t:sections.main-product.blocks.ingredients_accordion.settings.content.info"
-        },
-        {
-          "type": "checkbox",
-          "id": "use_mono_inci",
-          "label": "t:sections.main-product.blocks.ingredients_accordion.settings.use_mono_inci.label",
-          "info": "t:sections.main-product.blocks.ingredients_accordion.settings.use_mono_inci.info",
-          "default": true
         },
         {
           "type": "checkbox",

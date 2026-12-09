@@ -513,10 +513,6 @@
         "enable_image_zoom": {
           "label": "Enable image zoom modal",
           "info": "Allows shoppers to open product photos in a full-screen lightbox."
-        },
-        "show_gallery_thumbnails": {
-          "label": "Show gallery thumbnails",
-          "info": "Displays thumbnail navigation and slide counter when a product has multiple images."
         }
       },
       "blocks": {
@@ -579,10 +575,6 @@
             "key_actives": {
               "label": "Key ingredients summary",
               "info": "Optional highlight above the INCI list. Leave empty to use product metafield custom.key_actives."
-            },
-            "use_mono_inci": {
-              "label": "Display INCI list in monospace",
-              "info": "Improves readability for technical ingredient nomenclature."
             }
           }
         },

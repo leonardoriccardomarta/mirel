@@ -32,7 +32,7 @@
             "show_dynamic_checkout": true
           }
         },
-        "pickup_availability_RUpFWa": {
+        "pickup_availability": {
           "type": "pickup_availability",
           "settings": {}
         },
@@ -63,7 +63,6 @@
             "heading": "",
             "key_actives": "",
             "content": "",
-            "use_mono_inci": true,
             "open": false
           }
         },
@@ -98,7 +97,7 @@
         "variant_picker",
         "low_stock",
         "buy_buttons",
-        "pickup_availability_RUpFWa",
+        "pickup_availability",
         "trust_badges",
         "description",
         "ingredients_accordion",
@@ -107,7 +106,6 @@
       "settings": {
         "color_scheme": "scheme-1",
         "enable_image_zoom": true,
-        "show_gallery_thumbnails": true,
         "enable_sticky_atc": true
       }
     },

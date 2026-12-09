@@ -10,7 +10,6 @@
       "type": "image-with-text",
       "settings": {
         "color_scheme": "scheme-2",
-        "image": "shopify://shop_images/lumea-lab-clinical-editorial.png",
         "layout": "image-right",
         "image_ratio": "portrait",
         "eyebrow": "About us",
