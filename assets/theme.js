@@ -2304,7 +2304,9 @@
       section.querySelectorAll('[data-routine-step]').forEach((step) => {
         const stepPhase = step.dataset.routinePhase || 'am_pm';
         const visible = phase === 'all' || stepPhase === 'am_pm' || stepPhase === phase;
+        const wasHidden = step.hidden;
         step.hidden = !visible;
+        step.classList.toggle('is-revealing', visible && wasHidden);
       });
     };
 
@@ -2392,6 +2394,66 @@
     return { init };
   })();
 
+  /* ------------------------------------------------------------------ Smooth native accordions */
+  const SmoothDetails = (() => {
+    const SELECTOR = 'details.accordion, details.faq__item, details.filter, details.cart-extra';
+    const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const animations = new WeakMap();
+
+    const prefersReduced = () =>
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const cleanup = (details) => {
+      details.style.height = '';
+      details.style.overflow = '';
+      animations.delete(details);
+    };
+
+    const animateHeight = (details, from, to, duration, onFinish) => {
+      const running = animations.get(details);
+      if (running) running.cancel();
+
+      details.style.overflow = 'hidden';
+      const anim = details.animate(
+        [{ height: `${from}px` }, { height: `${to}px` }],
+        { duration, easing: EASE }
+      );
+      animations.set(details, anim);
+      anim.onfinish = () => {
+        if (onFinish) onFinish();
+        cleanup(details);
+      };
+      anim.oncancel = () => cleanup(details);
+    };
+
+    const init = () => {
+      document.addEventListener('click', (event) => {
+        if (prefersReduced() || !Element.prototype.animate) return;
+        const summary = event.target.closest('summary');
+        if (!summary) return;
+        const details = summary.parentElement;
+        if (!details || !details.matches(SELECTOR)) return;
+
+        event.preventDefault();
+
+        if (details.open) {
+          const from = details.offsetHeight;
+          const to = summary.offsetHeight;
+          animateHeight(details, from, to, 280, () => {
+            details.open = false;
+          });
+        } else {
+          const from = details.offsetHeight;
+          details.open = true;
+          const to = details.offsetHeight;
+          animateHeight(details, from, to, 320);
+        }
+      });
+    };
+
+    return { init };
+  })();
+
   /* ------------------------------------------------------------------ Boot */
   const boot = () => {
     Panels.init();
@@ -2415,6 +2477,7 @@
     Countdown.scan();
     CartUpsell.init();
     CartExtras.init();
+    SmoothDetails.init();
     RoutineFilter.init();
     IngredientTabs.init();
     FreeShipping.update();

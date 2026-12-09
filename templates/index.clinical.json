@@ -4,7 +4,7 @@
       "type": "hero",
       "settings": {
         "heading": "Skincare that explains itself",
-        "text": "Clear ingredient lists and active concentrations, on every product page.",
+        "text": "Focused cosmetic formulas, clear routine guidance, and ingredient lists you can read at a glance.",
         "button_label": "Shop the range",
         "button_link": "/collections/all"
       }
@@ -13,7 +13,8 @@
       "type": "icon-benefits",
       "settings": {
         "heading": "Considered, in detail",
-        "alignment": "center"
+        "alignment": "center",
+        "color_scheme": "scheme-2"
       },
       "blocks": {
         "benefit-1": {
@@ -36,8 +37,8 @@
           "type": "benefit",
           "settings": {
             "icon": "sparkle",
-            "heading": "Disclosed actives",
-            "text": "Every concentration is listed on the product page."
+            "heading": "Transparent INCI",
+            "text": "Full ingredient lists and routine notes on every product page."
           }
         }
       },
@@ -54,13 +55,15 @@
         "collection": "all",
         "products_count": 4,
         "show_view_all": true,
-        "enable_quick_add": true
+        "enable_quick_add": true,
+        "color_scheme": "scheme-1"
       }
     },
     "results": {
       "type": "before-after-slider",
       "settings": {
-        "heading": "See the difference"
+        "heading": "See the difference",
+        "color_scheme": "scheme-3"
       }
     },
     "science": {
@@ -70,9 +73,10 @@
         "image_ratio": "square",
         "eyebrow": "Formulation",
         "heading": "Ingredients, explained",
-        "text": "<p>Active concentrations are shown on every product page, with a plain-language note on what each ingredient does.</p>",
+        "text": "<p>Every product page pairs clear INCI lists with plain-language notes on texture, compatibility, and daily application order.</p>",
         "button_label": "See the ingredients",
-        "button_link": "/collections/all"
+        "button_link": "/collections/all",
+        "color_scheme": "scheme-1"
       }
     },
     "partners": {
@@ -121,7 +125,8 @@
       "settings": {
         "heading": "Questions, answered",
         "exclusive": true,
-        "enable_schema": true
+        "enable_schema": true,
+        "color_scheme": "scheme-1"
       },
       "blocks": {
         "q-1": {

@@ -14,7 +14,8 @@
         "heading": "Why we exist",
         "text": "<p>We set out to make skincare that is simple to use and easy to trust. Every formula is kept short, every ingredient is explained, and nothing is added for show.</p>",
         "button_label": "Shop the collection",
-        "button_link": "/collections/all"
+        "button_link": "/collections/all",
+        "color_scheme": "scheme-2"
       }
     },
     "values": {

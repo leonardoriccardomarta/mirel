@@ -2441,7 +2441,7 @@ body:not(.has-bottom-nav) .sticky-atc__inner {
 
 .before-after.is-dragging .before-after__grip,
 .before-after__handle:focus-visible .before-after__grip {
-  transform: scale(1.08);
+  transform: scale(1.03);
 }
 
 .before-after__handle:focus-visible .before-after__grip {
@@ -6574,4 +6574,287 @@ shopify-account {
 
 .page__header .page__title {
   margin-bottom: 0;
+}
+
+/* ---------- Luxury beauty motion, tactile alignment & mobile polish ---------- */
+
+/* Subtle micro-motion on editorial action links and navigation icons */
+.link--action .icon,
+.pagination__btn .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  flex-shrink: 0;
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .link--action:hover .icon--arrow,
+  .pagination__btn:hover .icon--chevron-right {
+    transform: translateX(3px);
+  }
+
+  .article__back:hover .icon--chevron-left,
+  .pagination__btn:hover .icon--chevron-left {
+    transform: translateX(-3px);
+  }
+}
+
+/* Velvet image crossfade + restrained zoom (1.02) without CLS or horizontal overflow */
+.product-card__image {
+  transition: opacity 0.48s var(--ease), transform var(--duration-slow) var(--ease);
+}
+
+.product-card__image--secondary {
+  transform: scale(1.025);
+}
+
+@media (hover: hover) {
+  .product-card:hover .product-card__image--secondary {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.routine-step__product-image,
+.ingredient-panel__image,
+.cart-item__image,
+.cart-routine__image {
+  transition: transform var(--duration-slow) var(--ease);
+}
+
+@media (hover: hover) {
+  .routine-step__product-media:hover .routine-step__product-image,
+  .ingredient-panel__media:hover .ingredient-panel__image,
+  .cart-item__media:hover .cart-item__image,
+  .cart-routine__media:hover .cart-routine__image {
+    transform: scale(1.02);
+  }
+}
+
+/* Calm state reveal on interactive skincare panels & filtered routine steps */
+@keyframes mirel-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ingredient-panel:not([hidden]),
+.routine-step.is-revealing {
+  animation: mirel-reveal var(--duration) var(--ease) both;
+}
+
+/* PDP Buy-Box: exact inline vertical alignment between quantity stepper and primary CTA */
+.product-form__buy-row {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.product-form__quantity .quantity {
+  min-height: 3rem;
+  height: 100%;
+}
+
+.product-form__quantity .quantity__button {
+  width: 2.5rem;
+  min-height: 100%;
+  height: auto;
+  flex: 0 0 2.5rem;
+}
+
+.product-form__quantity .quantity__input {
+  width: 2.25rem;
+  height: 100%;
+}
+
+.product-form__submit {
+  min-height: 3rem;
+  height: 100%;
+  padding-inline: var(--space-5);
+}
+
+.shopify-payment-button .shopify-payment-button__button--unbranded {
+  min-height: 3rem;
+}
+
+@media (max-width: 399.98px) {
+  .product-form__buy-row {
+    gap: var(--space-2);
+  }
+
+  .product-form__quantity .quantity__button {
+    width: 2.25rem;
+    flex-basis: 2.25rem;
+  }
+
+  .product-form__quantity .quantity__input {
+    width: 2rem;
+  }
+
+  .product-form__submit {
+    padding-inline: var(--space-3);
+  }
+}
+
+@media (max-width: 339.98px) {
+  .product-form__buy-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-form__quantity .quantity {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* Cart Drawer & Cart Items: single-baseline quantity + REMOVE and clean upsell box */
+.cart-drawer__body {
+  padding-block: var(--space-4);
+}
+
+.cart-drawer__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cart-drawer__footer .cart-drawer__note {
+  margin-block: 0 var(--space-2);
+}
+
+.cart-drawer__footer .cart-drawer__view-cart {
+  margin-top: var(--space-2);
+}
+
+.cart-item {
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.cart-item__controls {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.cart-item .quantity {
+  min-height: 2.25rem;
+  flex-shrink: 0;
+}
+
+.cart-item .quantity__button {
+  width: 2rem;
+  min-height: 2.25rem;
+}
+
+.cart-item .quantity__button .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.cart-item .quantity__input {
+  width: 1.875rem;
+  font-size: 0.8125rem;
+}
+
+.cart-item__remove {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding-inline: var(--space-1);
+  white-space: nowrap;
+}
+
+@media (max-width: 359.98px) {
+  .cart-item__controls {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+
+@media (min-width: 750px) {
+  .cart-drawer .cart-item {
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    gap: var(--space-4);
+  }
+
+  .cart-page .cart-item {
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    gap: var(--space-5);
+  }
+
+  .cart-page .cart-item__controls {
+    justify-content: flex-start;
+    gap: var(--space-4);
+  }
+}
+
+/* Cart upsell box: clean hairline separation & non-crushing mobile CTA */
+.cart-routine {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+}
+
+.cart-routine__list {
+  gap: var(--space-3);
+}
+
+.cart-routine__item {
+  grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+  gap: var(--space-3);
+}
+
+.cart-routine__item + .cart-routine__item {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.cart-routine__info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cart-routine__name {
+  overflow-wrap: anywhere;
+}
+
+.cart-routine__item .button--small {
+  min-height: 2.125rem;
+  padding: 0.375rem var(--space-3);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+/* Reduced motion: disable hover zooms, glides, and reveal animations cleanly */
+@media (prefers-reduced-motion: reduce) {
+  .product-card__image,
+  .product-card__image--secondary,
+  .collection-card__image,
+  .article-card__image,
+  .routine-step__product-image,
+  .ingredient-panel__image,
+  .cart-item__image,
+  .cart-routine__image,
+  .link--action .icon,
+  .pagination__btn .icon,
+  .ingredient-tab__arrow,
+  .before-after__grip {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .ingredient-panel:not([hidden]),
+  .routine-step.is-revealing {
+    animation: none !important;
+  }
 }
