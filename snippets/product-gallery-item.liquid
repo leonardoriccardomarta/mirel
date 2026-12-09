@@ -5,17 +5,18 @@
   - media: {Object} The product media to show
   - position: {Number} Position of the media in product.media (1-based). theme.js uses it to restore the original
     order when the shopper switches variants
+  - total: {Number} (optional) Total media count for accessible zoom label
   - eager: {Boolean} (optional) Load with high priority: the first slide of the page (likely LCP image)
+  - enable_zoom: {Boolean} (optional) Renders a zoom trigger button that opens the native <dialog> lightbox
 
   Usage:
-  {% render 'product-gallery-item', media: media, position: forloop.index, eager: true %}
+  {% render 'product-gallery-item', media: media, position: forloop.index, total: product.media.size, eager: true, enable_zoom: true %}
 {%- endcomment -%}
 
-{%- comment -%}
-  The slide keeps the picture's own proportions (clamped to 3:5 - 8:5 so an extreme panorama or tall image cannot
-  break the layout), so nothing is cropped. theme.css frames it with object-fit: contain.
-{%- endcomment -%}
-{%- assign media_ratio = media.preview_image.aspect_ratio | default: 0.8 | at_least: 0.6 | at_most: 1.6 -%}
+{%- liquid
+  assign media_ratio = media.preview_image.aspect_ratio | default: 0.8 | at_least: 0.6 | at_most: 1.6
+  assign media_total = total | default: 1
+-%}
 
 <li
   class="product__gallery-item"
@@ -42,6 +43,19 @@
         widths: '400, 600, 800, 1000, 1200, 1500, 2000',
         class: 'product__image'
     }}
+    {%- if enable_zoom -%}
+      <button
+        class="product__zoom-trigger"
+        type="button"
+        aria-label="{{ 'products.product.zoom_image' | t: index: position, total: media_total | escape }}"
+        data-lightbox-open
+        data-lightbox-src="{{ media.preview_image | image_url: width: 2400 }}"
+        data-lightbox-alt="{{ media.alt | default: media.preview_image.alt | escape }}"
+        data-media-id="{{ media.id }}"
+      >
+        {% render 'icon', name: 'zoom' %}
+      </button>
+    {%- endif -%}
   {%- else -%}
     {{ media | media_tag: image_size: '1100x', class: 'product__media-item' }}
   {%- endif -%}

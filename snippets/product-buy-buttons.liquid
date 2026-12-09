@@ -1,5 +1,5 @@
 {%- comment -%}
-  Buy buttons: quantity, Add to cart, the accelerated checkout button and the Shop Pay Installments banner.
+  Buy buttons: editorial inline quantity + Add to cart row, accelerated checkout button and Shop Pay Installments banner.
   Gift card products also get the recipient fields. Lives in a data-dynamic container, so it refreshes with the price
   whenever the variant changes (theme.js, VariantPicker).
 
@@ -40,33 +40,35 @@
       {% render 'product-recipient-form', form: form, section_id: section_id %}
     {%- endif -%}
 
-    <div class="product-form__quantity">
-      <label class="product-form__label" for="{{ quantity_id }}">{{ quantity_label }}</label>
-      {% render 'quantity-input',
-        id: quantity_id,
-        value: 1,
-        min: 1,
-        label: quantity_label
-      %}
-    </div>
+    <div class="product-form__buy-row">
+      <div class="product-form__quantity">
+        <label class="visually-hidden" for="{{ quantity_id }}">{{ quantity_label }}</label>
+        {% render 'quantity-input',
+          id: quantity_id,
+          value: 1,
+          min: 1,
+          label: quantity_label
+        %}
+      </div>
 
-    <button
-      class="button button--primary button--full"
-      type="submit"
-      name="add"
-      data-product-atc
-      {% unless current_variant.available %}
-        disabled
-      {% endunless %}
-    >
-      <span class="button__label">
-        {%- if current_variant.available -%}
-          {{- 'products.product.add_to_cart' | t -}}
-        {%- else -%}
-          {{- 'products.product.sold_out' | t -}}
-        {%- endif -%}
-      </span>
-    </button>
+      <button
+        class="button button--primary button--full product-form__submit"
+        type="submit"
+        name="add"
+        data-product-atc
+        {% unless current_variant.available %}
+          disabled
+        {% endunless %}
+      >
+        <span class="button__label">
+          {%- if current_variant.available -%}
+            {{- 'products.product.add_to_cart' | t -}}
+          {%- else -%}
+            {{- 'products.product.sold_out' | t -}}
+          {%- endif -%}
+        </span>
+      </button>
+    </div>
 
     <p class="form-error" role="alert" data-form-error hidden></p>
 

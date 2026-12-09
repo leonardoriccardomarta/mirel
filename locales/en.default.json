@@ -76,7 +76,22 @@
       "options_short": "Options",
       "more_swatches": "+{{ count }} more options",
       "swatch_list_label": "Available options for {{ title }}",
-      "select_swatch": "Select {{ option }} {{ value }} for {{ title }}"
+      "select_swatch": "Select {{ option }} {{ value }} for {{ title }}",
+      "description": "Description",
+      "key_actives": "Key ingredients",
+      "full_inci": "Full ingredients (INCI)",
+      "routine_time": "Routine",
+      "routine_step": "Step",
+      "routine_am": "AM · Morning",
+      "routine_pm": "PM · Evening",
+      "routine_am_pm": "AM & PM · Daily",
+      "formula_specs_label": "Formula highlights",
+      "zoom_image": "Zoom image {{ index }} of {{ total }}",
+      "zoom_dialog_label": "Product image gallery",
+      "previous_image": "Previous image",
+      "next_image": "Next image",
+      "select_media": "View media {{ index }} of {{ total }}",
+      "thumbnails_label": "Product gallery thumbnails"
     },
     "recommendations": {
       "bundle_heading": "Frequently bought together",

@@ -509,6 +509,14 @@
         "enable_sticky_atc": {
           "label": "Enable sticky Add to cart bar",
           "info": "Mobile only. Appears when the main Add to cart button scrolls out of view."
+        },
+        "enable_image_zoom": {
+          "label": "Enable image zoom modal",
+          "info": "Allows shoppers to open product photos in a full-screen lightbox."
+        },
+        "show_gallery_thumbnails": {
+          "label": "Show gallery thumbnails",
+          "info": "Displays thumbnail navigation and slide counter when a product has multiple images."
         }
       },
       "blocks": {
@@ -541,7 +549,19 @@
           }
         },
         "description": {
-          "name": "Description"
+          "name": "Description",
+          "settings": {
+            "heading": {
+              "label": "Heading",
+              "info": "Used only when collapsible mode is enabled. Defaults to Description."
+            },
+            "collapsible": {
+              "label": "Show as collapsible panel"
+            },
+            "open": {
+              "label": "Open by default"
+            }
+          }
         },
         "ingredients_accordion": {
           "name": "Ingredients (INCI)",
@@ -551,25 +571,45 @@
             },
             "content": {
               "label": "Content",
-              "info": "Leave empty to use the product metafield custom.ingredients."
+              "info": "Leave empty to use product metafield custom.ingredients or custom.inci."
             },
             "open": {
               "label": "Open by default"
+            },
+            "key_actives": {
+              "label": "Key ingredients summary",
+              "info": "Optional highlight above the INCI list. Leave empty to use product metafield custom.key_actives."
+            },
+            "use_mono_inci": {
+              "label": "Display INCI list in monospace",
+              "info": "Improves readability for technical ingredient nomenclature."
             }
           }
         },
         "usage_accordion": {
-          "name": "How to use",
+          "name": "Application & routine",
           "settings": {
             "heading": {
               "label": "Heading"
             },
             "content": {
               "label": "Content",
-              "info": "Leave empty to use the product metafield custom.how_to_use."
+              "info": "Leave empty to use product metafield custom.how_to_use or custom.application."
             },
             "open": {
               "label": "Open by default"
+            },
+            "routine_time": {
+              "label": "Routine timing",
+              "info": "Leave on Auto to read product metafield custom.routine_time.",
+              "options__auto": "Auto (metafield)",
+              "options__am": "AM · Morning",
+              "options__pm": "PM · Evening",
+              "options__am_pm": "AM & PM · Daily"
+            },
+            "routine_step": {
+              "label": "Routine step",
+              "info": "Optional (e.g. Step 02 · Treat). Leave empty to read product metafield custom.routine_step."
             }
           }
         },
@@ -596,14 +636,14 @@
             },
             "badge_1_text": {
               "label": "Badge 1 text",
-              "default": "Dermatologist tested"
+              "default": "Secure checkout"
             },
             "badge_2_icon": {
               "label": "Badge 2 icon"
             },
             "badge_2_text": {
               "label": "Badge 2 text",
-              "default": "Cruelty free"
+              "default": "Full INCI listed"
             },
             "badge_3_icon": {
               "label": "Badge 3 icon"
@@ -640,6 +680,62 @@
             "custom_liquid": {
               "label": "Liquid code",
               "info": "Add app snippets or other Liquid code to create advanced customizations."
+            }
+          }
+        },
+        "formula_highlights": {
+          "name": "Formula highlights",
+          "settings": {
+            "item_1_label": {
+              "label": "Spec 1 label",
+              "default": "Skin type"
+            },
+            "item_1_value": {
+              "label": "Spec 1 value",
+              "info": "Leave empty to use product metafield custom.skin_type."
+            },
+            "item_2_label": {
+              "label": "Spec 2 label",
+              "default": "Key actives"
+            },
+            "item_2_value": {
+              "label": "Spec 2 value",
+              "info": "Leave empty to use product metafield custom.key_actives or custom.key_function."
+            },
+            "item_3_label": {
+              "label": "Spec 3 label",
+              "default": "Texture & pH"
+            },
+            "item_3_value": {
+              "label": "Spec 3 value",
+              "info": "Leave empty to use product metafields custom.texture and custom.ph."
+            },
+            "item_4_label": {
+              "label": "Spec 4 label",
+              "default": "Notes"
+            },
+            "item_4_value": {
+              "label": "Spec 4 value",
+              "info": "Leave empty to use product metafield custom.origin or custom.fragrance."
+            }
+          }
+        },
+        "collapsible_tab": {
+          "name": "Collapsible detail",
+          "settings": {
+            "heading": {
+              "label": "Heading",
+              "default": "Packaging & care"
+            },
+            "content": {
+              "label": "Content"
+            },
+            "page": {
+              "label": "Content from page",
+              "info": "Optional. Shown when Content above is empty."
+            },
+            "open": {
+              "label": "Open by default"
             }
           }
         }

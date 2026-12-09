@@ -752,6 +752,7 @@
 
       // Mobile carousel: back to the first slide. Desktop: bring the gallery back into view if it scrolled away.
       gallery.scrollLeft = 0;
+      ProductGallery.syncActive(section, mediaId, 0);
       const frame = section.querySelector('[data-product-gallery]');
       if (frame && frame.getBoundingClientRect().top < 0) {
         frame.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
@@ -806,6 +807,155 @@
     };
 
     return { init };
+  })();
+
+  /* ------------------------------------------------------------------ Product gallery (thumbnails, counter, lightbox) */
+  const ProductGallery = (() => {
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const syncActive = (section, mediaId, indexFallback) => {
+      if (!section) return;
+      const thumbs = [...section.querySelectorAll('[data-gallery-thumb]')];
+      let activeIndex = typeof indexFallback === 'number' ? indexFallback : 0;
+      thumbs.forEach((btn, idx) => {
+        const match = mediaId ? btn.dataset.galleryThumb === String(mediaId) : idx === activeIndex;
+        if (match) {
+          btn.setAttribute('aria-current', 'true');
+          activeIndex = idx;
+        } else {
+          btn.removeAttribute('aria-current');
+        }
+      });
+      const currentEl = section.querySelector('[data-gallery-current]');
+      if (currentEl) currentEl.textContent = pad(activeIndex + 1);
+    };
+
+    const getLightboxItems = (section) =>
+      [...section.querySelectorAll('[data-lightbox-open]')].map((btn) => ({
+        src: btn.dataset.lightboxSrc,
+        alt: btn.dataset.lightboxAlt || '',
+        mediaId: btn.dataset.mediaId
+      }));
+
+    const renderLightbox = (dialog, items, index) => {
+      if (!items.length) return;
+      const safeIndex = (index + items.length) % items.length;
+      dialog.dataset.lightboxIndex = String(safeIndex);
+      const item = items[safeIndex];
+      const host = dialog.querySelector('[data-lightbox-media]');
+      if (host) {
+        let img = host.querySelector('img');
+        if (!img) {
+          img = document.createElement('img');
+          img.className = 'product-lightbox__image';
+          host.append(img);
+        }
+        img.src = item.src;
+        img.alt = item.alt;
+      }
+      const counter = dialog.querySelector('[data-lightbox-counter]');
+      if (counter) counter.textContent = `${pad(safeIndex + 1)} / ${pad(items.length)}`;
+      const showNav = items.length > 1;
+      dialog.querySelectorAll('[data-lightbox-prev], [data-lightbox-next]').forEach((btn) => {
+        btn.hidden = !showNav;
+      });
+    };
+
+    const init = () => {
+      document.addEventListener('click', (event) => {
+        // Thumbnail navigation (mobile carousel & desktop stacked grid)
+        const thumb = event.target.closest('[data-gallery-thumb]');
+        if (thumb) {
+          const section = thumb.closest('[data-product-section]');
+          const gallery = section?.querySelector('[data-gallery-list]');
+          const mediaId = thumb.dataset.galleryThumb;
+          const slide = gallery?.querySelector(`[data-media-id="${mediaId}"]`);
+          if (gallery && slide) {
+            const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
+            if (window.matchMedia('(min-width: 990px)').matches) {
+              slide.scrollIntoView({ behavior, block: 'nearest' });
+            } else {
+              gallery.scrollTo({ left: slide.offsetLeft, behavior });
+            }
+            const slides = [...gallery.children];
+            syncActive(section, mediaId, Math.max(0, slides.indexOf(slide)));
+          }
+          return;
+        }
+
+        // Lightbox open
+        const zoomBtn = event.target.closest('[data-lightbox-open]');
+        if (zoomBtn) {
+          const section = zoomBtn.closest('[data-product-section]');
+          const dialog = section?.querySelector('[data-product-lightbox]');
+          if (!dialog || typeof dialog.showModal !== 'function') return;
+          const items = getLightboxItems(section);
+          const startIndex = Math.max(0, items.findIndex((i) => i.mediaId === zoomBtn.dataset.mediaId));
+          renderLightbox(dialog, items, startIndex);
+          dialog.showModal();
+          return;
+        }
+
+        // Lightbox navigation / close
+        const prevBtn = event.target.closest('[data-lightbox-prev]');
+        const nextBtn = event.target.closest('[data-lightbox-next]');
+        if (prevBtn || nextBtn) {
+          const dialog = (prevBtn || nextBtn).closest('[data-product-lightbox]');
+          const section = dialog?.closest('[data-product-section]');
+          if (!dialog || !section) return;
+          const items = getLightboxItems(section);
+          const current = Number(dialog.dataset.lightboxIndex) || 0;
+          renderLightbox(dialog, items, current + (nextBtn ? 1 : -1));
+          return;
+        }
+
+        const closeBtn = event.target.closest('[data-lightbox-close]');
+        if (closeBtn) {
+          closeBtn.closest('[data-product-lightbox]')?.close();
+          return;
+        }
+
+        // Backdrop click closes native dialog
+        if (event.target.matches('[data-product-lightbox]')) {
+          event.target.close();
+        }
+      });
+
+      // Keyboard Left / Right navigation inside open lightbox
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        const dialog = document.querySelector('[data-product-lightbox][open]');
+        if (!dialog) return;
+        const section = dialog.closest('[data-product-section]');
+        if (!section) return;
+        event.preventDefault();
+        const items = getLightboxItems(section);
+        const current = Number(dialog.dataset.lightboxIndex) || 0;
+        renderLightbox(dialog, items, current + (event.key === 'ArrowRight' ? 1 : -1));
+      });
+
+      // Mobile carousel scroll sync for counter & active thumbnail
+      let scrollTimer = null;
+      document.addEventListener(
+        'scroll',
+        (event) => {
+          const gallery = event.target;
+          if (!gallery?.matches?.('[data-gallery-list]')) return;
+          window.clearTimeout(scrollTimer);
+          scrollTimer = window.setTimeout(() => {
+            const width = gallery.clientWidth;
+            if (!width) return;
+            const index = Math.round(gallery.scrollLeft / width);
+            const slide = gallery.children[index];
+            const section = gallery.closest('[data-product-section]');
+            if (slide && section) syncActive(section, slide.dataset.mediaId, index);
+          }, 80);
+        },
+        true
+      );
+    };
+
+    return { init, syncActive };
   })();
 
   /* ------------------------------------------------------------------ Sticky Add to Cart (mobile) */
@@ -2151,6 +2301,7 @@
     QuantityInput.init();
     ProductForm.init();
     VariantPicker.init();
+    ProductGallery.init();
     RecipientForm.init();
     SellingPlans.init();
     HeaderMenu.init();

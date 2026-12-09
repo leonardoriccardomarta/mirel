@@ -51,13 +51,19 @@
         },
         "description": {
           "type": "description",
-          "settings": {}
+          "settings": {
+            "heading": "",
+            "collapsible": false,
+            "open": true
+          }
         },
         "ingredients_accordion": {
           "type": "ingredients_accordion",
           "settings": {
             "heading": "",
+            "key_actives": "",
             "content": "",
+            "use_mono_inci": true,
             "open": false
           }
         },
@@ -65,14 +71,30 @@
           "type": "usage_accordion",
           "settings": {
             "heading": "",
+            "routine_time": "",
+            "routine_step": "",
             "content": "",
             "open": false
+          }
+        },
+        "formula_highlights": {
+          "type": "formula_highlights",
+          "settings": {
+            "item_1_label": "Skin type",
+            "item_1_value": "",
+            "item_2_label": "Key actives",
+            "item_2_value": "",
+            "item_3_label": "Texture & pH",
+            "item_3_value": "",
+            "item_4_label": "Notes",
+            "item_4_value": ""
           }
         }
       },
       "block_order": [
         "title",
         "price",
+        "formula_highlights",
         "variant_picker",
         "low_stock",
         "buy_buttons",
@@ -83,6 +105,9 @@
         "usage_accordion"
       ],
       "settings": {
+        "color_scheme": "scheme-1",
+        "enable_image_zoom": true,
+        "show_gallery_thumbnails": true,
         "enable_sticky_atc": true
       }
     },
