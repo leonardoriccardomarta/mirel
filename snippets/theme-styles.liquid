@@ -12,6 +12,7 @@
   assign body_font_bold = body_font | font_modify: 'weight', 'bold'
   assign body_font_italic = body_font | font_modify: 'style', 'italic'
   assign body_font_bold_italic = body_font_bold | font_modify: 'style', 'italic'
+
   assign heading_font = settings.type_heading_font
   assign heading_font_bold = heading_font | font_modify: 'weight', 'bold'
   assign heading_font_italic = heading_font | font_modify: 'style', 'italic'
@@ -43,6 +44,12 @@
     else
       assign section_spacing_scale = 1
   endcase
+
+  assign sale_brightness = settings.color_sale | color_brightness
+  assign sale_badge_text = '#FAF9F5'
+  if sale_brightness >= 145
+    assign sale_badge_text = '#161615'
+  endif
 -%}
 
 {%- comment -%}
@@ -84,6 +91,7 @@
 
     /* Colors that do not change with the color scheme (linked to settings_schema.json) */
     --color-sale: {{ settings.color_sale }};
+    --color-sale-badge-text: {{ sale_badge_text }};
     --color-badge-bg: {{ settings.color_badge_background }};
     --color-badge-text: {{ settings.color_badge_text }};
 
@@ -103,11 +111,26 @@
     Color schemes. The first scheme is the store's base (the page, the header, the cart drawer); every scheme can also be
     chosen per section. Each rule is written twice because a selector list with :has() is dropped whole by a browser
     without :has(), which would take the plain class with it: the band wrapper (see base.css) is its own rule.
+    Dark schemes (brightness < 128) receive WCAG AA compensated sale text and inverted accent badge tokens automatically.
   {%- endcomment -%}
   {%- for scheme in settings.color_schemes -%}
+    {%- liquid
+      assign scheme_bg_brightness = scheme.settings.background | color_brightness
+      if scheme_bg_brightness < 128
+        assign scheme_sale_text = settings.color_sale | color_mix: '#FAF9F5', 15
+        assign scheme_badge_accent_bg = scheme.settings.accent
+        assign scheme_badge_accent_text = scheme.settings.on_accent
+      else
+        assign scheme_sale_text = settings.color_sale
+        assign scheme_badge_accent_bg = settings.color_badge_background
+        assign scheme_badge_accent_text = settings.color_badge_text
+      endif
+    -%}
     {%- capture scheme_variables -%}
       --color-background: {{ scheme.settings.background }};
+      --color-background-rgb: {{ scheme.settings.background.red }} {{ scheme.settings.background.green }} {{ scheme.settings.background.blue }};
       --color-surface: {{ scheme.settings.surface }};
+      --color-surface-rgb: {{ scheme.settings.surface.red }} {{ scheme.settings.surface.green }} {{ scheme.settings.surface.blue }};
       --color-foreground: {{ scheme.settings.text }};
       --color-foreground-rgb: {{ scheme.settings.text.red }} {{ scheme.settings.text.green }} {{ scheme.settings.text.blue }};
       --color-muted: {{ scheme.settings.muted }};
@@ -116,6 +139,9 @@
       --color-accent-hover: {{ scheme.settings.accent_hover }};
       --color-button-background: {{ scheme.settings.accent }};
       --color-button-text: {{ scheme.settings.on_accent }};
+      --color-sale-text: {{ scheme_sale_text }};
+      --color-badge-accent-bg: {{ scheme_badge_accent_bg }};
+      --color-badge-accent-text: {{ scheme_badge_accent_text }};
     {%- endcapture -%}
     {% if forloop.first %}:root,
     {% endif %}.color-{{ scheme.id }} {

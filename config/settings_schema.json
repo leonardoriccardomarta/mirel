@@ -234,7 +234,12 @@
             "label": "t:settings_schema.layout.settings.section_spacing.options__spacious"
           }
         ]
-      },
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.product_cards.name",
+    "settings": [
       {
         "type": "select",
         "id": "card_image_ratio",
@@ -257,9 +262,42 @@
       },
       {
         "type": "checkbox",
+        "id": "show_card_secondary_image",
+        "label": "t:settings_schema.product_cards.settings.show_card_secondary_image.label",
+        "default": true
+      },
+      {
+        "type": "checkbox",
         "id": "show_card_vendor",
         "label": "t:settings_schema.layout.settings.show_card_vendor.label",
         "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "show_card_metadata",
+        "label": "t:settings_schema.product_cards.settings.show_card_metadata.label",
+        "info": "t:settings_schema.product_cards.settings.show_card_metadata.info",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "show_card_swatches",
+        "label": "t:settings_schema.product_cards.settings.show_card_swatches.label",
+        "info": "t:settings_schema.product_cards.settings.show_card_swatches.info",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "card_swatch_options",
+        "label": "t:settings_schema.product_cards.settings.card_swatch_options.label",
+        "info": "t:settings_schema.product_cards.settings.card_swatch_options.info",
+        "default": "Color, Colour, Shade, Tint, Texture, Finish"
+      },
+      {
+        "type": "textarea",
+        "id": "card_swatch_colors",
+        "label": "t:settings_schema.product_cards.settings.card_swatch_colors.label",
+        "info": "t:settings_schema.product_cards.settings.card_swatch_colors.info"
       }
     ]
   },

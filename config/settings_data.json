@@ -93,7 +93,12 @@
           "on_accent": "#161615"
         }
       }
-    }
+    },
+    "show_card_secondary_image": true,
+    "show_card_metadata": true,
+    "show_card_swatches": true,
+    "card_swatch_options": "Color, Colour, Shade, Tint, Texture, Finish",
+    "card_swatch_colors": ""
   },
   "presets": {
     "Mirel": {
@@ -169,7 +174,12 @@
             "on_accent": "#161615"
           }
         }
-      }
+      },
+      "show_card_secondary_image": true,
+      "show_card_metadata": true,
+      "show_card_swatches": true,
+      "card_swatch_options": "Color, Colour, Shade, Tint, Texture, Finish",
+      "card_swatch_colors": ""
     }
   }
 }

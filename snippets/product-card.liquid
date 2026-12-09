@@ -1,15 +1,21 @@
 {%- comment -%}
-  Reusable, accessible product card. The whole card is clickable through a stretched link on the title,
-  so there is exactly one tab stop and one link name per card.
+  Editorial skincare product card.
+  The card stays clickable as a single stretched target on the title, while interactive swatches
+  and quick-add controls sit on a higher layer so keyboard and touch shoppers stay on the grid.
+
+  Optional skincare metafields (all cleanly omitted with graceful fallbacks when left blank):
+  - product.metafields.custom.volume (or custom.format) -> technical format/ml in top kicker
+  - product.metafields.custom.skin_type -> quiet unboxed metadata beneath title
+  - product.metafields.custom.key_function (or custom.benefit) -> quiet unboxed metadata beneath title
+  - product.metafields.custom.badge -> optional technical badge (shown when available & not on sale)
 
   Accepts:
   - product: {Object} Product object
   - loading: {String} (optional) 'lazy' (default) or 'eager' for above-the-fold cards
   - sizes: {String} (optional) Responsive sizes attribute for the image
-  - show_quick_add: {Boolean} (optional) Adds an Ajax "Add to cart" button (or "Choose options" for multi-variant products)
+  - show_quick_add: {Boolean} (optional) Adds an Ajax quick-add button (or inline variant picker)
   - open_cart: {Boolean} (optional) With show_quick_add: open the cart drawer after a successful add
-  - heading_tag: {String} (optional) 'h2' or 'h3' (default). Use 'h2' when the cards follow the page's h1 directly,
-    so heading levels never skip (WCAG 1.3.1).
+  - heading_tag: {String} (optional) 'h2' or 'h3' (default). Use 'h2' when cards follow page h1 directly.
 
   Usage:
   {% render 'product-card', product: product, loading: 'eager' %}
@@ -25,9 +31,276 @@
   if image_loading == 'eager'
     assign fetch_priority = 'high'
   endif
+
+  assign first_variant = product.selected_or_first_available_variant
+  assign show_secondary = false
+  if settings.show_card_secondary_image and product.images.size > 1
+    assign show_secondary = true
+  endif
+
+  comment
+    Badge priority (max 1 badge on media to keep photography uncluttered):
+    1. Sold out  2. Sale (with tabular -XX% when price does not vary)  3. Custom technical metafield badge  4. "New" tag
+  endcomment
+  assign badge_type = ''
+  assign badge_label = ''
+  assign sale_percent = 0
+
+  if product.available == false
+    assign badge_type = 'sold-out'
+    assign badge_label = 'products.product.sold_out' | t
+  elsif product.compare_at_price and product.compare_at_price > product.price
+    assign badge_type = 'sale'
+    assign badge_label = 'products.product.on_sale' | t
+    if product.price_varies == false and product.compare_at_price > 0
+      assign savings_amount = product.compare_at_price | minus: product.price
+      assign sale_percent = savings_amount | times: 100.0 | divided_by: product.compare_at_price | round
+    endif
+  else
+    assign custom_badge_mf = product.metafields.custom.badge
+    if custom_badge_mf != blank and custom_badge_mf.value != blank
+      if custom_badge_mf.type contains 'list'
+        assign badge_label = custom_badge_mf.value | first | strip
+      else
+        assign badge_label = custom_badge_mf.value | strip
+      endif
+      assign badge_down = badge_label | downcase
+      if badge_down == 'new' or badge_down == 'nuovo'
+        assign badge_type = 'new'
+      else
+        assign badge_type = 'technical'
+      endif
+    else
+      for tag in product.tags
+        assign tag_down = tag | downcase | strip
+        if tag_down == 'new' or tag_down == 'nuovo'
+          assign badge_type = 'new'
+          assign badge_label = 'products.product.new' | t
+          break
+        endif
+      endfor
+    endif
+  endif
+
+  comment
+    Optional skincare metadata: format/volume, skin type, key function.
+    Every field falls back cleanly and renders nothing if blank.
+  endcomment
+  assign card_volume = ''
+  assign skin_type_text = ''
+  assign key_function_text = ''
+  assign fallback_type = ''
+
+  if settings.show_card_metadata
+    assign volume_mf = product.metafields.custom.volume | default: product.metafields.custom.format
+    if volume_mf != blank and volume_mf.value != blank
+      if volume_mf.type contains 'list'
+        assign card_volume = volume_mf.value | join: ', '
+      else
+        assign card_volume = volume_mf.value
+      endif
+    elsif first_variant.unit_price_measurement.quantity_value != blank and first_variant.unit_price_measurement.quantity_unit != blank
+      assign qty_display = first_variant.unit_price_measurement.quantity_value | remove: '.0'
+      assign card_volume = qty_display | append: ' ' | append: first_variant.unit_price_measurement.quantity_unit
+    else
+      for option in product.options_with_values
+        assign opt_key = option.name | downcase | strip
+        if opt_key == 'size' or opt_key == 'volume' or opt_key == 'format' or opt_key == 'formato' or opt_key == 'ml'
+          if option.values.size == 1
+            assign card_volume = option.values.first
+          endif
+          break
+        endif
+      endfor
+    endif
+
+    assign skin_type_mf = product.metafields.custom.skin_type
+    if skin_type_mf != blank and skin_type_mf.value != blank
+      if skin_type_mf.type contains 'list'
+        assign skin_type_text = skin_type_mf.value | join: ', '
+      else
+        assign skin_type_text = skin_type_mf.value
+      endif
+    endif
+
+    assign function_mf = product.metafields.custom.key_function | default: product.metafields.custom.benefit
+    if function_mf != blank and function_mf.value != blank
+      if function_mf.type contains 'list'
+        assign key_function_text = function_mf.value | join: ', '
+      else
+        assign key_function_text = function_mf.value
+      endif
+    endif
+
+    if skin_type_text == blank and key_function_text == blank and product.type != blank
+      assign type_down = product.type | downcase | strip
+      assign vendor_down = product.vendor | downcase | strip
+      if type_down != vendor_down
+        assign fallback_type = product.type
+      endif
+    endif
+  endif
+
+  assign show_vendor = false
+  if settings.show_card_vendor and product.vendor != blank
+    assign show_vendor = true
+  endif
+
+  assign has_kicker = false
+  if show_vendor or card_volume != blank
+    assign has_kicker = true
+  endif
+
+  assign has_metadata = false
+  if skin_type_text != blank or key_function_text != blank or fallback_type != blank
+    assign has_metadata = true
+  endif
+
+  comment
+    Circular variant swatches (native Shopify swatches win, then Theme settings > Product cards colors, then variant image).
+  endcomment
+  assign swatch_option = blank
+  assign swatch_option_index = 0
+  assign swatch_count = 0
+  assign swatch_overflow = 0
+
+  if settings.show_card_swatches and product.has_only_default_variant == false
+    assign swatch_names = settings.card_swatch_options | default: 'Color, Colour, Shade, Tint, Texture, Finish' | downcase | split: ','
+    for option in product.options_with_values
+      if option.values.size < 2
+        continue
+      endif
+      assign option_key = option.name | downcase | strip
+      assign is_swatch_option = false
+      for swatch_name in swatch_names
+        assign swatch_key = swatch_name | strip
+        if swatch_key == option_key
+          assign is_swatch_option = true
+          break
+        endif
+      endfor
+      unless is_swatch_option
+        for val in option.values
+          if val.swatch.color != blank or val.swatch.image != blank
+            assign is_swatch_option = true
+            break
+          endif
+        endfor
+      endunless
+      if is_swatch_option
+        assign swatch_option = option
+        assign swatch_option_index = option.position | minus: 1
+        break
+      endif
+    endfor
+  endif
+
+  assign has_multi_quick_add = false
+  if show_quick_add and product.available and product.variants.size > 1 and product.requires_selling_plan == false
+    assign has_multi_quick_add = true
+    assign options_id = 'QuickAddOptions-' | append: product.id
+  endif
 -%}
 
-<article class="product-card">
+{%- if swatch_option != blank -%}
+  {%- capture newline %}
+{% endcapture -%}
+  {%- assign color_lines = settings.card_swatch_colors | split: newline -%}
+  {%- capture swatch_markup -%}
+    {%- for value in swatch_option.values limit: 5 -%}
+      {%- liquid
+        assign value_key = value | downcase | strip
+        assign swatch_color = ''
+        assign swatch_image = blank
+        assign matched_variant = blank
+
+        if value.swatch.color != blank
+          assign swatch_color = value.swatch.color | color_to_hex
+        endif
+        if value.swatch.image != blank
+          assign swatch_image = value.swatch.image
+        endif
+
+        if swatch_color == blank
+          for line in color_lines
+            assign line_parts = line | split: ':'
+            assign line_name = line_parts[0] | strip | downcase
+            if line_name == value_key and line_parts[1] != blank
+              assign swatch_color = line_parts[1] | strip
+              break
+            endif
+          endfor
+        endif
+
+        for variant in product.variants
+          if variant.options[swatch_option_index] == value
+            if matched_variant == blank
+              assign matched_variant = variant
+            elsif matched_variant.available == false and variant.available
+              assign matched_variant = variant
+            endif
+            if swatch_image == blank and variant.featured_image
+              assign swatch_image = variant.featured_image
+            endif
+          endif
+        endfor
+
+        assign is_selected_swatch = false
+        if first_variant.options[swatch_option_index] == value
+          assign is_selected_swatch = true
+        endif
+
+        assign variant_preview_url = ''
+        if matched_variant.featured_image
+          assign variant_preview_url = matched_variant.featured_image | image_url: width: 1000
+        endif
+      -%}
+      {%- if swatch_color != blank or swatch_image != blank -%}
+        {%- assign swatch_count = swatch_count | plus: 1 -%}
+        <button
+          class="product-card__swatch"
+          type="button"
+          aria-pressed="{% if is_selected_swatch %}true{% else %}false{% endif %}"
+          aria-label="{{ 'products.product.select_swatch' | t: option: swatch_option.name, value: value, title: product.title | escape }}"
+          title="{{ value | escape }}"
+          data-card-swatch
+          {% if matched_variant != blank %}
+            data-variant-id="{{ matched_variant.id }}"
+            data-variant-url="{{ matched_variant.url }}"
+          {% endif %}
+          {% if variant_preview_url != blank %}
+            data-variant-image="{{ variant_preview_url }}"
+          {% endif %}
+        >
+          <span
+            class="product-card__swatch-dot"
+            {% if swatch_color != blank %}
+              style="--swatch-color: {{ swatch_color | escape }};"
+            {% endif %}
+          >
+            {%- if swatch_color == blank and swatch_image != blank -%}
+              {{
+                swatch_image
+                | image_url: width: 80
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '40, 80',
+                  sizes: '20px',
+                  alt: '',
+                  class: 'product-card__swatch-image'
+              }}
+            {%- endif -%}
+          </span>
+        </button>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if swatch_option.values.size > 5 -%}
+    {%- assign swatch_overflow = swatch_option.values.size | minus: 5 -%}
+  {%- endif -%}
+{%- endif -%}
+
+<article class="product-card{% if show_secondary %} product-card--has-secondary{% endif %}" data-product-card>
   <div class="product-card__media">
     {%- if product.featured_image -%}
       {{
@@ -40,7 +313,7 @@
           widths: image_widths,
           class: 'product-card__image'
       }}
-      {%- if product.images.size > 1 -%}
+      {%- if show_secondary -%}
         {{
           product.images[1]
           | image_url: width: 1200
@@ -51,89 +324,94 @@
             alt: '',
             class: 'product-card__image product-card__image--secondary'
         }}
+        <span class="product-card__media-indicator" aria-hidden="true">
+          <span class="product-card__media-segment product-card__media-segment--primary"></span>
+          <span class="product-card__media-segment product-card__media-segment--secondary"></span>
+        </span>
       {%- endif -%}
     {%- else -%}
       {{ 'product-1' | placeholder_svg_tag: 'product-card__image product-card__placeholder' }}
     {%- endif -%}
 
-    {%- if product.available == false -%}
-      <span class="badge badge--sold-out">{{ 'products.product.sold_out' | t }}</span>
-    {%- elsif product.compare_at_price > product.price -%}
-      <span class="badge badge--sale">{{ 'products.product.on_sale' | t }}</span>
+    {%- if badge_type != blank -%}
+      <div class="product-card__badges">
+        <span class="badge badge--{{ badge_type }}">
+          {{- badge_label | escape -}}
+          {%- if badge_type == 'sale' and sale_percent >= 5 -%}
+            <span class="badge__metric">&minus;{{ sale_percent }}%</span>
+          {%- endif -%}
+        </span>
+      </div>
     {%- endif -%}
   </div>
 
-  <div class="product-card__info{% if show_quick_add %} product-card__info--has-action{% endif %}">
-    {%- if product.vendor != blank and settings.show_card_vendor -%}
-      <p class="eyebrow product-card__vendor">{{ product.vendor }}</p>
+  <div class="product-card__info">
+    {%- if has_kicker -%}
+      <div class="product-card__kicker">
+        {%- if show_vendor -%}
+          <span class="product-card__vendor">{{ product.vendor | escape }}</span>
+        {%- endif -%}
+        {%- if card_volume != blank -%}
+          <span class="product-card__volume">{{ card_volume | escape }}</span>
+        {%- endif -%}
+      </div>
     {%- endif -%}
-    <{{ title_tag }} class="product-card__title">
-      <a class="product-card__link" href="{{ product.url }}">{{ product.title }}</a>
-    </{{ title_tag }}>
-    {% render 'price', product: product, unit_variant: product.selected_or_first_available_variant %}
 
-    {%- if show_quick_add -%}
-      {%- if product.available == false -%}
-        <button class="button button--small button--secondary product-card__quick-add" type="button" disabled>
-          {{- 'products.product.sold_out' | t -}}
-        </button>
-      {%- elsif product.variants.size == 1 and product.requires_selling_plan == false -%}
-        {%- comment -%}
-          One variant means nothing to choose, even when it carries an option such as "Size: 50 ml"
-          (has_only_default_variant is false for those). Add that variant directly.
-        {%- endcomment -%}
-        <button
-          class="button button--small button--primary product-card__quick-add"
-          type="button"
-          data-quick-add
-          data-variant-id="{{ product.selected_or_first_available_variant.id }}"
-          {% if open_cart %}
-            data-open-cart
-          {% endif %}
-        >
-          <span class="button__label">{{ 'products.product.add_to_cart' | t }}</span>
-          <span class="visually-hidden">{{ product.title }}</span>
-        </button>
-      {%- elsif product.requires_selling_plan -%}
-        {%- comment -%} Subscription-only products need a plan chosen on the product page. {%- endcomment -%}
-        <a class="button button--small button--secondary product-card__quick-add" href="{{ product.url }}">
-          {{- 'products.product.choose_options' | t -}}
-          <span class="visually-hidden">{{ product.title }}</span>
-        </a>
-      {%- else -%}
-        {%- comment -%}
-          Several variants: "Choose options" reveals a compact variant select + Add button, so shoppers never leave
-          the grid. theme.js reads the selected variant at click time.
-        {%- endcomment -%}
-        {%- liquid
-          assign options_id = 'QuickAddOptions-' | append: product.id
-          assign first_variant = product.selected_or_first_available_variant
-        -%}
-        <div class="quick-add" data-quick-add-options>
-          <button
-            class="button button--small button--secondary product-card__quick-add"
-            type="button"
-            aria-expanded="false"
-            aria-controls="{{ options_id }}"
-            data-quick-add-toggle
-          >
-            {{- 'products.product.choose_options' | t -}}
-            <span class="visually-hidden">{{ product.title }}</span>
-          </button>
-          <div class="quick-add__panel" id="{{ options_id }}" hidden>
-            <label class="visually-hidden" for="{{ options_id }}-select">
-              {{- 'products.product.quick_add_variant' | t: title: product.title -}}
-            </label>
-            <select class="select" id="{{ options_id }}-select" data-quick-add-variant>
-              {%- for variant in product.variants -%}
-                <option value="{{ variant.id }}"{% unless variant.available %} disabled{% endunless %}{% if variant.id == first_variant.id %} selected{% endif %}>
-                  {{- variant.title | escape }} &ndash; {{ variant.price | money -}}
-                  {%- unless variant.available %} ({{ 'products.product.sold_out' | t }}){% endunless -%}
-                </option>
-              {%- endfor -%}
-            </select>
+    <{{ title_tag }} class="product-card__title">
+      <a class="product-card__link" href="{{ product.url }}" data-card-link>{{ product.title | escape }}</a>
+    </{{ title_tag }}>
+
+    {%- if has_metadata -%}
+      <p class="product-card__meta">
+        {%- if skin_type_text != blank -%}
+          <span>{{ skin_type_text | escape }}</span>
+          {%- if key_function_text != blank -%}
+            <span class="product-card__meta-sep" aria-hidden="true">&middot;</span>
+            <span>{{ key_function_text | escape }}</span>
+          {%- endif -%}
+        {%- elsif key_function_text != blank -%}
+          <span>{{ key_function_text | escape }}</span>
+        {%- elsif fallback_type != blank -%}
+          <span>{{ fallback_type | escape }}</span>
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+
+    {%- if swatch_count > 0 -%}
+      <div
+        class="product-card__swatches"
+        role="group"
+        aria-label="{{ 'products.product.swatch_list_label' | t: title: product.title | escape }}"
+      >
+        {{ swatch_markup }}
+        {%- if swatch_overflow > 0 -%}
+          <span class="product-card__swatch-more" aria-hidden="true">+{{ swatch_overflow }}</span>
+          <span class="visually-hidden">{{ 'products.product.more_swatches' | t: count: swatch_overflow }}</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div
+      class="product-card__footer{% if show_quick_add %} product-card__footer--has-action{% endif %}"
+      {% if has_multi_quick_add %}
+        data-quick-add-options
+      {% endif %}
+    >
+      <div class="product-card__footer-row">
+        {% render 'price', product: product, unit_variant: first_variant %}
+
+        {%- if show_quick_add -%}
+          {%- if product.available == false -%}
+            <button class="button button--small button--subtle product-card__quick-add" type="button" disabled>
+              {{- 'products.product.sold_out' | t -}}
+            </button>
+          {%- elsif product.variants.size == 1 and product.requires_selling_plan == false -%}
+            {%- comment -%}
+              One variant means nothing to choose, even when it carries an option such as "Size: 50 ml"
+              (has_only_default_variant is false for those). Add that variant directly.
+            {%- endcomment -%}
             <button
-              class="button button--small button--primary"
+              class="button button--small button--subtle product-card__quick-add"
               type="button"
               data-quick-add
               data-variant-id="{{ first_variant.id }}"
@@ -141,12 +419,68 @@
                 data-open-cart
               {% endif %}
             >
-              <span class="button__label">{{ 'products.product.add_to_cart' | t }}</span>
-              <span class="visually-hidden">{{ product.title }}</span>
+              <span class="button__label">
+                <span aria-hidden="true">+ </span>
+                {{- 'products.product.quick_add_short' | t -}}
+              </span>
+              <span class="visually-hidden">{{ 'products.product.add_to_cart' | t }} {{ product.title | escape }}</span>
             </button>
-          </div>
+          {%- elsif product.requires_selling_plan -%}
+            {%- comment -%} Subscription-only products need a plan chosen on the product page. {%- endcomment -%}
+            <a class="button button--small button--subtle product-card__quick-add" href="{{ product.url }}">
+              {{- 'products.product.options_short' | t -}}
+              <span class="visually-hidden">{{ 'products.product.choose_options' | t }} {{ product.title | escape }}</span>
+            </a>
+          {%- else -%}
+            <button
+              class="button button--small button--subtle product-card__quick-add"
+              type="button"
+              aria-expanded="false"
+              aria-controls="{{ options_id }}"
+              data-quick-add-toggle
+            >
+              {{- 'products.product.options_short' | t -}}
+              <span class="visually-hidden">{{ 'products.product.choose_options' | t }} {{ product.title | escape }}</span>
+            </button>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+
+      {%- if has_multi_quick_add -%}
+        <div class="quick-add__panel" id="{{ options_id }}" hidden>
+          <label class="visually-hidden" for="{{ options_id }}-select">
+            {{- 'products.product.quick_add_variant' | t: title: product.title -}}
+          </label>
+          <select class="select" id="{{ options_id }}-select" data-quick-add-variant>
+            {%- for variant in product.variants -%}
+              <option
+                value="{{ variant.id }}"
+                {% unless variant.available %}
+                  disabled
+                {% endunless %}
+                {% if variant.id == first_variant.id %}
+                  selected
+                {% endif %}
+              >
+                {{- variant.title | escape }} &ndash; {{ variant.price | money -}}
+                {%- unless variant.available %} ({{ 'products.product.sold_out' | t }}){% endunless -%}
+              </option>
+            {%- endfor -%}
+          </select>
+          <button
+            class="button button--small button--primary button--full"
+            type="button"
+            data-quick-add
+            data-variant-id="{{ first_variant.id }}"
+            {% if open_cart %}
+              data-open-cart
+            {% endif %}
+          >
+            <span class="button__label">{{ 'products.product.add_to_cart' | t }}</span>
+            <span class="visually-hidden">{{ product.title | escape }}</span>
+          </button>
         </div>
       {%- endif -%}
-    {%- endif -%}
+    </div>
   </div>
 </article>

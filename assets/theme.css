@@ -75,7 +75,7 @@ html.has-overlay {
 }
 
 /* =============================================================================
-   Buttons, inputs, utilities
+   Buttons, links, inputs, badges
    ============================================================================= */
 .button {
   display: inline-flex;
@@ -83,24 +83,31 @@ html.has-overlay {
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--touch-target);
-  padding: var(--space-3) var(--space-6);
+  padding: 0.75rem var(--space-6);
   border: 1px solid var(--color-button-background);
   border-radius: var(--button-radius, var(--radius));
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: var(--font-body-weight-bold);
+  line-height: 1.2;
   letter-spacing: var(--button-letter-spacing, 0.08em);
+  text-align: center;
   text-decoration: none;
   text-transform: var(--button-text-transform, uppercase);
-  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease),
-    opacity var(--duration) var(--ease);
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease),
+    color 0.2s var(--ease), transform 0.15s var(--ease), opacity 0.2s var(--ease);
+}
+
+.button:active:not([disabled]):not([aria-disabled='true']) {
+  transform: translateY(1px);
 }
 
 .button--primary {
   color: var(--color-button-text);
   background-color: var(--color-button-background);
+  border-color: var(--color-button-background);
 }
 
-.button--primary:hover {
+.button--primary:not([disabled]):not([aria-disabled='true']):hover {
   background-color: var(--color-accent-hover, var(--color-button-background));
   border-color: var(--color-accent-hover, var(--color-button-background));
 }
@@ -108,17 +115,31 @@ html.has-overlay {
 .button--secondary {
   color: var(--color-foreground);
   background-color: transparent;
-  border-color: var(--color-foreground);
+  border-color: var(--color-muted);
 }
 
-.button--secondary:hover {
+.button--secondary:not([disabled]):not([aria-disabled='true']):hover {
   color: var(--color-button-text);
   background-color: var(--color-button-background);
+  border-color: var(--color-button-background);
+}
+
+/* Quiet editorial surface action (e.g. product card quick-add) that lifts to solid accent on hover. */
+.button--subtle {
+  color: var(--color-foreground);
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.button--subtle:not([disabled]):not([aria-disabled='true']):hover {
+  color: var(--color-button-text);
+  background-color: var(--color-button-background);
+  border-color: var(--color-button-background);
 }
 
 .button--small {
   min-height: 2.25rem;
-  padding: var(--space-2) var(--space-4);
+  padding: 0.4375rem var(--space-3);
   font-size: 0.75rem;
 }
 
@@ -129,11 +150,19 @@ html.has-overlay {
 .button[disabled],
 .button[aria-disabled='true'] {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: 0.65;
+}
+
+.button[disabled]:not(.is-loading),
+.button[aria-disabled='true']:not(.is-loading) {
+  color: var(--color-muted);
+  background-color: transparent;
+  border-color: var(--color-border);
 }
 
 .button.is-loading {
   pointer-events: none;
+  opacity: 0.85;
 }
 
 .button.is-loading .button__label::after {
@@ -166,18 +195,41 @@ html.has-overlay {
   color: inherit;
   background: none;
   border: 0;
+  border-radius: var(--radius);
   text-decoration: none;
-  transition: opacity var(--duration) var(--ease);
+  transition: opacity 0.2s var(--ease), background-color 0.2s var(--ease);
 }
 
 .icon-button:hover {
-  opacity: 0.6;
+  background-color: rgb(var(--color-foreground-rgb) / 0.06);
 }
 
 .link {
   color: var(--color-foreground);
   font-size: 0.875rem;
-  text-underline-offset: 0.25em;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.32em;
+  transition: color 0.2s var(--ease), text-decoration-color 0.2s var(--ease),
+    text-underline-offset 0.2s var(--ease), opacity 0.2s var(--ease);
+}
+
+.link:hover {
+  color: var(--color-accent);
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.22em;
+}
+
+.link--action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-family: var(--font-mono-family);
+  font-size: 0.75rem;
+  font-weight: var(--font-body-weight-bold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .input,
@@ -187,8 +239,16 @@ html.has-overlay {
   padding: var(--space-2) var(--space-4);
   color: var(--color-foreground);
   background-color: var(--color-background);
-  border: 1px solid var(--color-foreground);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius);
+  transition: border-color 0.2s var(--ease);
+}
+
+.input:hover,
+.select:hover,
+.input:focus,
+.select:focus {
+  border-color: var(--color-foreground);
 }
 
 .select {
@@ -197,7 +257,7 @@ html.has-overlay {
 
 .form-error {
   margin-block: var(--space-3);
-  color: var(--color-sale);
+  color: var(--color-sale-text, var(--color-sale));
   font-size: 0.875rem;
 }
 
@@ -206,25 +266,54 @@ html.has-overlay {
   font-size: 0.875rem;
 }
 
+/* Badges: apothecary specimen stamps with 4px radius and scheme-safe WCAG AA contrast. */
 .badge {
-  position: absolute;
-  /* Breathing room from the image edges (was 12px); tune --badge-offset in base.css. */
-  top: var(--badge-offset);
-  inset-inline-start: var(--badge-offset);
-  padding: var(--space-1) var(--space-3);
-  color: var(--color-badge-text, var(--color-foreground));
-  background-color: var(--color-badge-bg, var(--color-accent));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.28125rem 0.5625rem;
+  color: var(--color-badge-accent-text, var(--color-badge-text));
+  background-color: var(--color-badge-accent-bg, var(--color-badge-bg));
+  border: 1px solid transparent;
   border-radius: var(--radius);
   font-family: var(--font-mono-family);
   font-size: 0.6875rem;
   font-weight: var(--font-body-weight-bold);
+  line-height: 1.2;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
+.badge__metric {
+  padding-inline-start: 0.4em;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge--sale {
+  color: var(--color-sale-badge-text, #faf9f5);
+  background-color: var(--color-sale);
+  border-color: rgb(0 0 0 / 0.08);
+}
+
 .badge--sold-out {
-  color: var(--color-button-text);
-  background-color: var(--color-muted);
+  color: var(--color-foreground);
+  background-color: rgb(var(--color-background-rgb, 250 249 245) / 0.92);
+  border-color: var(--color-border);
+  backdrop-filter: blur(6px);
+}
+
+.badge--new {
+  color: var(--color-badge-accent-text, var(--color-badge-text));
+  background-color: var(--color-badge-accent-bg, var(--color-badge-bg));
+  border-color: rgb(var(--color-foreground-rgb) / 0.08);
+}
+
+.badge--technical {
+  color: var(--color-foreground);
+  background-color: rgb(var(--color-surface-rgb, 242 239 233) / 0.92);
+  border-color: var(--color-border);
+  backdrop-filter: blur(6px);
 }
 
 .placeholder {
@@ -641,7 +730,7 @@ body.has-bottom-nav .header__cart {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 0.875rem;
   flex: 1 1 auto;
   height: 100%;
 }
@@ -651,7 +740,9 @@ body.has-bottom-nav .header__cart {
   aspect-ratio: var(--card-ratio, 4 / 5);
   overflow: hidden;
   background-color: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
   border-radius: var(--radius);
+  transition: border-color 0.25s var(--ease);
 }
 
 .product-card__image {
@@ -660,42 +751,76 @@ body.has-bottom-nav .header__cart {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: opacity 0.5s var(--ease), transform 0.8s var(--ease);
+  transition: opacity 0.45s var(--ease), transform 0.7s var(--ease);
 }
 
 .product-card__image--secondary {
   opacity: 0;
 }
 
+.product-card__badges {
+  position: absolute;
+  top: var(--badge-offset);
+  inset-inline-start: var(--badge-offset);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  max-width: calc(100% - var(--badge-offset) * 2);
+  pointer-events: none;
+}
+
+/* Delicate 2-segment hairline showing primary / secondary imagery on pointer hover. */
+.product-card__media-indicator {
+  position: absolute;
+  inset-block-end: 0.625rem;
+  inset-inline: 0.625rem;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.25rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease);
+}
+
+.product-card__media-segment {
+  height: 2px;
+  border-radius: 1px;
+  background-color: rgb(var(--color-background-rgb, 250 249 245) / 0.45);
+  box-shadow: 0 0 2px rgb(0 0 0 / 0.22);
+  transition: background-color 0.25s var(--ease);
+}
+
 @media (hover: hover) {
+  .product-card:hover .product-card__media {
+    border-color: var(--color-border);
+  }
+
   .product-card:hover .product-card__image--secondary {
     opacity: 1;
   }
 
   .product-card:hover .product-card__image:not(.product-card__image--secondary) {
-    transform: scale(1.03);
+    transform: scale(1.02);
   }
-}
 
-.product-card__info {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  gap: var(--space-1);
-}
+  .product-card:hover .product-card__media-indicator {
+    opacity: 1;
+  }
 
-/*
-  "Add to cart" / "Choose options" is pushed to the bottom of the card, so the buttons line up across a row even when
-  one title wraps to two lines. Where a button follows the price, keep the usual breathing room above it.
-*/
-.product-card__info > .product-card__quick-add,
-.product-card__info > .quick-add {
-  margin-top: auto;
-}
+  .product-card:hover .product-card__media-segment--secondary {
+    background-color: rgb(var(--color-background-rgb, 250 249 245) / 0.94);
+  }
 
-/* A plain class instead of :has(), which makes the browser re-check every card on each style change. */
-.product-card__info--has-action > .price {
-  margin-bottom: var(--space-2);
+  .product-card:hover .product-card__link {
+    color: var(--color-accent);
+  }
+
+  .product-card.is-swatch-preview .product-card__image--secondary,
+  .product-card.is-swatch-preview .product-card__media-indicator {
+    opacity: 0;
+  }
 }
 
 /*
@@ -703,20 +828,57 @@ body.has-bottom-nav .header__cart {
   does not even download or decode it (half the card images of a collection page).
 */
 @media (hover: none) {
-  .product-card__image--secondary {
+  .product-card__image--secondary,
+  .product-card__media-indicator {
     display: none;
   }
 }
 
+.product-card__info {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 0.4375rem;
+}
+
+.product-card__kicker {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-family: var(--font-mono-family);
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.product-card__vendor {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-card__volume {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
 .product-card__title {
-  font-family: var(--font-body-family);
-  font-size: 1rem;
-  font-weight: var(--font-body-weight);
+  font-family: var(--font-heading-family);
+  font-size: 1.0625rem;
+  font-weight: var(--font-heading-weight);
+  line-height: 1.28;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
 }
 
 .product-card__link {
   color: inherit;
   text-decoration: none;
+  transition: color 0.2s var(--ease);
 }
 
 /* Stretched link: the whole card is one tap target. */
@@ -726,33 +888,147 @@ body.has-bottom-nav .header__cart {
   inset: 0;
 }
 
+/* Quiet unboxed skincare metadata (skin type, key function, or product type fallback). */
+.product-card__meta {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.product-card__meta-sep {
+  margin-inline: 0.35em;
+  opacity: 0.65;
+}
+
+/* Circular 50% swatches with 24px interactive hit targets, sitting above the stretched card link. */
+.product-card__swatches {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.125rem;
+}
+
+.product-card__swatch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.product-card__swatch:hover {
+  border-color: var(--color-muted);
+}
+
+.product-card__swatch[aria-pressed='true'] {
+  border-color: var(--color-foreground);
+}
+
+.product-card__swatch-dot {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  overflow: hidden;
+  background-color: var(--swatch-color, var(--color-surface));
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(var(--color-foreground-rgb) / 0.2);
+}
+
+.product-card__swatch-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-card__swatch-more {
+  margin-inline-start: 0.125rem;
+  color: var(--color-muted);
+  font-family: var(--font-mono-family);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+  Hairline footer pushed to the bottom of every card so price baselines and quick-add controls
+  align cleanly across every row regardless of title length or optional skincare metadata.
+*/
+.product-card__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.product-card__footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
 /* Quick add sits above the stretched link so it stays independently clickable. */
 .product-card__quick-add {
   position: relative;
-  z-index: 1;
-  margin-top: var(--space-2);
+  z-index: 2;
+  flex-shrink: 0;
+  margin-top: 0;
+  min-height: 2.125rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 540px) {
+  .product-card__footer--has-action .product-card__quick-add {
+    width: 100%;
+  }
 }
 
 .price {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-1) var(--space-3);
+  gap: 0.125rem var(--space-2);
   font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.price__current {
+  font-weight: 500;
 }
 
 .price__compare {
   color: var(--color-muted);
+  font-size: 0.8125rem;
 }
 
 .price--on-sale .price__current {
-  color: var(--color-sale);
+  color: var(--color-sale-text, var(--color-sale));
 }
 
 .price__unit {
   flex-basis: 100%;
   color: var(--color-muted);
-  font-size: 0.8125rem;
+  font-family: var(--font-mono-family);
+  font-size: 0.75rem;
 }
 
 /* =============================================================================
@@ -909,7 +1185,7 @@ body.has-bottom-nav .header__cart {
 }
 
 .predictive-search__sale {
-  color: var(--color-sale);
+  color: var(--color-sale-text, var(--color-sale));
 }
 
 .predictive-search__sold-out {
@@ -1112,18 +1388,18 @@ body.has-bottom-nav .header__cart {
   color: var(--color-button-text);
   background-color: var(--color-button-background);
   border: 1px solid var(--color-button-background);
-  border-radius: var(--radius);
+  border-radius: var(--button-radius, var(--radius));
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: var(--font-body-weight-bold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition: opacity var(--duration) var(--ease);
+  letter-spacing: var(--button-letter-spacing, 0.08em);
+  text-transform: var(--button-text-transform, uppercase);
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), opacity 0.2s var(--ease);
 }
 
 .shopify-payment-button .shopify-payment-button__button--unbranded:hover:not([disabled]) {
-  background-color: var(--color-button-background);
-  opacity: 0.88;
+  background-color: var(--color-accent-hover, var(--color-button-background));
+  border-color: var(--color-accent-hover, var(--color-button-background));
 }
 
 .shopify-payment-button .shopify-payment-button__more-options {
@@ -1887,11 +2163,27 @@ body:not(.has-bottom-nav) .sticky-atc__inner {
   display: grid;
   grid-template-columns: 6rem minmax(0, 1fr);
   align-items: start;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .hotspot__popover .product-card__title {
   padding-inline-end: var(--space-5);
+  font-size: 0.9375rem;
+}
+
+.hotspot__popover .product-card__media-indicator,
+.hotspot__popover .product-card__meta,
+.hotspot__popover .product-card__swatches {
+  display: none;
+}
+
+.hotspot__popover .product-card__footer {
+  padding-top: var(--space-2);
+  border-top: 0;
+}
+
+.hotspot__popover .product-card__quick-add {
+  width: 100%;
 }
 
 .hotspot__close {
@@ -1964,7 +2256,7 @@ body:not(.has-bottom-nav) .sticky-atc__inner {
 }
 
 .input[aria-invalid='true'] {
-  border-color: var(--color-sale);
+  border-color: var(--color-sale-text, var(--color-sale));
 }
 
 .form-error ul {
@@ -2714,28 +3006,22 @@ body:not(.has-bottom-nav) .sticky-atc__inner {
   }
 }
 
-/* Quick add: variant select revealed from "Choose options". */
-.quick-add {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-
-.quick-add .product-card__quick-add {
-  margin-top: 0;
-}
-
+/* Quick add: compact inline variant picker revealed from card "Options" trigger. */
 .quick-add__panel {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--color-border);
 }
 
 .quick-add__panel .select {
   width: 100%;
+  min-height: 2.375rem;
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.8125rem;
 }
 
 /* =============================================================================
@@ -2794,11 +3080,11 @@ body:not(.has-bottom-nav) .sticky-atc__inner {
 }
 
 .stock--low {
-  color: var(--color-sale);
+  color: var(--color-sale-text, var(--color-sale));
 }
 
 .stock--low .stock__dot {
-  background-color: var(--color-sale);
+  background-color: var(--color-sale-text, var(--color-sale));
   animation: stock-pulse 2s var(--ease) infinite;
 }
 
@@ -2813,7 +3099,7 @@ body:not(.has-bottom-nav) .sticky-atc__inner {
 .stock__bar span {
   display: block;
   height: 100%;
-  background-color: var(--color-sale);
+  background-color: var(--color-sale-text, var(--color-sale));
   border-radius: inherit;
 }
 
@@ -4139,6 +4425,12 @@ body:not(.has-bottom-nav) .sticky-atc__inner {
   border-color: var(--color-background);
 }
 
+.video-banner .button--primary:not([disabled]):not([aria-disabled='true']):hover {
+  color: var(--color-foreground);
+  background-color: var(--color-surface);
+  border-color: var(--color-surface);
+}
+
 .video-banner__toggle {
   position: absolute;
   inset-block-end: var(--space-3);
@@ -4283,19 +4575,20 @@ body:not(.has-bottom-nav) .sticky-atc__inner {
 .button-style-outline .button--primary {
   color: var(--color-button-background);
   background-color: transparent;
+  border-color: var(--color-button-background);
 }
 
-.button-style-outline .button--primary:hover {
+.button-style-outline .button--primary:not([disabled]):not([aria-disabled='true']):hover {
   color: var(--color-button-text);
   background-color: var(--color-accent-hover, var(--color-button-background));
   border-color: var(--color-accent-hover, var(--color-button-background));
-  opacity: 1;
 }
 
 /* Buttons that sit on photos or dark bands keep their inverse look in both styles. */
 .button-style-outline .video-banner .button--primary {
   color: var(--color-foreground);
   background-color: var(--color-background);
+  border-color: var(--color-background);
 }
 
 /* ---------- Cart drawer: suggestions, discount code, order note ---------- */
@@ -4367,7 +4660,7 @@ body:not(.has-bottom-nav) .sticky-atc__inner {
 
 .cart-drawer__savings {
   margin: 0 0 var(--space-2);
-  color: var(--color-sale);
+  color: var(--color-sale-text, var(--color-sale));
   font-size: 0.875rem;
   text-align: end;
 }

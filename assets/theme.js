@@ -477,6 +477,41 @@
           Cart.change(remove.dataset.lineKey, 0);
         }
 
+        // Product card circular swatches: preview matching variant image and sync quick-add selection.
+        const cardSwatch = event.target.closest('[data-card-swatch]');
+        if (cardSwatch) {
+          const card = cardSwatch.closest('[data-product-card]');
+          if (card) {
+            card.querySelectorAll('[data-card-swatch]').forEach((btn) => {
+              btn.setAttribute('aria-pressed', String(btn === cardSwatch));
+            });
+            const variantImage = cardSwatch.dataset.variantImage;
+            const primaryImage = card.querySelector('.product-card__image:not(.product-card__image--secondary)');
+            if (variantImage && primaryImage && primaryImage.tagName === 'IMG') {
+              primaryImage.src = variantImage;
+              primaryImage.removeAttribute('srcset');
+              card.classList.add('is-swatch-preview');
+            }
+            const variantUrl = cardSwatch.dataset.variantUrl;
+            const cardLink = card.querySelector('[data-card-link]');
+            if (variantUrl && cardLink) {
+              cardLink.setAttribute('href', variantUrl);
+            }
+            const variantId = cardSwatch.dataset.variantId;
+            if (variantId) {
+              const select = card.querySelector('[data-quick-add-variant]');
+              if (select && select.querySelector(`option[value="${variantId}"]:not([disabled])`)) {
+                select.value = variantId;
+              }
+              const quickAddBtn = card.querySelector('[data-quick-add]');
+              if (quickAddBtn) {
+                quickAddBtn.dataset.variantId = variantId;
+              }
+            }
+          }
+          return;
+        }
+
         // Product cards with several variants: "Choose options" reveals a compact variant select.
         const optionsToggle = event.target.closest('[data-quick-add-toggle]');
         if (optionsToggle) {

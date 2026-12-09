@@ -188,6 +188,30 @@
           "info": "Used on pages that have no description of their own (home page, cart, collections without a description)."
         }
       }
+    },
+    "product_cards": {
+      "name": "Product cards",
+      "settings": {
+        "show_card_secondary_image": {
+          "label": "Show second image on hover"
+        },
+        "show_card_metadata": {
+          "label": "Show skincare metadata",
+          "info": "Displays format/volume (custom.volume or unit pricing), skin type (custom.skin_type), and key function (custom.key_function), falling back cleanly to product type when left blank."
+        },
+        "show_card_swatches": {
+          "label": "Show circular variant swatches",
+          "info": "Uses native Shopify swatches first, then the custom hex colors below or variant images."
+        },
+        "card_swatch_options": {
+          "label": "Swatch option names",
+          "info": "Comma-separated option names shown as circular swatches on product cards."
+        },
+        "card_swatch_colors": {
+          "label": "Custom swatch colors",
+          "info": "One per line, \"Option value: #HEX\" (e.g. Rose: #C48B7B). Values without a color use the variant image."
+        }
+      }
     }
   },
   "sections": {

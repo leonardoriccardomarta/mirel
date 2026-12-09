@@ -70,7 +70,13 @@
       "in_stock": "In stock",
       "quick_add_variant": "Choose a variant of {{ title }}",
       "taxes_included": "Tax included.",
-      "view_details": "View full details"
+      "view_details": "View full details",
+      "new": "New",
+      "quick_add_short": "Add",
+      "options_short": "Options",
+      "more_swatches": "+{{ count }} more options",
+      "swatch_list_label": "Available options for {{ title }}",
+      "select_swatch": "Select {{ option }} {{ value }} for {{ title }}"
     },
     "recommendations": {
       "bundle_heading": "Frequently bought together",
