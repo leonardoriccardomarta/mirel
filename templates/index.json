@@ -24,7 +24,7 @@
     "bestsellers": {
       "type": "featured-collection",
       "settings": {
-        "color_scheme": "scheme-1",
+        "color_scheme": "scheme-2",
         "heading": "Bestsellers",
         "collection": "all",
         "products_count": 4,
@@ -117,7 +117,7 @@
     "story": {
       "type": "image-with-text",
       "settings": {
-        "color_scheme": "scheme-1",
+        "color_scheme": "scheme-2",
         "image": "shopify://shop_images/lumea-lab-editorial-skincare-still-life_591c919e-2305-484c-b9dd-328139873974.png",
         "layout": "image-left",
         "image_ratio": "portrait",
@@ -195,7 +195,7 @@
         "ing-4"
       ],
       "settings": {
-        "color_scheme": "scheme-3",
+        "color_scheme": "scheme-2",
         "eyebrow": "Formulation glossary",
         "heading": "Inside the formulas",
         "subheading": "A closer look at four foundational cosmetic ingredients and how they layer across daily routines.",
@@ -285,7 +285,7 @@
       "type": "before-after-slider",
       "name": "t:sections.before-after-slider.presets.name",
       "settings": {
-        "color_scheme": "scheme-3",
+        "color_scheme": "scheme-2",
         "heading": "",
         "before_image": "shopify://shop_images/macro-clinical-skincare-sensitive-skin.png",
         "after_image": "shopify://shop_images/macro-clinical-skincare-hydrated-healthy-skin.png"
@@ -462,12 +462,12 @@
     "bestsellers",
     "skin_goals",
     "story",
+    "collection_list_GEQp9f",
     "ingredients",
     "texture_ritual",
     "before_after_slider_C7Yiaz",
     "voices",
     "journal",
-    "faq",
-    "collection_list_GEQp9f"
+    "faq"
   ]
 }
