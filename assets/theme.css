@@ -7534,6 +7534,241 @@ shopify-account {
   gap: 0.35rem 0.6rem;
 }
 
+/* ---------- Mobile horizontal scroll-snap strips & compact vertical rhythm (< 750px) ---------- */
+@media (max-width: 749.98px) {
+  /* Edge-to-edge swipeable card strips inside .page-width without page-level horizontal overflow */
+  .featured-collection .product-grid,
+  .recommendations .product-grid,
+  .collection-list--section .collection-grid,
+  .texture-layering__grid,
+  .routine-steps__grid,
+  .blog-posts .article-grid,
+  .bundle__list,
+  .benefits__list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: var(--space-3);
+    margin-inline: calc(var(--page-gutter) * -1);
+    padding-inline: var(--page-gutter);
+    padding-bottom: var(--space-1);
+    scroll-padding-inline: var(--page-gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .featured-collection .product-grid::-webkit-scrollbar,
+  .recommendations .product-grid::-webkit-scrollbar,
+  .collection-list--section .collection-grid::-webkit-scrollbar,
+  .texture-layering__grid::-webkit-scrollbar,
+  .routine-steps__grid::-webkit-scrollbar,
+  .blog-posts .article-grid::-webkit-scrollbar,
+  .bundle__list::-webkit-scrollbar,
+  .benefits__list::-webkit-scrollbar,
+  .goal-panel__product-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Product & recommendation strips: show active card + inviting peek of next */
+  .featured-collection .product-grid > .product-grid__item,
+  .recommendations .product-grid > .product-grid__item {
+    flex: 0 0 min(68vw, 15.5rem);
+    scroll-snap-align: start;
+  }
+
+  .featured-collection .product-grid > .product-grid__empty,
+  .recommendations .product-grid > .product-grid__empty {
+    flex: 1 0 100%;
+  }
+
+  /* Category / collection strip */
+  .collection-list--section .collection-grid > .collection-grid__item {
+    flex: 0 0 min(74vw, 17rem);
+    scroll-snap-align: start;
+  }
+
+  /* Texture layering & routine step cards (keeps [hidden] AM/PM filter behavior intact) */
+  .texture-layering__grid > .texture-card,
+  .routine-steps__grid > .routine-step {
+    flex: 0 0 min(82vw, 19rem);
+    padding: var(--space-4);
+    scroll-snap-align: start;
+  }
+
+  .texture-layering__grid > .texture-card[hidden],
+  .routine-steps__grid > .routine-step[hidden] {
+    display: none;
+  }
+
+  /* Editorial journal strip on homepage (blog archive keeps vertical layout) */
+  .blog-posts .article-grid > .article-grid__item {
+    flex: 0 0 min(82vw, 19rem);
+    scroll-snap-align: start;
+  }
+
+  /* Testimonials strip touch & snap polish */
+  .testimonials__track {
+    scroll-padding-inline: var(--page-gutter);
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .testimonials__list {
+    gap: var(--space-3);
+  }
+
+  .testimonial {
+    flex: 0 0 min(82vw, 19rem);
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  /* Frequently bought together bundle cards on mobile PDP */
+  .bundle {
+    gap: var(--space-4);
+    max-width: none;
+  }
+
+  .bundle__list {
+    border-top: 0;
+  }
+
+  .bundle__item {
+    flex: 0 0 min(78vw, 17rem);
+    grid-template-columns: 1.25rem 3.75rem minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-3);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    scroll-snap-align: start;
+  }
+
+  /* Icon benefits strip */
+  .benefits__list > .benefit {
+    flex: 0 0 min(74vw, 16rem);
+    gap: var(--space-2);
+    padding: var(--space-4);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    scroll-snap-align: start;
+  }
+
+  /* Interactive skincare tab strips: full-bleed snap + smooth touch scroll */
+  .skin-goal-matcher__tabs,
+  .ingredient-spotlight__tabs {
+    margin-inline: calc(var(--page-gutter) * -1);
+    padding-inline: var(--page-gutter);
+    scroll-padding-inline: var(--page-gutter);
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .goal-tab,
+  .ingredient-tab {
+    scroll-snap-align: start;
+  }
+
+  /* Paired products inside Skin Goal Matcher panel: compact horizontal strip */
+  .goal-panel__product-list {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: var(--space-3);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .goal-product {
+    flex: 0 0 min(86%, 17.5rem);
+    padding: var(--space-3);
+    background-color: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    scroll-snap-align: start;
+  }
+
+  .goal-product:first-child {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* Compact mobile vertical rhythm while preserving legibility & 44px touch targets */
+  .featured-collection__header,
+  .collection__toolbar,
+  .section-heading,
+  .recommendations__title,
+  .logo-list__heading {
+    margin-bottom: var(--space-4);
+  }
+
+  .skin-goal-matcher__header,
+  .texture-layering__header,
+  .routine-steps__header {
+    gap: var(--space-3);
+    padding-bottom: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  .ingredient-spotlight__layout {
+    gap: var(--space-4);
+  }
+
+  .goal-panel,
+  .ingredient-card {
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .goal-panel__brief {
+    gap: var(--space-3);
+  }
+
+  .goal-panel__spec {
+    padding-block: var(--space-2);
+  }
+
+  .goal-panel__products {
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+  }
+
+  .texture-card__top,
+  .routine-step__top {
+    margin-bottom: var(--space-3);
+  }
+
+  .texture-card__heading,
+  .texture-meter {
+    margin-bottom: var(--space-3);
+  }
+
+  .texture-card__text {
+    margin-bottom: var(--space-4);
+  }
+
+  .collection-card,
+  .article-card {
+    gap: var(--space-3);
+  }
+
+  .collection__intro {
+    padding-bottom: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  .image-text {
+    gap: var(--space-5);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .goal-panel:not([hidden]),
   .texture-card.is-revealing {

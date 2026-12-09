@@ -15,7 +15,7 @@
   --space-8: 4.5rem;
 
   --page-gutter: var(--space-4);
-  --section-spacing: calc(var(--space-7) * var(--section-spacing-scale, 1));
+  --section-spacing: calc(2.125rem * var(--section-spacing-scale, 1));
 
   /* Component sizing */
   --header-height: 3.5rem;
