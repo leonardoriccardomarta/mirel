@@ -91,25 +91,25 @@
         "partner-1": {
           "type": "logo",
           "settings": {
-            "name": "Publication one"
+            "name": "Atelier Edit"
           }
         },
         "partner-2": {
           "type": "logo",
           "settings": {
-            "name": "Publication two"
+            "name": "Skincare Journal"
           }
         },
         "partner-3": {
           "type": "logo",
           "settings": {
-            "name": "Stockist one"
+            "name": "Studio Milan"
           }
         },
         "partner-4": {
           "type": "logo",
           "settings": {
-            "name": "Stockist two"
+            "name": "Apothecary Paris"
           }
         }
       },

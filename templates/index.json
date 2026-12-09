@@ -1,12 +1,3 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "video": {
@@ -47,8 +38,8 @@
             "product_1": "barrier-repair-cream",
             "product_2": "hyaluronic-hydration-serum",
             "product_3": "soothing-gel-mask",
-            "cta_label": "Explore hydrating formulas",
-            "cta_link": "/collections/all"
+            "cta_label": "Explore Moisturisers & SPF",
+            "cta_link": "/collections/moisturisers-and-spf"
           }
         },
         "goal-2": {
@@ -63,8 +54,8 @@
             "product_1": "renewing-night-serum-retinal",
             "product_2": "exfoliating-toner-pha",
             "product_3": "daily-mineral-spf-50",
-            "cta_label": "Explore radiance formulas",
-            "cta_link": "/collections/all"
+            "cta_label": "Explore Serums & Treatments",
+            "cta_link": "/collections/serums-and-treatments"
           }
         },
         "goal-3": {
@@ -79,8 +70,8 @@
             "product_1": "pore-balance-serum-niacinamide-5",
             "product_2": "exfoliating-toner-pha",
             "product_3": "gentle-foaming-cleanser",
-            "cta_label": "Explore balancing formulas",
-            "cta_link": "/collections/all"
+            "cta_label": "Explore Cleansers",
+            "cta_link": "/collections/cleansers"
           }
         },
         "goal-4": {
@@ -95,8 +86,8 @@
             "product_1": "daily-mineral-spf-50",
             "product_2": "barrier-repair-cream",
             "product_3": "clinical-starter-routine",
-            "cta_label": "Explore daily protection",
-            "cta_link": "/collections/all"
+            "cta_label": "Explore Moisturisers & SPF",
+            "cta_link": "/collections/moisturisers-and-spf"
           }
         }
       },
@@ -173,52 +164,52 @@
             "description": "A water-soluble form of vitamin B3 widely used in lightweight serums and daily emulsions for a smooth, balanced skin feel.",
             "function": "Skin conditioning & balance",
             "skin_types": "Combination, oily & normal skin",
-            "pairing": "Hyaluronic acid, glycerin",
-            "product": "",
-            "cta_label": "Browse formulas",
-            "cta_link": "/collections/all"
+            "pairing": "Hyaluronic acid, gentle cleansers",
+            "product": "pore-balance-serum-niacinamide-5",
+            "cta_label": "Explore Serums & Treatments",
+            "cta_link": "/collections/serums-and-treatments"
           }
         },
         "ing-2": {
           "type": "ingredient",
           "settings": {
-            "name": "Squalane",
-            "inci_name": "Squalane · Plant-derived emollient",
-            "description": "A light, non-greasy emollient that absorbs evenly to leave skin feeling supple and comfortable without heavy residue.",
-            "function": "Weightless softening & comfort",
-            "skin_types": "Dry, normal & sensitive skin",
-            "pairing": "Ceramides, gentle cleansers",
-            "product": "",
-            "cta_label": "Browse formulas",
-            "cta_link": "/collections/all"
+            "name": "Hyaluronic Acid",
+            "inci_name": "Sodium Hyaluronate · Multi-weight Humectant",
+            "description": "A water-binding humectant formulated in fluid serums to draw surface moisture and leave skin feeling fresh and supple.",
+            "function": "Surface hydration & humectancy",
+            "skin_types": "All skin types, especially dehydrated skin",
+            "pairing": "Ceramide NP, niacinamide",
+            "product": "hyaluronic-hydration-serum",
+            "cta_label": "Explore Serums & Treatments",
+            "cta_link": "/collections/serums-and-treatments"
           }
         },
         "ing-3": {
           "type": "ingredient",
           "settings": {
-            "name": "Ceramide NP",
-            "inci_name": "Ceramide NP · Lipid complex",
-            "description": "A skin-compatible lipid included in rich creams and barrier balms to support a soft, cushioned finish.",
-            "function": "Barrier-comfort conditioning",
-            "skin_types": "Dry, dehydrated & sensitive skin",
-            "pairing": "Squalane, panthenol",
-            "product": "",
-            "cta_label": "Browse formulas",
-            "cta_link": "/collections/all"
+            "name": "Gluconolactone (PHA)",
+            "inci_name": "Gluconolactone · Gentle Polyhydroxy Acid",
+            "description": "A mild, larger-molecule exfoliating acid chosen for watery toners that refine surface texture while maintaining skin comfort.",
+            "function": "Gentle surface smoothing",
+            "skin_types": "Normal, combination & sensitive skin",
+            "pairing": "Hydrating serums, barrier creams",
+            "product": "exfoliating-toner-pha",
+            "cta_label": "Explore Serums & Treatments",
+            "cta_link": "/collections/serums-and-treatments"
           }
         },
         "ing-4": {
           "type": "ingredient",
           "settings": {
-            "name": "Glycerin",
-            "inci_name": "Glycerin · Botanical humectant",
-            "description": "A classic, dependable humectant that draws moisture into the skin surface and layers effortlessly under every routine step.",
-            "function": "Surface hydration & humectancy",
-            "skin_types": "All skin types",
-            "pairing": "All daily actives",
-            "product": "",
-            "cta_label": "Browse formulas",
-            "cta_link": "/collections/all"
+            "name": "Ceramide NP",
+            "inci_name": "Ceramide NP · Barrier Lipid Complex",
+            "description": "A skin-compatible lipid included in rich creams and night serums to support a soft, cushioned finish.",
+            "function": "Barrier-comfort conditioning",
+            "skin_types": "Dry, dehydrated & sensitive skin",
+            "pairing": "Hyaluronic acid, daily mineral SPF",
+            "product": "barrier-repair-cream",
+            "cta_label": "Explore Moisturisers & SPF",
+            "cta_link": "/collections/moisturisers-and-spf"
           }
         }
       },
@@ -244,14 +235,14 @@
           "settings": {
             "step_number": "01",
             "phase": "am_pm",
-            "texture_type": "Watery · Essence",
-            "title": "Watery Essence",
+            "texture_type": "Watery · Toner",
+            "title": "Exfoliating Toner",
             "weight_level": 1,
-            "finish": "Weightless, dewy",
-            "description": "Press gently onto freshly cleansed skin to add an immediate, featherlight veil of surface moisture.",
-            "product": "",
-            "fallback_label": "Explore essences",
-            "fallback_link": "/collections/all"
+            "finish": "Weightless, fresh",
+            "description": "Swipe or press lightly onto freshly cleansed skin to refine surface feel before layering hydrating serums.",
+            "product": "exfoliating-toner-pha",
+            "fallback_label": "Explore Cleansers",
+            "fallback_link": "/collections/cleansers"
           }
         },
         "layer-2": {
@@ -260,13 +251,13 @@
             "step_number": "02",
             "phase": "pm",
             "texture_type": "Fluid · Serum",
-            "title": "Lightweight Serum",
+            "title": "Hydration Serum",
             "weight_level": 2,
             "finish": "Silky, fast-absorbing",
             "description": "Smooth two to three drops across face and neck while skin is still slightly damp from your first layer.",
-            "product": "",
-            "fallback_label": "Explore serums",
-            "fallback_link": "/collections/all"
+            "product": "hyaluronic-hydration-serum",
+            "fallback_label": "Explore Serums & Treatments",
+            "fallback_link": "/collections/serums-and-treatments"
           }
         },
         "layer-3": {
@@ -274,14 +265,14 @@
           "settings": {
             "step_number": "03",
             "phase": "am_pm",
-            "texture_type": "Cream · Emulsion",
-            "title": "Barrier Emulsion",
+            "texture_type": "Cream · Barrier",
+            "title": "Barrier Cream",
             "weight_level": 3,
             "finish": "Cushioned, satin",
-            "description": "Seal in lighter hydration with a balanced lipid emulsion that leaves skin feeling supple and comfortable.",
-            "product": "",
-            "fallback_label": "Explore moisturizers",
-            "fallback_link": "/collections/all"
+            "description": "Seal in lighter hydration with a balanced lipid cream that leaves skin feeling supple and comfortable.",
+            "product": "barrier-repair-cream",
+            "fallback_label": "Explore Moisturisers & SPF",
+            "fallback_link": "/collections/moisturisers-and-spf"
           }
         },
         "layer-4": {
@@ -289,14 +280,14 @@
           "settings": {
             "step_number": "04",
             "phase": "am",
-            "texture_type": "Veil · Daily Shield",
-            "title": "Mineral Shield",
+            "texture_type": "Veil · Daily SPF",
+            "title": "Mineral Shield SPF 50",
             "weight_level": 4,
             "finish": "Soft-matte, breathable",
-            "description": "Finish your morning sequence with an even layer of daily broad-spectrum protection once earlier steps settle.",
-            "product": "",
-            "fallback_label": "Explore daily care",
-            "fallback_link": "/collections/all"
+            "description": "Finish your morning sequence with an even layer of daily broad-spectrum mineral protection once earlier steps settle.",
+            "product": "daily-mineral-spf-50",
+            "fallback_label": "Explore Moisturisers & SPF",
+            "fallback_link": "/collections/moisturisers-and-spf"
           }
         }
       },
@@ -320,7 +311,7 @@
       "name": "t:sections.before-after-slider.presets.name",
       "settings": {
         "color_scheme": "scheme-2",
-        "heading": "",
+        "heading": "Texture & surface finish",
         "before_image": "shopify://shop_images/macro-clinical-skincare-sensitive-skin.png",
         "after_image": "shopify://shop_images/macro-clinical-skincare-hydrated-healthy-skin.png"
       }
@@ -362,8 +353,8 @@
         "voice-3"
       ],
       "settings": {
-        "color_scheme": "scheme-1",
-        "heading": "What our customers say",
+        "color_scheme": "scheme-4",
+        "heading": "Customer notes",
         "columns": 3
       }
     },
@@ -375,7 +366,7 @@
           "settings": {
             "eyebrow": "Skincare 101",
             "title": "Building a routine that lasts",
-            "excerpt": "Start simple: cleanse, moisturize, protect. Add a targeted step only when your routine is ready for it."
+            "excerpt": "Start simple: cleanse, moisturise, protect. Add a targeted step only when your routine is ready for it."
           }
         },
         "sample-2": {
@@ -401,7 +392,7 @@
         "sample-3"
       ],
       "settings": {
-        "color_scheme": "scheme-2",
+        "color_scheme": "scheme-1",
         "heading": "From the journal",
         "blog": "journal",
         "posts_count": 3,
@@ -418,7 +409,7 @@
           "type": "question",
           "settings": {
             "question": "How should I build my routine?",
-            "answer": "<p>Begin with a cleanser and moisturizer, and add one step at a time. Each product page indicates whether it is best suited for morning, evening, or both.</p>"
+            "answer": "<p>Begin with a gentle cleanser and moisturiser, and introduce one step at a time. Each product page indicates whether it is best suited for morning, evening, or both.</p>"
           }
         },
         "q-2": {
@@ -450,7 +441,7 @@
         "q-4"
       ],
       "settings": {
-        "color_scheme": "scheme-1",
+        "color_scheme": "scheme-2",
         "heading": "Frequently asked questions",
         "exclusive": true,
         "enable_schema": true
