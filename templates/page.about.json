@@ -1,21 +1,32 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
       "type": "main-page",
-      "settings": {}
+      "settings": {
+        "color_scheme": ""
+      }
     },
     "story": {
       "type": "image-with-text",
       "settings": {
-        "image": "",
+        "color_scheme": "scheme-2",
+        "image": "shopify://shop_images/lumea-lab-clinical-editorial.png",
         "layout": "image-right",
         "image_ratio": "portrait",
         "eyebrow": "About us",
         "heading": "Why we exist",
         "text": "<p>We set out to make skincare that is simple to use and easy to trust. Every formula is kept short, every ingredient is explained, and nothing is added for show.</p>",
         "button_label": "Shop the collection",
-        "button_link": "/collections/all",
-        "color_scheme": "scheme-2"
+        "button_link": "/collections/all"
       }
     },
     "values": {
@@ -52,6 +63,7 @@
         "value-3"
       ],
       "settings": {
+        "color_scheme": "",
         "heading": "What we stand for",
         "alignment": "center"
       }
