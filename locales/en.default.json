@@ -441,6 +441,28 @@
       "pairing_label": "Pairs well with",
       "featured_in": "Featured in",
       "view_product": "View product"
+    },
+    "skin_goal_matcher": {
+      "tablist_label": "Skin goals",
+      "skin_types_label": "Suited for",
+      "key_active_label": "Key actives",
+      "cadence_label": "Cadence",
+      "recommended_label": "Paired formulas",
+      "view_product": "View product",
+      "editor_placeholder": "Select up to three products in this goal block to display quick-add recommendations here."
+    },
+    "texture_layering": {
+      "filter_label": "Filter texture layers by routine",
+      "phase_all": "All",
+      "phase_am_routine": "AM Routine",
+      "phase_pm_routine": "PM Routine",
+      "phase_am": "AM",
+      "phase_pm": "PM",
+      "phase_am_pm": "AM & PM",
+      "weight_label": "Weight",
+      "weight_aria": "Texture weight {{ level }} of {{ max }}",
+      "finish_label": "Finish",
+      "view_product": "View product"
     }
   },
   "localization": {

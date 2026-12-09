@@ -839,6 +839,9 @@
         "show_samples": {
           "label": "Show sample posts until the blog has articles",
           "info": "Neutral example posts that disappear on their own when you publish your first article."
+        },
+        "show_tags": {
+          "label": "Show tag filter bar"
         }
       },
       "blocks": {
@@ -872,6 +875,9 @@
         },
         "show_author": {
           "label": "Show author"
+        },
+        "show_tags": {
+          "label": "Show article tags"
         }
       }
     },
@@ -1452,6 +1458,148 @@
       },
       "presets": {
         "name": "Ingredient spotlight"
+      }
+    },
+    "skin-goal-matcher": {
+      "name": "Skin goal matcher",
+      "settings": {
+        "eyebrow": {
+          "label": "Eyebrow",
+          "default": "Targeted guidance"
+        },
+        "heading": {
+          "label": "Heading",
+          "default": "Match by skin goal"
+        },
+        "subheading": {
+          "label": "Subheading",
+          "default": "Select a focus below to view cosmetic approach notes, compatible skin types, and paired formulas."
+        },
+        "enable_quick_add": {
+          "label": "Enable quick add for paired products"
+        }
+      },
+      "blocks": {
+        "goal": {
+          "name": "Skin goal",
+          "settings": {
+            "title": {
+              "label": "Goal title",
+              "default": "Barrier & Hydration"
+            },
+            "kicker": {
+              "label": "Subtitle / focus",
+              "default": "Lipid comfort · Humectants"
+            },
+            "description": {
+              "label": "Cosmetic approach",
+              "default": "Layer gentle water-binding humectants beneath lipid emulsions for soft, comfortable daily hydration."
+            },
+            "skin_types": {
+              "label": "Suited for",
+              "default": "Dry, dehydrated & sensitive skin"
+            },
+            "key_active": {
+              "label": "Key actives",
+              "default": "Ceramide NP, Squalane, Glycerin"
+            },
+            "cadence": {
+              "label": "Routine cadence",
+              "default": "AM & PM"
+            },
+            "product_1": {
+              "label": "Paired product 1"
+            },
+            "product_2": {
+              "label": "Paired product 2"
+            },
+            "product_3": {
+              "label": "Paired product 3"
+            },
+            "cta_label": {
+              "label": "Fallback link label",
+              "info": "Shown only when no paired products are selected."
+            },
+            "cta_link": {
+              "label": "Fallback link URL"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Skin goal matcher"
+      }
+    },
+    "texture-layering": {
+      "name": "Texture & layering ritual",
+      "settings": {
+        "eyebrow": {
+          "label": "Eyebrow",
+          "default": "Texture architecture"
+        },
+        "heading": {
+          "label": "Heading",
+          "default": "Layer from light to rich"
+        },
+        "subheading": {
+          "label": "Subheading",
+          "default": "Apply cosmetic formulas in order of texture weight so every step absorbs comfortably."
+        },
+        "show_phase_toggle": {
+          "label": "Show AM / PM routine toggle"
+        },
+        "enable_quick_add": {
+          "label": "Enable quick add for linked products"
+        }
+      },
+      "blocks": {
+        "layer": {
+          "name": "Texture layer",
+          "settings": {
+            "step_number": {
+              "label": "Step number",
+              "info": "Leave blank to number automatically (01, 02, 03...)."
+            },
+            "phase": {
+              "label": "Routine phase",
+              "options__am_pm": "AM & PM",
+              "options__am": "AM",
+              "options__pm": "PM"
+            },
+            "texture_type": {
+              "label": "Texture category",
+              "default": "Watery · Essence"
+            },
+            "title": {
+              "label": "Layer title",
+              "default": "Watery Essence"
+            },
+            "weight_level": {
+              "label": "Texture weight (1 = lightest, 4 = richest)"
+            },
+            "finish": {
+              "label": "Finish note",
+              "default": "Weightless, dewy"
+            },
+            "description": {
+              "label": "Application note",
+              "default": "Press lightly onto clean skin so lighter hydration settles before richer layers."
+            },
+            "product": {
+              "label": "Linked product"
+            },
+            "fallback_label": {
+              "label": "Fallback link label",
+              "info": "Shown only when no product is linked."
+            },
+            "fallback_link": {
+              "label": "Fallback link URL"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Texture & layering ritual"
       }
     }
   },

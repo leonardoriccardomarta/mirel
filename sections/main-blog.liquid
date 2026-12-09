@@ -3,7 +3,7 @@
     <header class="blog__header">
       <h1 class="blog__title">{{ blog.title }}</h1>
 
-      {%- if blog.all_tags.size > 0 -%}
+      {%- if section.settings.show_tags and blog.all_tags.size > 0 -%}
         <nav class="blog__tags" aria-label="{{ 'blogs.general.filter_by_tag' | t }}">
           <ul class="blog__tag-list" role="list">
             <li>
@@ -139,6 +139,12 @@
       "id": "show_excerpt",
       "label": "t:sections.main-blog.settings.show_excerpt.label",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "t:sections.main-blog.settings.show_tags.label",
+      "default": false
     },
     {
       "type": "checkbox",

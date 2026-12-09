@@ -23,69 +23,74 @@
         "enable_quick_add": true
       }
     },
-    "routine": {
-      "type": "routine-steps",
+    "skin_goals": {
+      "type": "skin-goal-matcher",
       "blocks": {
-        "step-1": {
-          "type": "step",
+        "goal-1": {
+          "type": "goal",
           "settings": {
-            "step_number": "01",
-            "phase": "am_pm",
-            "title": "Cleanse",
-            "description": "Massage gently onto damp skin for thirty seconds to lift surface impurities, then rinse with lukewarm water.",
-            "fallback_label": "Explore cleansers",
-            "fallback_link": "/collections/all"
+            "title": "Barrier & Hydration",
+            "kicker": "Lipid comfort · Humectants",
+            "description": "Layer water-binding humectants beneath gentle lipid emulsions to leave dry or tight-feeling skin soft and comfortable throughout the day.",
+            "skin_types": "Dry, dehydrated & sensitive skin",
+            "key_active": "Ceramide NP, Squalane, Glycerin",
+            "cadence": "AM & PM daily layering",
+            "cta_label": "Explore hydrating formulas",
+            "cta_link": "/collections/all"
           }
         },
-        "step-2": {
-          "type": "step",
+        "goal-2": {
+          "type": "goal",
           "settings": {
-            "step_number": "02",
-            "phase": "pm",
-            "title": "Treat",
-            "description": "Press two to three drops onto clean, slightly damp skin before layering richer emulsions or creams.",
-            "fallback_label": "Explore serums",
-            "fallback_link": "/collections/all"
+            "title": "Tone & Radiance",
+            "kicker": "Balanced finish · Daily clarity",
+            "description": "Pair mild daily cleansing with water-soluble conditioning serums for an even, refreshed surface finish without heavy build-up.",
+            "skin_types": "Normal, dull & combination skin",
+            "key_active": "Niacinamide, Panthenol",
+            "cadence": "AM & PM",
+            "cta_label": "Explore radiance formulas",
+            "cta_link": "/collections/all"
           }
         },
-        "step-3": {
-          "type": "step",
+        "goal-3": {
+          "type": "goal",
           "settings": {
-            "step_number": "03",
-            "phase": "am_pm",
-            "title": "Moisturize",
-            "description": "Smooth a pearl-sized amount across face and neck to leave skin feeling cushioned and comfortable.",
-            "fallback_label": "Explore moisturizers",
-            "fallback_link": "/collections/all"
+            "title": "Texture & Pores",
+            "kicker": "Lightweight emulsions · Refinement",
+            "description": "Favor fluid, fast-absorbing gels and non-greasy serums that keep skin feeling smooth, clean, and balanced across oil-prone areas.",
+            "skin_types": "Combination & oily skin",
+            "key_active": "Niacinamide, Botanical Humectants",
+            "cadence": "PM focus, light AM layer",
+            "cta_label": "Explore balancing formulas",
+            "cta_link": "/collections/all"
           }
         },
-        "step-4": {
-          "type": "step",
+        "goal-4": {
+          "type": "goal",
           "settings": {
-            "step_number": "04",
-            "phase": "am",
-            "title": "Protect",
-            "description": "Complete your morning sequence with a daily broad-spectrum sunscreen applied evenly as the final layer.",
-            "fallback_label": "Explore daily care",
-            "fallback_link": "/collections/all"
+            "title": "Daily Protection",
+            "kicker": "Morning shield · Breathable veil",
+            "description": "Keep morning layers concise so a broad-spectrum daily sunscreen settles evenly as the final step with a soft, wearable finish.",
+            "skin_types": "All skin types",
+            "key_active": "Daily UV filters, Lightweight Emollients",
+            "cadence": "AM final step",
+            "cta_label": "Explore daily protection",
+            "cta_link": "/collections/all"
           }
         }
       },
       "block_order": [
-        "step-1",
-        "step-2",
-        "step-3",
-        "step-4"
+        "goal-1",
+        "goal-2",
+        "goal-3",
+        "goal-4"
       ],
       "settings": {
         "color_scheme": "scheme-2",
-        "eyebrow": "Daily ritual",
-        "heading": "The four-step routine",
-        "subheading": "A clear, unhurried order for morning and evening care. Add a step only when your routine calls for it.",
-        "show_phase_filter": true,
-        "enable_quick_add": true,
-        "cta_label": "Shop all skincare",
-        "cta_link": "/collections/all"
+        "eyebrow": "Targeted guidance",
+        "heading": "Match by skin goal",
+        "subheading": "Select your primary focus to explore cosmetic approach notes, compatible skin types, and paired daily formulas.",
+        "enable_quick_add": true
       }
     },
     "story": {
@@ -172,37 +177,79 @@
         "enable_quick_add": true
       }
     },
-    "categories": {
-      "type": "collection-list",
+    "texture_ritual": {
+      "type": "texture-layering",
       "blocks": {
-        "category-1": {
-          "type": "collection",
+        "layer-1": {
+          "type": "layer",
           "settings": {
-            "collection": ""
+            "step_number": "01",
+            "phase": "am_pm",
+            "texture_type": "Watery · Essence",
+            "title": "Watery Essence",
+            "weight_level": 1,
+            "finish": "Weightless, dewy",
+            "description": "Press gently onto freshly cleansed skin to add an immediate, featherlight veil of surface moisture.",
+            "fallback_label": "Explore essences",
+            "fallback_link": "/collections/all"
           }
         },
-        "category-2": {
-          "type": "collection",
+        "layer-2": {
+          "type": "layer",
           "settings": {
-            "collection": ""
+            "step_number": "02",
+            "phase": "pm",
+            "texture_type": "Fluid · Serum",
+            "title": "Lightweight Serum",
+            "weight_level": 2,
+            "finish": "Silky, fast-absorbing",
+            "description": "Smooth two to three drops across face and neck while skin is still slightly damp from your first layer.",
+            "fallback_label": "Explore serums",
+            "fallback_link": "/collections/all"
           }
         },
-        "category-3": {
-          "type": "collection",
+        "layer-3": {
+          "type": "layer",
           "settings": {
-            "collection": ""
+            "step_number": "03",
+            "phase": "am_pm",
+            "texture_type": "Cream · Emulsion",
+            "title": "Barrier Emulsion",
+            "weight_level": 3,
+            "finish": "Cushioned, satin",
+            "description": "Seal in lighter hydration with a balanced lipid emulsion that leaves skin feeling supple and comfortable.",
+            "fallback_label": "Explore moisturizers",
+            "fallback_link": "/collections/all"
+          }
+        },
+        "layer-4": {
+          "type": "layer",
+          "settings": {
+            "step_number": "04",
+            "phase": "am",
+            "texture_type": "Veil · Daily Shield",
+            "title": "Mineral Shield",
+            "weight_level": 4,
+            "finish": "Soft-matte, breathable",
+            "description": "Finish your morning sequence with an even layer of daily broad-spectrum protection once earlier steps settle.",
+            "fallback_label": "Explore daily care",
+            "fallback_link": "/collections/all"
           }
         }
       },
       "block_order": [
-        "category-1",
-        "category-2",
-        "category-3"
+        "layer-1",
+        "layer-2",
+        "layer-3",
+        "layer-4"
       ],
       "settings": {
-        "heading": "Shop by category",
-        "show_count": true,
-        "color_scheme": "scheme-2"
+        "color_scheme": "scheme-2",
+        "eyebrow": "Texture & layering ritual",
+        "heading": "Layer from light to rich",
+        "subheading": "Apply formulas in order of texture weight so every layer absorbs comfortably, morning or evening.",
+        "show_phase_toggle": true,
+        "enable_quick_add": true
       }
     },
     "voices": {
@@ -340,10 +387,10 @@
   "order": [
     "video",
     "bestsellers",
-    "routine",
+    "skin_goals",
     "story",
     "ingredients",
-    "categories",
+    "texture_ritual",
     "voices",
     "journal",
     "faq"

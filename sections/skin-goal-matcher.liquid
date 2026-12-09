@@ -1,0 +1,417 @@
+{%- liquid
+  assign goal_blocks = section.blocks | where: 'type', 'goal'
+  assign goal_count = goal_blocks.size
+  if section.settings.heading != blank
+    assign tablist_label = section.settings.heading
+  else
+    assign tablist_label = 'sections.skin_goal_matcher.tablist_label' | t
+  endif
+-%}
+
+<section
+  class="skin-goal-matcher page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="SkinGoalMatcher-{{ section.id }}"
+  {% endif %}
+  data-goal-matcher
+  data-reveal
+>
+  <div class="skin-goal-matcher__header">
+    <div class="skin-goal-matcher__intro">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="eyebrow skin-goal-matcher__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="skin-goal-matcher__title" id="SkinGoalMatcher-{{ section.id }}">
+          {{- section.settings.heading | escape -}}
+        </h2>
+      {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="skin-goal-matcher__subheading">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if goal_count > 0 -%}
+      <div
+        class="skin-goal-matcher__tabs"
+        role="tablist"
+        aria-label="{{ tablist_label | escape }}"
+        data-goal-tablist
+      >
+        {%- for block in goal_blocks -%}
+          {%- liquid
+            assign tab_num = forloop.index
+            if tab_num < 10
+              assign tab_code = '0' | append: tab_num
+            else
+              assign tab_code = tab_num
+            endif
+          -%}
+          <button
+            class="goal-tab"
+            type="button"
+            role="tab"
+            id="GoalTab-{{ section.id }}-{{ tab_num }}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            aria-controls="GoalPanel-{{ section.id }}-{{ tab_num }}"
+            tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+            data-goal-tab="{{ forloop.index0 }}"
+            data-block-id="{{ block.id }}"
+          >
+            <span class="goal-tab__index" aria-hidden="true">{{ tab_code }}</span>
+            <span class="goal-tab__label">{{ block.settings.title | escape }}</span>
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- if goal_count > 0 -%}
+    <div class="skin-goal-matcher__panels">
+      {%- for block in goal_blocks -%}
+        {%- liquid
+          assign panel_num = forloop.index
+          assign p1 = block.settings.product_1
+          assign p2 = block.settings.product_2
+          assign p3 = block.settings.product_3
+
+          assign linked_count = 0
+          if p1 != blank
+            assign linked_count = linked_count | plus: 1
+          endif
+          if p2 != blank
+            assign linked_count = linked_count | plus: 1
+          endif
+          if p3 != blank
+            assign linked_count = linked_count | plus: 1
+          endif
+
+          assign has_specs = false
+          if block.settings.skin_types != blank or block.settings.key_active != blank or block.settings.cadence != blank
+            assign has_specs = true
+          endif
+        -%}
+        <article
+          class="goal-panel{% if linked_count == 0 %} goal-panel--no-products{% endif %}"
+          role="tabpanel"
+          id="GoalPanel-{{ section.id }}-{{ panel_num }}"
+          aria-labelledby="GoalTab-{{ section.id }}-{{ panel_num }}"
+          data-goal-panel="{{ forloop.index0 }}"
+          data-block-id="{{ block.id }}"
+          {% unless forloop.first %}
+            hidden
+          {% endunless %}
+          {{ block.shopify_attributes }}
+        >
+          <div class="goal-panel__brief">
+            {%- if block.settings.kicker != blank -%}
+              <p class="eyebrow goal-panel__kicker">{{ block.settings.kicker | escape }}</p>
+            {%- endif -%}
+
+            {%- if block.settings.title != blank -%}
+              <h3 class="goal-panel__heading">{{ block.settings.title | escape }}</h3>
+            {%- endif -%}
+
+            {%- if block.settings.description != blank -%}
+              <p class="goal-panel__description">{{ block.settings.description | escape }}</p>
+            {%- endif -%}
+
+            {%- if has_specs -%}
+              <dl class="goal-panel__specs">
+                {%- if block.settings.skin_types != blank -%}
+                  <div class="goal-panel__spec">
+                    <dt class="goal-panel__spec-label">{{ 'sections.skin_goal_matcher.skin_types_label' | t }}</dt>
+                    <dd class="goal-panel__spec-value">{{ block.settings.skin_types | escape }}</dd>
+                  </div>
+                {%- endif -%}
+                {%- if block.settings.key_active != blank -%}
+                  <div class="goal-panel__spec">
+                    <dt class="goal-panel__spec-label">{{ 'sections.skin_goal_matcher.key_active_label' | t }}</dt>
+                    <dd class="goal-panel__spec-value">{{ block.settings.key_active | escape }}</dd>
+                  </div>
+                {%- endif -%}
+                {%- if block.settings.cadence != blank -%}
+                  <div class="goal-panel__spec">
+                    <dt class="goal-panel__spec-label">{{ 'sections.skin_goal_matcher.cadence_label' | t }}</dt>
+                    <dd class="goal-panel__spec-value">{{ block.settings.cadence | escape }}</dd>
+                  </div>
+                {%- endif -%}
+              </dl>
+            {%- endif -%}
+
+            {%- if linked_count == 0 and block.settings.cta_label != blank and block.settings.cta_link != blank -%}
+              <div class="goal-panel__fallback">
+                <a class="link link--action" href="{{ block.settings.cta_link }}">
+                  {{- block.settings.cta_label | escape -}}
+                  {% render 'icon', name: 'arrow-right' %}
+                </a>
+              </div>
+            {%- endif -%}
+          </div>
+
+          {%- if linked_count > 0 -%}
+            <div class="goal-panel__products">
+              <p class="eyebrow goal-panel__products-heading">
+                {{- 'sections.skin_goal_matcher.recommended_label' | t -}}
+              </p>
+              <ul class="goal-panel__product-list" role="list">
+                {%- for slot in (1..3) -%}
+                  {%- liquid
+                    if slot == 1
+                      assign rec_product = p1
+                    elsif slot == 2
+                      assign rec_product = p2
+                    else
+                      assign rec_product = p3
+                    endif
+                  -%}
+                  {%- if rec_product != blank -%}
+                    {%- assign rec_variant = rec_product.selected_or_first_available_variant -%}
+                    <li class="goal-product">
+                      <a class="goal-product__media" href="{{ rec_product.url }}" tabindex="-1" aria-hidden="true">
+                        {%- if rec_product.featured_image -%}
+                          {{
+                            rec_product.featured_image
+                            | image_url: width: 240
+                            | image_tag:
+                              loading: 'lazy',
+                              widths: '120, 240',
+                              sizes: '64px',
+                              alt: '',
+                              class: 'goal-product__image'
+                          }}
+                        {%- else -%}
+                          {{ 'product-1' | placeholder_svg_tag: 'goal-product__image placeholder' }}
+                        {%- endif -%}
+                      </a>
+
+                      <div class="goal-product__info">
+                        <a class="goal-product__title" href="{{ rec_product.url }}">
+                          {{- rec_product.title | escape -}}
+                        </a>
+                        {% render 'price', product: rec_product, unit_variant: rec_variant %}
+                      </div>
+
+                      <div class="goal-product__action">
+                        {%- if section.settings.enable_quick_add -%}
+                          {%- if rec_product.available == false -%}
+                            <button class="button button--small button--secondary" type="button" disabled>
+                              {{- 'products.product.sold_out' | t -}}
+                            </button>
+                          {%- elsif rec_product.variants.size == 1 and rec_product.requires_selling_plan == false -%}
+                            <button
+                              class="button button--small button--primary"
+                              type="button"
+                              data-quick-add
+                              data-variant-id="{{ rec_variant.id }}"
+                              data-open-cart
+                            >
+                              <span class="button__label">
+                                <span aria-hidden="true">+ </span>
+                                {{- 'products.product.quick_add_short' | t -}}
+                              </span>
+                              <span class="visually-hidden"> {{ 'products.product.add_to_cart' | t }} {{ rec_product.title | escape }}</span>
+                            </button>
+                          {%- else -%}
+                            <a class="button button--small button--secondary" href="{{ rec_product.url }}">
+                              {{- 'sections.skin_goal_matcher.view_product' | t -}}
+                              <span class="visually-hidden"> {{ rec_product.title | escape }}</span>
+                            </a>
+                          {%- endif -%}
+                        {%- else -%}
+                          <a class="button button--small button--secondary" href="{{ rec_product.url }}">
+                            {{- 'sections.skin_goal_matcher.view_product' | t -}}
+                            <span class="visually-hidden"> {{ rec_product.title | escape }}</span>
+                          </a>
+                        {%- endif -%}
+                      </div>
+                    </li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- elsif request.design_mode -%}
+            <div class="goal-panel__products goal-panel__products--placeholder">
+              <p class="eyebrow goal-panel__products-heading">
+                {{- 'sections.skin_goal_matcher.recommended_label' | t -}}
+              </p>
+              <p class="goal-panel__placeholder-note">
+                {{- 'sections.skin_goal_matcher.editor_placeholder' | t -}}
+              </p>
+            </div>
+          {%- endif -%}
+        </article>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.skin-goal-matcher.name",
+  "tag": "div",
+  "class": "section-skin-goal-matcher",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-2"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.skin-goal-matcher.settings.eyebrow.label",
+      "default": "t:sections.skin-goal-matcher.settings.eyebrow.default"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.skin-goal-matcher.settings.heading.label",
+      "default": "t:sections.skin-goal-matcher.settings.heading.default"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "t:sections.skin-goal-matcher.settings.subheading.label",
+      "default": "t:sections.skin-goal-matcher.settings.subheading.default"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_add",
+      "label": "t:sections.skin-goal-matcher.settings.enable_quick_add.label",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "goal",
+      "name": "t:sections.skin-goal-matcher.blocks.goal.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.skin-goal-matcher.blocks.goal.settings.title.label",
+          "default": "t:sections.skin-goal-matcher.blocks.goal.settings.title.default"
+        },
+        {
+          "type": "text",
+          "id": "kicker",
+          "label": "t:sections.skin-goal-matcher.blocks.goal.settings.kicker.label",
+          "default": "t:sections.skin-goal-matcher.blocks.goal.settings.kicker.default"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "t:sections.skin-goal-matcher.blocks.goal.settings.description.label",
+          "default": "t:sections.skin-goal-matcher.blocks.goal.settings.description.default"
+        },
+        {
+          "type": "text",
+          "id": "skin_types",
+          "label": "t:sections.skin-goal-matcher.blocks.goal.settings.skin_types.label",
+          "default": "t:sections.skin-goal-matcher.blocks.goal.settings.skin_types.default"
+        },
+        {
+          "type": "text",
+          "id": "key_active",
+          "label": "t:sections.skin-goal-matcher.blocks.goal.settings.key_active.label",
+          "default": "t:sections.skin-goal-matcher.blocks.goal.settings.key_active.default"
+        },
+        {
+          "type": "text",
+          "id": "cadence",
+          "label": "t:sections.skin-goal-matcher.blocks.goal.settings.cadence.label",
+          "default": "t:sections.skin-goal-matcher.blocks.goal.settings.cadence.default"
+        },
+        {
+          "type": "product",
+          "id": "product_1",
+          "label": "t:sections.skin-goal-matcher.blocks.goal.settings.product_1.label"
+        },
+        {
+          "type": "product",
+          "id": "product_2",
+          "label": "t:sections.skin-goal-matcher.blocks.goal.settings.product_2.label"
+        },
+        {
+          "type": "product",
+          "id": "product_3",
+          "label": "t:sections.skin-goal-matcher.blocks.goal.settings.product_3.label"
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "t:sections.skin-goal-matcher.blocks.goal.settings.cta_label.label",
+          "info": "t:sections.skin-goal-matcher.blocks.goal.settings.cta_label.info"
+        },
+        {
+          "type": "url",
+          "id": "cta_link",
+          "label": "t:sections.skin-goal-matcher.blocks.goal.settings.cta_link.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.skin-goal-matcher.presets.name",
+      "blocks": [
+        {
+          "type": "goal",
+          "settings": {
+            "title": "Barrier & Hydration",
+            "kicker": "Lipid comfort · Humectants",
+            "description": "Layer water-binding humectants beneath gentle lipid emulsions to leave dry or tight-feeling skin soft and comfortable throughout the day.",
+            "skin_types": "Dry, dehydrated & sensitive skin",
+            "key_active": "Ceramide NP, Squalane, Glycerin",
+            "cadence": "AM & PM daily layering",
+            "cta_label": "Explore hydrating formulas",
+            "cta_link": "/collections/all"
+          }
+        },
+        {
+          "type": "goal",
+          "settings": {
+            "title": "Tone & Radiance",
+            "kicker": "Balanced finish · Daily clarity",
+            "description": "Pair mild daily cleansing with water-soluble conditioning serums for an even, refreshed surface finish without heavy build-up.",
+            "skin_types": "Normal, dull & combination skin",
+            "key_active": "Niacinamide, Panthenol",
+            "cadence": "AM & PM",
+            "cta_label": "Explore radiance formulas",
+            "cta_link": "/collections/all"
+          }
+        },
+        {
+          "type": "goal",
+          "settings": {
+            "title": "Texture & Pores",
+            "kicker": "Lightweight emulsions · Refinement",
+            "description": "Favor fluid, fast-absorbing gels and non-greasy serums that keep skin feeling smooth, clean, and balanced across oil-prone areas.",
+            "skin_types": "Combination & oily skin",
+            "key_active": "Niacinamide, Botanical Humectants",
+            "cadence": "PM focus, light AM layer",
+            "cta_label": "Explore balancing formulas",
+            "cta_link": "/collections/all"
+          }
+        },
+        {
+          "type": "goal",
+          "settings": {
+            "title": "Daily Protection",
+            "kicker": "Morning shield · Breathable veil",
+            "description": "Keep morning layers concise so a broad-spectrum daily sunscreen settles evenly as the final step with a soft, wearable finish.",
+            "skin_types": "All skin types",
+            "key_active": "Daily UV filters, Lightweight Emollients",
+            "cadence": "AM final step",
+            "cta_label": "Explore daily protection",
+            "cta_link": "/collections/all"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

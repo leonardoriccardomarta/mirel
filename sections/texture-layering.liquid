@@ -1,0 +1,394 @@
+{%- liquid
+  assign layer_blocks = section.blocks | where: 'type', 'layer'
+  assign layer_count = layer_blocks.size
+  assign desktop_cols = layer_count | at_least: 2 | at_most: 4
+
+  assign has_am_only = false
+  assign has_pm_only = false
+  assign show_toggle = false
+  for block in layer_blocks
+    if block.settings.phase == 'am'
+      assign has_am_only = true
+    elsif block.settings.phase == 'pm'
+      assign has_pm_only = true
+    endif
+  endfor
+  if section.settings.show_phase_toggle and layer_count > 1
+    if has_am_only or has_pm_only
+      assign show_toggle = true
+    endif
+  endif
+-%}
+
+<section
+  class="texture-layering page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="TextureLayering-{{ section.id }}"
+  {% endif %}
+  data-texture-layering
+  data-reveal
+>
+  <div class="texture-layering__header">
+    <div class="texture-layering__intro">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="eyebrow texture-layering__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="texture-layering__title" id="TextureLayering-{{ section.id }}">
+          {{- section.settings.heading | escape -}}
+        </h2>
+      {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="texture-layering__subheading">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if show_toggle -%}
+      <div
+        class="texture-layering__toggle"
+        role="group"
+        aria-label="{{ 'sections.texture_layering.filter_label' | t }}"
+        data-layer-toggle
+      >
+        <button class="texture-layering__toggle-btn" type="button" aria-pressed="true" data-layer-filter="all">
+          {{- 'sections.texture_layering.phase_all' | t -}}
+        </button>
+        <button class="texture-layering__toggle-btn" type="button" aria-pressed="false" data-layer-filter="am">
+          {{- 'sections.texture_layering.phase_am_routine' | t -}}
+        </button>
+        <button class="texture-layering__toggle-btn" type="button" aria-pressed="false" data-layer-filter="pm">
+          {{- 'sections.texture_layering.phase_pm_routine' | t -}}
+        </button>
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- if layer_count > 0 -%}
+    <ol class="texture-layering__grid" role="list" style="--layer-cols: {{ desktop_cols }};">
+      {%- for block in layer_blocks -%}
+        {%- liquid
+          assign step_num = block.settings.step_number | strip
+          if step_num == blank
+            if forloop.index < 10
+              assign step_num = '0' | append: forloop.index
+            else
+              assign step_num = forloop.index
+            endif
+          endif
+
+          case block.settings.phase
+            when 'am'
+              assign phase_label = 'sections.texture_layering.phase_am' | t
+            when 'pm'
+              assign phase_label = 'sections.texture_layering.phase_pm' | t
+            else
+              assign phase_label = 'sections.texture_layering.phase_am_pm' | t
+          endcase
+
+          assign weight = block.settings.weight_level | default: 1 | at_least: 1 | at_most: 4
+          assign layer_product = block.settings.product
+          assign layer_variant = layer_product.selected_or_first_available_variant
+        -%}
+        <li
+          class="texture-card"
+          data-texture-card
+          data-layer-phase="{{ block.settings.phase }}"
+          {{ block.shopify_attributes }}
+        >
+          <div class="texture-card__top">
+            <span class="texture-card__index">{{ step_num | escape }}</span>
+            <span class="texture-card__phase">{{ phase_label }}</span>
+          </div>
+
+          {%- if block.settings.texture_type != blank -%}
+            <p class="texture-card__kicker">{{ block.settings.texture_type | escape }}</p>
+          {%- endif -%}
+
+          {%- if block.settings.title != blank -%}
+            <h3 class="texture-card__heading">{{ block.settings.title | escape }}</h3>
+          {%- endif -%}
+
+          <div class="texture-meter">
+            <div class="texture-meter__row">
+              <span class="texture-meter__label">{{ 'sections.texture_layering.weight_label' | t }}</span>
+              <span class="texture-meter__value">0{{ weight }}/04</span>
+            </div>
+            <div
+              class="texture-meter__bars"
+              role="img"
+              aria-label="{{ 'sections.texture_layering.weight_aria' | t: level: weight, max: 4 }}"
+            >
+              {%- for bar in (1..4) -%}
+                <span class="texture-meter__bar{% if bar <= weight %} is-filled{% endif %}" aria-hidden="true"></span>
+              {%- endfor -%}
+            </div>
+            {%- if block.settings.finish != blank -%}
+              <p class="texture-meter__finish">
+                <span class="texture-meter__finish-label">{{ 'sections.texture_layering.finish_label' | t }}:</span>
+                <span>{{ block.settings.finish | escape }}</span>
+              </p>
+            {%- endif -%}
+          </div>
+
+          {%- if block.settings.description != blank -%}
+            <p class="texture-card__text">{{ block.settings.description | escape }}</p>
+          {%- endif -%}
+
+          {%- if layer_product != blank -%}
+            <div class="texture-card__product">
+              <a class="texture-card__product-media" href="{{ layer_product.url }}" tabindex="-1" aria-hidden="true">
+                {%- if layer_product.featured_image -%}
+                  {{
+                    layer_product.featured_image
+                    | image_url: width: 240
+                    | image_tag:
+                      loading: 'lazy',
+                      widths: '120, 240',
+                      sizes: '56px',
+                      alt: '',
+                      class: 'texture-card__product-image'
+                  }}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'texture-card__product-image placeholder' }}
+                {%- endif -%}
+              </a>
+
+              <div class="texture-card__product-info">
+                <a class="texture-card__product-title" href="{{ layer_product.url }}">
+                  {{- layer_product.title | escape -}}
+                </a>
+                {% render 'price', product: layer_product, unit_variant: layer_variant %}
+                <div class="texture-card__product-action">
+                  {%- if section.settings.enable_quick_add -%}
+                    {%- if layer_product.available == false -%}
+                      <button class="button button--small button--secondary" type="button" disabled>
+                        {{- 'products.product.sold_out' | t -}}
+                      </button>
+                    {%- elsif layer_product.variants.size == 1 and layer_product.requires_selling_plan == false -%}
+                      <button
+                        class="button button--small button--secondary"
+                        type="button"
+                        data-quick-add
+                        data-variant-id="{{ layer_variant.id }}"
+                        data-open-cart
+                      >
+                        <span class="button__label">
+                          <span aria-hidden="true">+ </span>
+                          {{- 'products.product.quick_add_short' | t -}}
+                        </span>
+                        <span class="visually-hidden"> {{ 'products.product.add_to_cart' | t }} {{ layer_product.title | escape }}</span>
+                      </button>
+                    {%- else -%}
+                      <a class="link link--action" href="{{ layer_product.url }}">
+                        {{- 'sections.texture_layering.view_product' | t -}}
+                        <span class="visually-hidden"> {{ layer_product.title | escape }}</span>
+                        {% render 'icon', name: 'arrow-right' %}
+                      </a>
+                    {%- endif -%}
+                  {%- else -%}
+                    <a class="link link--action" href="{{ layer_product.url }}">
+                      {{- 'sections.texture_layering.view_product' | t -}}
+                      <span class="visually-hidden"> {{ layer_product.title | escape }}</span>
+                      {% render 'icon', name: 'arrow-right' %}
+                    </a>
+                  {%- endif -%}
+                </div>
+              </div>
+            </div>
+          {%- elsif block.settings.fallback_label != blank -%}
+            <div class="texture-card__fallback">
+              {%- if block.settings.fallback_link != blank -%}
+                <a class="link link--action" href="{{ block.settings.fallback_link }}">
+                  {{- block.settings.fallback_label | escape -}}
+                  {% render 'icon', name: 'arrow-right' %}
+                </a>
+              {%- else -%}
+                <span class="texture-card__fallback-text">{{ block.settings.fallback_label | escape }}</span>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ol>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.texture-layering.name",
+  "tag": "div",
+  "class": "section-texture-layering",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-2"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.texture-layering.settings.eyebrow.label",
+      "default": "t:sections.texture-layering.settings.eyebrow.default"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.texture-layering.settings.heading.label",
+      "default": "t:sections.texture-layering.settings.heading.default"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "t:sections.texture-layering.settings.subheading.label",
+      "default": "t:sections.texture-layering.settings.subheading.default"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_phase_toggle",
+      "label": "t:sections.texture-layering.settings.show_phase_toggle.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_add",
+      "label": "t:sections.texture-layering.settings.enable_quick_add.label",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "layer",
+      "name": "t:sections.texture-layering.blocks.layer.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "step_number",
+          "label": "t:sections.texture-layering.blocks.layer.settings.step_number.label",
+          "info": "t:sections.texture-layering.blocks.layer.settings.step_number.info"
+        },
+        {
+          "type": "select",
+          "id": "phase",
+          "label": "t:sections.texture-layering.blocks.layer.settings.phase.label",
+          "default": "am_pm",
+          "options": [
+            { "value": "am_pm", "label": "t:sections.texture-layering.blocks.layer.settings.phase.options__am_pm" },
+            { "value": "am", "label": "t:sections.texture-layering.blocks.layer.settings.phase.options__am" },
+            { "value": "pm", "label": "t:sections.texture-layering.blocks.layer.settings.phase.options__pm" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "texture_type",
+          "label": "t:sections.texture-layering.blocks.layer.settings.texture_type.label",
+          "default": "t:sections.texture-layering.blocks.layer.settings.texture_type.default"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.texture-layering.blocks.layer.settings.title.label",
+          "default": "t:sections.texture-layering.blocks.layer.settings.title.default"
+        },
+        {
+          "type": "range",
+          "id": "weight_level",
+          "label": "t:sections.texture-layering.blocks.layer.settings.weight_level.label",
+          "min": 1,
+          "max": 4,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "text",
+          "id": "finish",
+          "label": "t:sections.texture-layering.blocks.layer.settings.finish.label",
+          "default": "t:sections.texture-layering.blocks.layer.settings.finish.default"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "t:sections.texture-layering.blocks.layer.settings.description.label",
+          "default": "t:sections.texture-layering.blocks.layer.settings.description.default"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:sections.texture-layering.blocks.layer.settings.product.label"
+        },
+        {
+          "type": "text",
+          "id": "fallback_label",
+          "label": "t:sections.texture-layering.blocks.layer.settings.fallback_label.label",
+          "info": "t:sections.texture-layering.blocks.layer.settings.fallback_label.info"
+        },
+        {
+          "type": "url",
+          "id": "fallback_link",
+          "label": "t:sections.texture-layering.blocks.layer.settings.fallback_link.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.texture-layering.presets.name",
+      "blocks": [
+        {
+          "type": "layer",
+          "settings": {
+            "phase": "am_pm",
+            "texture_type": "Watery · Essence",
+            "title": "Watery Essence",
+            "weight_level": 1,
+            "finish": "Weightless, dewy",
+            "description": "Press gently onto freshly cleansed skin to add an immediate, featherlight veil of surface moisture.",
+            "fallback_label": "Explore essences",
+            "fallback_link": "/collections/all"
+          }
+        },
+        {
+          "type": "layer",
+          "settings": {
+            "phase": "pm",
+            "texture_type": "Fluid · Serum",
+            "title": "Lightweight Serum",
+            "weight_level": 2,
+            "finish": "Silky, fast-absorbing",
+            "description": "Smooth two to three drops across face and neck while skin is still slightly damp from your first layer.",
+            "fallback_label": "Explore serums",
+            "fallback_link": "/collections/all"
+          }
+        },
+        {
+          "type": "layer",
+          "settings": {
+            "phase": "am_pm",
+            "texture_type": "Cream · Emulsion",
+            "title": "Barrier Emulsion",
+            "weight_level": 3,
+            "finish": "Cushioned, satin",
+            "description": "Seal in lighter hydration with a balanced lipid emulsion that leaves skin feeling supple and comfortable.",
+            "fallback_label": "Explore moisturizers",
+            "fallback_link": "/collections/all"
+          }
+        },
+        {
+          "type": "layer",
+          "settings": {
+            "phase": "am",
+            "texture_type": "Veil · Daily Shield",
+            "title": "Mineral Shield",
+            "weight_level": 4,
+            "finish": "Soft-matte, breathable",
+            "description": "Finish your morning sequence with an even layer of daily broad-spectrum protection once earlier steps settle.",
+            "fallback_label": "Explore daily care",
+            "fallback_link": "/collections/all"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

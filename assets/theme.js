@@ -2454,6 +2454,144 @@
     return { init };
   })();
 
+  /* ------------------------------------------------------------------ Skin goal matcher tabs */
+  const GoalMatcher = (() => {
+    const activate = (section, index, moveFocus = false) => {
+      const tabs = Array.from(section.querySelectorAll('[data-goal-tab]'));
+      const panels = Array.from(section.querySelectorAll('[data-goal-panel]'));
+      if (!tabs.length) return;
+      const safeIndex = ((index % tabs.length) + tabs.length) % tabs.length;
+
+      tabs.forEach((tab, i) => {
+        const active = i === safeIndex;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.tabIndex = active ? 0 : -1;
+        if (active && moveFocus) tab.focus();
+      });
+
+      panels.forEach((panel, i) => {
+        panel.hidden = i !== safeIndex;
+      });
+    };
+
+    const init = () => {
+      document.addEventListener('click', (event) => {
+        const tab = event.target.closest('[data-goal-tab]');
+        if (!tab) return;
+        const section = tab.closest('[data-goal-matcher]');
+        if (!section) return;
+        activate(section, Number(tab.dataset.goalTab), false);
+      });
+
+      document.addEventListener('keydown', (event) => {
+        const tab = event.target.closest('[data-goal-tab]');
+        if (!tab) return;
+        const section = tab.closest('[data-goal-matcher]');
+        if (!section) return;
+        const tabs = Array.from(section.querySelectorAll('[data-goal-tab]'));
+        const current = tabs.indexOf(tab);
+        if (current < 0) return;
+
+        let next = null;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = current + 1;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = current - 1;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+
+        if (next !== null) {
+          event.preventDefault();
+          activate(section, next, true);
+        }
+      });
+
+      document.addEventListener('shopify:block:select', (event) => {
+        const panel = event.target.closest('[data-goal-panel]');
+        if (!panel) return;
+        const section = panel.closest('[data-goal-matcher]');
+        if (!section) return;
+        activate(section, Number(panel.dataset.goalPanel), false);
+      });
+    };
+
+    return { init };
+  })();
+
+  /* ------------------------------------------------------------------ Texture layering AM/PM filter */
+  const TextureLayering = (() => {
+    const apply = (section, phase) => {
+      section.querySelectorAll('[data-layer-filter]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.dataset.layerFilter === phase ? 'true' : 'false');
+      });
+      section.querySelectorAll('[data-texture-card]').forEach((card) => {
+        const cardPhase = card.dataset.layerPhase || 'am_pm';
+        const visible = phase === 'all' || cardPhase === 'am_pm' || cardPhase === phase;
+        const wasHidden = card.hidden;
+        card.hidden = !visible;
+        card.classList.toggle('is-revealing', visible && wasHidden);
+      });
+    };
+
+    const init = () => {
+      document.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-layer-filter]');
+        if (!btn) return;
+        const section = btn.closest('[data-texture-layering]');
+        if (!section) return;
+        apply(section, btn.dataset.layerFilter || 'all');
+      });
+
+      document.addEventListener('shopify:block:select', (event) => {
+        const card = event.target.closest('[data-texture-card]');
+        if (!card || !card.hidden) return;
+        const section = card.closest('[data-texture-layering]');
+        if (section) apply(section, 'all');
+      });
+    };
+
+    return { init };
+  })();
+
+  /* ------------------------------------------------------------------ Discreet editorial viewport reveal */
+  const EditorialReveal = (() => {
+    let observer = null;
+
+    const prefersReduced = () =>
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const revealAll = (root = document) => {
+      root.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-revealed'));
+    };
+
+    const scan = (root = document) => {
+      const targets = Array.from(root.querySelectorAll('[data-reveal]:not(.is-revealed)'));
+      if (!targets.length) return;
+
+      if (prefersReduced() || !('IntersectionObserver' in window) || (window.Shopify && window.Shopify.designMode)) {
+        revealAll(root);
+        return;
+      }
+
+      if (!observer) {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add('is-revealed');
+              observer.unobserve(entry.target);
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }
+        );
+      }
+
+      targets.forEach((el) => observer.observe(el));
+    };
+
+    const init = () => scan(document);
+
+    return { init, scan };
+  })();
+
   /* ------------------------------------------------------------------ Boot */
   const boot = () => {
     Panels.init();
@@ -2480,6 +2618,9 @@
     SmoothDetails.init();
     RoutineFilter.init();
     IngredientTabs.init();
+    GoalMatcher.init();
+    TextureLayering.init();
+    EditorialReveal.init();
     FreeShipping.update();
   };
 
@@ -2497,5 +2638,6 @@
     Recommendations.scan();
     AutoplayVideo.scan();
     Countdown.scan();
+    EditorialReveal.scan();
   });
 })();

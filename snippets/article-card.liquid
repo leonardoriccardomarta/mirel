@@ -14,7 +14,6 @@
   if show_image and article.image != blank
     assign has_media = true
   endif
-  assign first_tag = article.tags.first
 -%}
 <article class="article-card{% unless has_media %} article-card--text-only{% endunless %}">
   {%- if has_media -%}
@@ -31,18 +30,8 @@
     </div>
   {%- endif -%}
   <div class="article-card__info">
-    {%- if show_date or first_tag != blank -%}
-      <p class="eyebrow article-card__date">
-        {%- if first_tag != blank -%}
-          <span>{{ first_tag | escape }}</span>
-        {%- endif -%}
-        {%- if first_tag != blank and show_date -%}
-          <span aria-hidden="true"> &middot; </span>
-        {%- endif -%}
-        {%- if show_date -%}
-          {{- article.published_at | time_tag: format: 'date' -}}
-        {%- endif -%}
-      </p>
+    {%- if show_date -%}
+      <p class="eyebrow article-card__date">{{ article.published_at | time_tag: format: 'date' }}</p>
     {%- endif -%}
     <{{ title_tag }} class="article-card__title h3">
       <a class="article-card__link" href="{{ article.url }}">{{ article.title | escape }}</a>

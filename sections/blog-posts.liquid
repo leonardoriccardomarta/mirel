@@ -26,6 +26,7 @@
 {%- if has_articles or sample_count > 0 or request.design_mode -%}
   <section
     class="blog-posts page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}"
+    data-reveal
     {% if section.settings.heading != blank %}
       aria-labelledby="BlogPosts-{{ section.id }}"
     {% endif %}
@@ -71,8 +72,7 @@
       {%- else -%}
         {%- for placeholder in (1..3) -%}
           <li class="article-grid__item">
-            <article class="article-card">
-              <div class="article-card__media">{{ 'image' | placeholder_svg_tag: 'article-card__image placeholder' }}</div>
+            <article class="article-card article-card--text-only">
               <div class="article-card__info">
                 <h3 class="article-card__title h3">{{ 'sections.blog_posts.placeholder_title' | t }}</h3>
               </div>

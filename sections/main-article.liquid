@@ -45,7 +45,7 @@
     <div class="article__content rte">{{ article.content }}</div>
   {%- endif -%}
 
-  {%- if article.tags.size > 0 -%}
+  {%- if section.settings.show_tags and article.tags.size > 0 -%}
     <div class="article__tags">
       <span class="eyebrow">{{ 'blogs.article.tags' | t }}</span>
       <ul class="blog__tag-list" role="list">
@@ -173,6 +173,12 @@
       "id": "show_author",
       "label": "t:sections.main-article.settings.show_author.label",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "t:sections.main-article.settings.show_tags.label",
+      "default": false
     }
   ],
   "blocks": [

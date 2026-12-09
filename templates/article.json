@@ -5,7 +5,8 @@
       "settings": {
         "show_image": true,
         "show_date": true,
-        "show_author": true
+        "show_author": true,
+        "show_tags": false
       }
     }
   },
