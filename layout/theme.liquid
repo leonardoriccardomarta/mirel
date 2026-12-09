@@ -1,0 +1,108 @@
+<!doctype html>
+<html class="no-js" lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <link rel="canonical" href="{{ canonical_url }}">
+
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- endif -%}
+
+    <title>
+      {{- page_title -}}
+      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+    </title>
+
+    {%- comment -%} Pages without their own description fall back to Theme settings > SEO. {%- endcomment -%}
+    {%- assign meta_description = page_description | default: settings.seo_fallback_description -%}
+    {%- if meta_description != blank -%}
+      <meta name="description" content="{{ meta_description | escape }}">
+    {%- endif -%}
+
+    <meta property="og:site_name" content="{{ shop.name }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:title" content="{{ page_title | escape }}">
+    <meta property="og:type" content="{% if request.page_type == 'product' %}product{% else %}website{% endif %}">
+    {%- if meta_description != blank -%}
+      <meta property="og:description" content="{{ meta_description | escape }}">
+    {%- endif -%}
+    {%- if page_image -%}
+      {%- comment -%}
+        image_url returns a protocol-relative address (//cdn...). Social crawlers need an absolute one, so the scheme
+        is taken from the current request rather than written into the theme.
+      {%- endcomment -%}
+      {%- assign request_scheme = request.origin | split: '//' | first -%}
+      {%- assign og_image = page_image | image_url: width: 1200 -%}
+      <meta property="og:image" content="{{ request_scheme }}{{ og_image }}">
+      <meta name="twitter:image" content="{{ request_scheme }}{{ og_image }}">
+    {%- endif -%}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ page_title | escape }}">
+    {%- if meta_description != blank -%}
+      <meta name="twitter:description" content="{{ meta_description | escape }}">
+    {%- endif -%}
+
+    {% render 'theme-styles' %}
+
+    {%- comment -%} Organization, WebSite, breadcrumb, collection, article... JSON-LD for the current page. {%- endcomment -%}
+    {% render 'structured-data' %}
+
+    {{ 'base.css' | asset_url | stylesheet_tag: preload: true }}
+    {{ 'theme.css' | asset_url | stylesheet_tag: preload: true }}
+
+    <script>
+      document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
+      window.theme = {
+        moneyFormat: {{ shop.money_format | json }},
+        routes: {
+          root_url: {{ routes.root_url | json }},
+          cart_url: {{ routes.cart_url | json }},
+          cart_add_url: {{ routes.cart_add_url | append: '.js' | json }},
+          cart_change_url: {{ routes.cart_change_url | append: '.js' | json }},
+          cart_update_url: {{ routes.cart_update_url | append: '.js' | json }}
+        },
+        strings: {
+          error: {{ 'cart.general.error' | t | json }},
+          cart_updated: {{ 'accessibility.cart_updated' | t | json }},
+          item_added: {{ 'accessibility.item_added' | t | json }},
+          unavailable: {{ 'products.product.unavailable' | t | json }},
+          quantity_error: {{ 'cart.general.quantity_error' | t | json }},
+          free_shipping_remaining: {{ 'cart.free_shipping.remaining' | t: amount: '[amount]' | json }},
+          free_shipping_unlocked: {{ 'cart.free_shipping.unlocked' | t | json }},
+          remove: {{ 'cart.general.remove' | t | json }},
+          note_saved: {{ 'cart.general.note_saved' | t | json }}
+        }
+      };
+    </script>
+    <script src="{{ 'theme.js' | asset_url }}" defer="defer"></script>
+
+    {{ content_for_header }}
+  </head>
+
+  <body class="template-{{ request.page_type | handleize }}{% if settings.enable_bottom_nav %} has-bottom-nav{% endif %}{% if settings.button_style == 'outline' %} button-style-outline{% endif %}">
+    <a class="skip-link visually-hidden visually-hidden--focusable" href="#MainContent">
+      {{- 'accessibility.skip_to_content' | t -}}
+    </a>
+
+    {% sections 'header-group' %}
+
+    {% section 'mobile-nav' %}
+
+    {% section 'search-overlay' %}
+
+    {%- unless request.page_type == 'cart' -%}
+      {% section 'cart-drawer' %}
+    {%- endunless -%}
+
+    <main id="MainContent" class="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+
+    {%- comment -%} Polite live region used by theme.js to announce cart changes to screen readers. {%- endcomment -%}
+    <div class="visually-hidden" role="status" aria-live="polite" data-live-region></div>
+  </body>
+</html>

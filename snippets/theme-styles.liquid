@@ -1,0 +1,135 @@
+{%- comment -%}
+  Fonts, preloads and the settings-driven CSS custom properties (colors, typography, layout).
+  Shared by layout/theme.liquid, layout/password.liquid and templates/gift_card.liquid so every document
+  renders with the same tokens.
+
+  Usage:
+  {% render 'theme-styles' %}
+{%- endcomment -%}
+
+{%- liquid
+  assign body_font = settings.type_body_font
+  assign body_font_bold = body_font | font_modify: 'weight', 'bold'
+  assign body_font_italic = body_font | font_modify: 'style', 'italic'
+  assign body_font_bold_italic = body_font_bold | font_modify: 'style', 'italic'
+  assign heading_font = settings.type_heading_font
+  assign heading_font_bold = heading_font | font_modify: 'weight', 'bold'
+  assign heading_font_italic = heading_font | font_modify: 'style', 'italic'
+  assign heading_font_bold_italic = heading_font_bold | font_modify: 'style', 'italic'
+
+  case settings.type_body_line_height
+    when 'tight'
+      assign body_line_height = 1.4
+    when 'relaxed'
+      assign body_line_height = 1.8
+    else
+      assign body_line_height = 1.6
+  endcase
+
+  case settings.card_image_ratio
+    when 'square'
+      assign card_ratio = '1 / 1'
+    when 'landscape'
+      assign card_ratio = '3 / 2'
+    else
+      assign card_ratio = '4 / 5'
+  endcase
+
+  case settings.section_spacing
+    when 'compact'
+      assign section_spacing_scale = 0.7
+    when 'spacious'
+      assign section_spacing_scale = 1.35
+    else
+      assign section_spacing_scale = 1
+  endcase
+-%}
+
+{%- comment -%}
+  Critical assets: the two stylesheets are preloaded via stylesheet_tag (HTTP Link header + <link>)
+  and the primary web fonts are preloaded so text paints with the right face on first render.
+{%- endcomment -%}
+{{ body_font | font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: '' }}
+{{ heading_font | font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: '' }}
+
+{%- style -%}
+  {%- comment -%}
+    Regular, bold, italic and bold italic of both fonts. The browser downloads a face only when text uses it.
+  {%- endcomment -%}
+  {{ body_font | font_face: font_display: 'swap' }}
+  {{ body_font_bold | font_face: font_display: 'swap' }}
+  {{ body_font_italic | font_face: font_display: 'swap' }}
+  {{ body_font_bold_italic | font_face: font_display: 'swap' }}
+  {{ heading_font | font_face: font_display: 'swap' }}
+  {{ heading_font_bold | font_face: font_display: 'swap' }}
+  {{ heading_font_italic | font_face: font_display: 'swap' }}
+  {{ heading_font_bold_italic | font_face: font_display: 'swap' }}
+
+  :root {
+    /* Typography (linked to settings_schema.json) */
+    --font-body-family: {{ body_font.family }}, {{ body_font.fallback_families }};
+    --font-body-style: {{ body_font.style }};
+    --font-body-weight: {{ body_font.weight }};
+    --font-body-weight-bold: {{ body_font_bold.weight }};
+    --font-heading-family: {{ heading_font.family }}, {{ heading_font.fallback_families }};
+    --font-heading-style: {{ heading_font.style }};
+    --font-heading-weight: {{ heading_font.weight }};
+    --font-size-base: {{ settings.type_base_size | divided_by: 16.0 }}rem;
+    --heading-scale: {{ settings.type_heading_scale | divided_by: 100.0 }};
+    --heading-letter-spacing: {{ settings.type_heading_letter_spacing | divided_by: 100.0 }}em;
+    --heading-transform: {{ settings.type_heading_case }};
+    --body-line-height: {{ body_line_height }};
+    /* Technical data (percentages, steps, sizes, badges): a monospace that every device already has, so it costs no request */
+    --font-mono-family: ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+    /* Colors that do not change with the color scheme (linked to settings_schema.json) */
+    --color-sale: {{ settings.color_sale }};
+    --color-badge-bg: {{ settings.color_badge_background }};
+    --color-badge-text: {{ settings.color_badge_text }};
+
+    /* Layout */
+    --page-width: {{ settings.page_width | divided_by: 16.0 }}rem;
+    --radius: {{ settings.corner_radius }}px;
+    --section-spacing-scale: {{ section_spacing_scale }};
+    --card-ratio: {{ card_ratio }};
+
+    /* Buttons */
+    --button-radius: {{ settings.button_radius }}px;
+    --button-letter-spacing: {{ settings.button_letter_spacing | divided_by: 100.0 }}em;
+    --button-text-transform: {{ settings.button_text_case }};
+  }
+
+  {%- comment -%}
+    Color schemes. The first scheme is the store's base (the page, the header, the cart drawer); every scheme can also be
+    chosen per section. Each rule is written twice because a selector list with :has() is dropped whole by a browser
+    without :has(), which would take the plain class with it: the band wrapper (see base.css) is its own rule.
+  {%- endcomment -%}
+  {%- for scheme in settings.color_schemes -%}
+    {%- capture scheme_variables -%}
+      --color-background: {{ scheme.settings.background }};
+      --color-surface: {{ scheme.settings.surface }};
+      --color-foreground: {{ scheme.settings.text }};
+      --color-foreground-rgb: {{ scheme.settings.text.red }} {{ scheme.settings.text.green }} {{ scheme.settings.text.blue }};
+      --color-muted: {{ scheme.settings.muted }};
+      --color-border: {{ scheme.settings.border }};
+      --color-accent: {{ scheme.settings.accent }};
+      --color-accent-hover: {{ scheme.settings.accent_hover }};
+      --color-button-background: {{ scheme.settings.accent }};
+      --color-button-text: {{ scheme.settings.on_accent }};
+    {%- endcapture -%}
+    {% if forloop.first %}:root,
+    {% endif %}.color-{{ scheme.id }} {
+      {{ scheme_variables }}
+    }
+    .shopify-section:has(> .color-{{ scheme.id }}) {
+      {{ scheme_variables }}
+    }
+  {%- endfor -%}
+{%- endstyle -%}
+
+{%- comment -%} The browser chrome follows the base scheme. {%- endcomment -%}
+{%- for scheme in settings.color_schemes -%}
+  {%- if forloop.first -%}
+    <meta name="theme-color" content="{{ scheme.settings.background }}">
+  {%- endif -%}
+{%- endfor -%}

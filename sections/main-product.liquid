@@ -1,0 +1,560 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign product_form_id = 'ProductForm-' | append: section.id
+-%}
+
+<section
+  class="product page-width"
+  data-product-section
+  data-section-id="{{ section.id }}"
+  data-product-url="{{ product.url }}"
+>
+  <div class="product__grid">
+    {%- comment -%} Gallery: scroll-snap carousel on mobile, stacked grid on desktop. {%- endcomment -%}
+    <div
+      class="product__media"
+      role="region"
+      aria-label="{{ 'products.product.gallery_label' | t }}"
+      tabindex="0"
+      data-product-gallery
+    >
+      {%- comment -%}
+        The selected variant's own image (?variant=... or the default variant) takes the first, large slot.
+        The other images follow in product order; each slide keeps its original position in data-media-position so
+        theme.js can do the same when a variant is chosen.
+      {%- endcomment -%}
+        {%- liquid
+          assign lead_media = current_variant.featured_media
+          assign gallery_ratio = 0.8
+          if lead_media != blank
+            assign gallery_ratio = lead_media.preview_image.aspect_ratio | default: 0.8 | at_least: 0.6 | at_most: 1.6
+          elsif product.media.first != blank
+            assign gallery_ratio = product.media.first.preview_image.aspect_ratio | default: 0.8 | at_least: 0.6 | at_most: 1.6
+          endif
+          assign lead_position = 0
+          if lead_media != blank
+            for media in product.media
+              if media.id == lead_media.id
+                assign lead_position = forloop.index
+              endif
+            endfor
+          endif
+        -%}
+      <ul class="product__gallery" role="list" data-gallery-list style="--gallery-ratio: {{ gallery_ratio }};">
+        {%- if lead_position > 0 -%}
+          {% render 'product-gallery-item', media: lead_media, position: lead_position, eager: true %}
+        {%- endif -%}
+        {%- for media in product.media -%}
+          {%- if forloop.index == lead_position -%}
+            {%- continue -%}
+          {%- endif -%}
+          {%- assign is_first_slide = false -%}
+          {%- if lead_position == 0 and forloop.first -%}
+            {%- assign is_first_slide = true -%}
+          {%- endif -%}
+          {% render 'product-gallery-item', media: media, position: forloop.index, eager: is_first_slide %}
+        {%- else -%}
+          <li class="product__gallery-item">
+            {{ 'product-1' | placeholder_svg_tag: 'product__image placeholder' }}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+
+    <div class="product__info">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when '@app' -%}
+            {% render block %}
+
+          {%- when 'title' -%}
+            <div class="product__block product__block--title" {{ block.shopify_attributes }}>
+              {%- if product.vendor != blank -%}
+                <p class="eyebrow">{{ product.vendor }}</p>
+              {%- endif -%}
+              <h1 class="product__title">{{ product.title }}</h1>
+            </div>
+
+          {%- when 'price' -%}
+            <div class="product__block product__block--price" {{ block.shopify_attributes }}>
+              <div data-dynamic="price">
+                {% render 'price', product: product, variant: current_variant %}
+                {%- if cart.taxes_included -%}
+                  <p class="product__tax-note">{{ 'products.product.taxes_included' | t }}</p>
+                {%- endif -%}
+              </div>
+            </div>
+
+          {%- when 'variant_picker' -%}
+            {%- unless product.has_only_default_variant -%}
+              {% render 'product-variant-picker', product: product, block: block, section_id: section.id %}
+            {%- endunless -%}
+
+          {%- when 'buy_buttons' -%}
+            <div class="product__block product__block--buy" {{ block.shopify_attributes }}>
+              {% render 'product-buy-buttons',
+                product: product,
+                current_variant: current_variant,
+                section_id: section.id,
+                product_form_id: product_form_id,
+                show_dynamic_checkout: block.settings.show_dynamic_checkout
+              %}
+            </div>
+
+          {%- when 'pickup_availability' -%}
+            {%- comment -%}
+              Lives in a data-dynamic container, so it refreshes with the price and the buy button whenever the
+              variant changes.
+            {%- endcomment -%}
+            <div class="product__block product__block--pickup" {{ block.shopify_attributes }}>
+              <div data-dynamic="pickup">
+                {% render 'pickup-availability', variant: current_variant %}
+              </div>
+            </div>
+
+          {%- when 'custom_liquid' -%}
+            {%- if block.settings.custom_liquid != blank -%}
+              <div class="product__block custom-liquid" {{ block.shopify_attributes }}>
+                {{ block.settings.custom_liquid }}
+              </div>
+            {%- endif -%}
+
+          {%- when 'low_stock' -%}
+            {%- comment -%}
+              Only for variants whose inventory Shopify tracks. Lives in a data-dynamic container, so it refreshes
+              with the price and the buy button whenever the variant changes.
+            {%- endcomment -%}
+            <div class="product__block product__block--stock" {{ block.shopify_attributes }}>
+              <div data-dynamic="stock">
+                {%- liquid
+                  assign stock_threshold = block.settings.threshold
+                  assign stock_qty = current_variant.inventory_quantity
+                  assign stock_tracked = false
+                  if current_variant.inventory_management == 'shopify'
+                    assign stock_tracked = true
+                  endif
+                -%}
+                {%- if stock_tracked and current_variant.available and stock_qty > 0 and stock_qty <= stock_threshold -%}
+                  <p class="stock stock--low" role="status">
+                    <span class="stock__dot" aria-hidden="true"></span>
+                    {{ 'products.product.low_stock' | t: count: stock_qty }}
+                  </p>
+                  {%- if block.settings.show_bar -%}
+                    {%- assign stock_percent = stock_qty | times: 100.0 | divided_by: stock_threshold | round -%}
+                    <div class="stock__bar" aria-hidden="true">
+                      <span style="width: {{ stock_percent }}%;"></span>
+                    </div>
+                  {%- endif -%}
+                {%- elsif stock_tracked and current_variant.available and stock_qty > stock_threshold and block.settings.show_in_stock -%}
+                  <p class="stock stock--ok" role="status">
+                    <span class="stock__dot" aria-hidden="true"></span>
+                    {{ 'products.product.in_stock' | t }}
+                  </p>
+                {%- endif -%}
+              </div>
+            </div>
+
+          {%- when 'trust_badges' -%}
+            <ul class="product__block trust-badges" role="list" {{ block.shopify_attributes }}>
+              {%- for slot in (1..4) -%}
+                {%- liquid
+                  assign icon_setting = 'badge_' | append: slot | append: '_icon'
+                  assign text_setting = 'badge_' | append: slot | append: '_text'
+                  assign badge_icon = block.settings[icon_setting]
+                  assign badge_text = block.settings[text_setting]
+                -%}
+                {%- if badge_text != blank -%}
+                  <li class="trust-badges__item">
+                    {% render 'icon', name: badge_icon %}
+                    <span>{{ badge_text | escape }}</span>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+
+          {%- when 'description' -%}
+            {%- if product.description != blank -%}
+              <div class="product__block product__block--description rte" {{ block.shopify_attributes }}>
+                {{ product.description }}
+              </div>
+            {%- endif -%}
+
+          {%- when 'ingredients_accordion' -%}
+            {%- liquid
+              assign ingredients_metafield = product.metafields.custom.ingredients
+              if block.settings.content != blank or ingredients_metafield != blank
+                assign show_ingredients = true
+              else
+                assign show_ingredients = false
+              endif
+            -%}
+            {%- if show_ingredients -%}
+              <details
+                class="accordion product__block"
+                {% if block.settings.open %}
+                  open
+                {% endif %}
+                {{ block.shopify_attributes }}
+              >
+                <summary class="accordion__summary">
+                  <span class="accordion__title">
+                    {%- if block.settings.heading != blank -%}
+                      {{- block.settings.heading | escape -}}
+                    {%- else -%}
+                      {{- 'products.product.ingredients' | t -}}
+                    {%- endif -%}
+                  </span>
+                  {% render 'icon', name: 'chevron-down' %}
+                </summary>
+                <div class="accordion__content rte">
+                  {%- if block.settings.content != blank -%}
+                    {{ block.settings.content }}
+                  {%- else -%}
+                    {{ ingredients_metafield | metafield_tag }}
+                  {%- endif -%}
+                </div>
+              </details>
+            {%- endif -%}
+
+          {%- when 'usage_accordion' -%}
+            {%- liquid
+              assign usage_metafield = product.metafields.custom.how_to_use
+              if block.settings.content != blank or usage_metafield != blank
+                assign show_usage = true
+              else
+                assign show_usage = false
+              endif
+            -%}
+            {%- if show_usage -%}
+              <details
+                class="accordion product__block"
+                {% if block.settings.open %}
+                  open
+                {% endif %}
+                {{ block.shopify_attributes }}
+              >
+                <summary class="accordion__summary">
+                  <span class="accordion__title">
+                    {%- if block.settings.heading != blank -%}
+                      {{- block.settings.heading | escape -}}
+                    {%- else -%}
+                      {{- 'products.product.how_to_use' | t -}}
+                    {%- endif -%}
+                  </span>
+                  {% render 'icon', name: 'chevron-down' %}
+                </summary>
+                <div class="accordion__content rte">
+                  {%- if block.settings.content != blank -%}
+                    {{ block.settings.content }}
+                  {%- else -%}
+                    {{ usage_metafield | metafield_tag }}
+                  {%- endif -%}
+                </div>
+              </details>
+            {%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+  {%- if section.settings.enable_sticky_atc -%}
+    {%- comment -%}
+      Sticky Add-to-Cart (mobile only). theme.js reveals it with an IntersectionObserver when the main
+      Add-to-Cart button leaves the viewport. Its button submits the main form through the form attribute.
+    {%- endcomment -%}
+    <div class="sticky-atc" data-sticky-atc aria-hidden="true" inert>
+      <div class="sticky-atc__inner" data-dynamic="sticky">
+        <div class="sticky-atc__info">
+          <p class="sticky-atc__title">{{ product.title }}</p>
+          {% render 'price', product: product, variant: current_variant %}
+        </div>
+        <button
+          class="button button--primary sticky-atc__button"
+          type="submit"
+          form="{{ product_form_id }}"
+          name="add"
+          data-sticky-atc-button
+          {% unless current_variant.available %}
+            disabled
+          {% endunless %}
+        >
+          <span class="button__label">
+            {%- if current_variant.available -%}
+              {{- 'products.product.add_to_cart' | t -}}
+            {%- else -%}
+              {{- 'products.product.sold_out' | t -}}
+            {%- endif -%}
+          </span>
+        </button>
+      </div>
+    </div>
+  {%- endif -%}
+</section>
+
+{%- comment -%}
+  Product structured data (JSON-LD). The structured_data filter outputs bare JSON, so it MUST be wrapped in a
+  script tag or it is printed on the page as visible text.
+{%- endcomment -%}
+<script type="application/ld+json">
+  {{ product | structured_data }}
+</script>
+
+{% schema %}
+{
+  "name": "t:sections.main-product.name",
+  "tag": "div",
+  "class": "section-main-product",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_atc",
+      "label": "t:sections.main-product.settings.enable_sticky_atc.label",
+      "info": "t:sections.main-product.settings.enable_sticky_atc.info",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "title",
+      "name": "t:sections.main-product.blocks.title.name",
+      "limit": 1
+    },
+    {
+      "type": "price",
+      "name": "t:sections.main-product.blocks.price.name",
+      "limit": 1
+    },
+    {
+      "type": "variant_picker",
+      "name": "t:sections.main-product.blocks.variant_picker.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "swatch_options",
+          "label": "t:sections.main-product.blocks.variant_picker.settings.swatch_options.label",
+          "info": "t:sections.main-product.blocks.variant_picker.settings.swatch_options.info",
+          "default": "Color, Colour, Shade, Tint, Texture, Finish"
+        },
+        {
+          "type": "textarea",
+          "id": "swatch_colors",
+          "label": "t:sections.main-product.blocks.variant_picker.settings.swatch_colors.label",
+          "info": "t:sections.main-product.blocks.variant_picker.settings.swatch_colors.info"
+        }
+      ]
+    },
+    {
+      "type": "buy_buttons",
+      "name": "t:sections.main-product.blocks.buy_buttons.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "label": "t:sections.main-product.blocks.buy_buttons.settings.show_dynamic_checkout.label",
+          "info": "t:sections.main-product.blocks.buy_buttons.settings.show_dynamic_checkout.info",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "low_stock",
+      "name": "t:sections.main-product.blocks.low_stock.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "range",
+          "id": "threshold",
+          "label": "t:sections.main-product.blocks.low_stock.settings.threshold.label",
+          "info": "t:sections.main-product.blocks.low_stock.settings.threshold.info",
+          "min": 1,
+          "max": 30,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "checkbox",
+          "id": "show_bar",
+          "label": "t:sections.main-product.blocks.low_stock.settings.show_bar.label",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_in_stock",
+          "label": "t:sections.main-product.blocks.low_stock.settings.show_in_stock.label",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "trust_badges",
+      "name": "t:sections.main-product.blocks.trust_badges.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "badge_1_icon",
+          "label": "t:sections.main-product.blocks.trust_badges.settings.badge_1_icon.label",
+          "options": [
+            { "value": "shield", "label": "t:sections.main-product.blocks.trust_badges.icons.shield" },
+            { "value": "leaf", "label": "t:sections.main-product.blocks.trust_badges.icons.leaf" },
+            { "value": "truck", "label": "t:sections.main-product.blocks.trust_badges.icons.truck" },
+            { "value": "return", "label": "t:sections.main-product.blocks.trust_badges.icons.return" },
+            { "value": "lock", "label": "t:sections.main-product.blocks.trust_badges.icons.lock" },
+            { "value": "heart", "label": "t:sections.main-product.blocks.trust_badges.icons.heart" },
+            { "value": "sparkle", "label": "t:sections.main-product.blocks.trust_badges.icons.sparkle" },
+            { "value": "drop", "label": "t:sections.main-product.blocks.trust_badges.icons.drop" }
+          ],
+          "default": "shield"
+        },
+        {
+          "type": "text",
+          "id": "badge_1_text",
+          "label": "t:sections.main-product.blocks.trust_badges.settings.badge_1_text.label",
+          "default": "t:sections.main-product.blocks.trust_badges.settings.badge_1_text.default"
+        },
+        {
+          "type": "select",
+          "id": "badge_2_icon",
+          "label": "t:sections.main-product.blocks.trust_badges.settings.badge_2_icon.label",
+          "options": [
+            { "value": "shield", "label": "t:sections.main-product.blocks.trust_badges.icons.shield" },
+            { "value": "leaf", "label": "t:sections.main-product.blocks.trust_badges.icons.leaf" },
+            { "value": "truck", "label": "t:sections.main-product.blocks.trust_badges.icons.truck" },
+            { "value": "return", "label": "t:sections.main-product.blocks.trust_badges.icons.return" },
+            { "value": "lock", "label": "t:sections.main-product.blocks.trust_badges.icons.lock" },
+            { "value": "heart", "label": "t:sections.main-product.blocks.trust_badges.icons.heart" },
+            { "value": "sparkle", "label": "t:sections.main-product.blocks.trust_badges.icons.sparkle" },
+            { "value": "drop", "label": "t:sections.main-product.blocks.trust_badges.icons.drop" }
+          ],
+          "default": "leaf"
+        },
+        {
+          "type": "text",
+          "id": "badge_2_text",
+          "label": "t:sections.main-product.blocks.trust_badges.settings.badge_2_text.label",
+          "default": "t:sections.main-product.blocks.trust_badges.settings.badge_2_text.default"
+        },
+        {
+          "type": "select",
+          "id": "badge_3_icon",
+          "label": "t:sections.main-product.blocks.trust_badges.settings.badge_3_icon.label",
+          "options": [
+            { "value": "shield", "label": "t:sections.main-product.blocks.trust_badges.icons.shield" },
+            { "value": "leaf", "label": "t:sections.main-product.blocks.trust_badges.icons.leaf" },
+            { "value": "truck", "label": "t:sections.main-product.blocks.trust_badges.icons.truck" },
+            { "value": "return", "label": "t:sections.main-product.blocks.trust_badges.icons.return" },
+            { "value": "lock", "label": "t:sections.main-product.blocks.trust_badges.icons.lock" },
+            { "value": "heart", "label": "t:sections.main-product.blocks.trust_badges.icons.heart" },
+            { "value": "sparkle", "label": "t:sections.main-product.blocks.trust_badges.icons.sparkle" },
+            { "value": "drop", "label": "t:sections.main-product.blocks.trust_badges.icons.drop" }
+          ],
+          "default": "truck"
+        },
+        {
+          "type": "text",
+          "id": "badge_3_text",
+          "label": "t:sections.main-product.blocks.trust_badges.settings.badge_3_text.label",
+          "default": "t:sections.main-product.blocks.trust_badges.settings.badge_3_text.default"
+        },
+        {
+          "type": "select",
+          "id": "badge_4_icon",
+          "label": "t:sections.main-product.blocks.trust_badges.settings.badge_4_icon.label",
+          "options": [
+            { "value": "shield", "label": "t:sections.main-product.blocks.trust_badges.icons.shield" },
+            { "value": "leaf", "label": "t:sections.main-product.blocks.trust_badges.icons.leaf" },
+            { "value": "truck", "label": "t:sections.main-product.blocks.trust_badges.icons.truck" },
+            { "value": "return", "label": "t:sections.main-product.blocks.trust_badges.icons.return" },
+            { "value": "lock", "label": "t:sections.main-product.blocks.trust_badges.icons.lock" },
+            { "value": "heart", "label": "t:sections.main-product.blocks.trust_badges.icons.heart" },
+            { "value": "sparkle", "label": "t:sections.main-product.blocks.trust_badges.icons.sparkle" },
+            { "value": "drop", "label": "t:sections.main-product.blocks.trust_badges.icons.drop" }
+          ],
+          "default": "return"
+        },
+        {
+          "type": "text",
+          "id": "badge_4_text",
+          "label": "t:sections.main-product.blocks.trust_badges.settings.badge_4_text.label",
+          "default": "t:sections.main-product.blocks.trust_badges.settings.badge_4_text.default"
+        }
+      ]
+    },
+    {
+      "type": "pickup_availability",
+      "name": "t:sections.main-product.blocks.pickup_availability.name",
+      "limit": 1
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:sections.main-product.blocks.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:sections.main-product.blocks.custom_liquid.settings.custom_liquid.label",
+          "info": "t:sections.main-product.blocks.custom_liquid.settings.custom_liquid.info"
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "t:sections.main-product.blocks.description.name",
+      "limit": 1
+    },
+    {
+      "type": "ingredients_accordion",
+      "name": "t:sections.main-product.blocks.ingredients_accordion.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.main-product.blocks.ingredients_accordion.settings.heading.label"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "t:sections.main-product.blocks.ingredients_accordion.settings.content.label",
+          "info": "t:sections.main-product.blocks.ingredients_accordion.settings.content.info"
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "t:sections.main-product.blocks.ingredients_accordion.settings.open.label",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "usage_accordion",
+      "name": "t:sections.main-product.blocks.usage_accordion.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.main-product.blocks.usage_accordion.settings.heading.label"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "t:sections.main-product.blocks.usage_accordion.settings.content.label",
+          "info": "t:sections.main-product.blocks.usage_accordion.settings.content.info"
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "t:sections.main-product.blocks.usage_accordion.settings.open.label",
+          "default": false
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

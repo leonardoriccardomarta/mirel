@@ -1,0 +1,355 @@
+{%- assign current_year = 'now' | date: '%Y' -%}
+
+<footer class="footer {% render 'color-scheme', scheme: section.settings.color_scheme, band: false %}">
+  <div class="footer__inner page-width">
+    <div class="footer__top">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'brand' -%}
+            <div class="footer__brand" {{ block.shopify_attributes }}>
+              <p class="footer__brand-name">
+                {%- if block.settings.heading != blank -%}
+                  {{- block.settings.heading | escape -}}
+                {%- else -%}
+                  {{- shop.name -}}
+                {%- endif -%}
+              </p>
+              {%- if block.settings.text != blank -%}
+                <p class="footer__brand-text">{{ block.settings.text | escape }}</p>
+              {%- endif -%}
+            </div>
+
+          {%- when 'link_list' -%}
+            {%- assign column_menu = linklists[block.settings.menu] -%}
+            {%- if column_menu != blank and column_menu.links.size > 0 -%}
+              <nav
+                class="footer__column"
+                {% if block.settings.heading != blank %}
+                  aria-labelledby="FooterColumn-{{ block.id }}"
+                {% else %}
+                  aria-label="{{ 'footer.navigation' | t }}"
+                {% endif %}
+                {{ block.shopify_attributes }}
+              >
+                {%- if block.settings.heading != blank -%}
+                  <h2 class="footer__heading eyebrow" id="FooterColumn-{{ block.id }}">{{ block.settings.heading | escape }}</h2>
+                {%- endif -%}
+                <ul class="footer__links" role="list">
+                  {%- for link in column_menu.links -%}
+                    <li>
+                      <a
+                        class="footer__link"
+                        href="{{ link.url }}"
+                        {% if link.current %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        {{- link.title -}}
+                      </a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </nav>
+            {%- endif -%}
+
+          {%- when 'links' -%}
+            {%- comment -%}
+              Manual links (label + URL), so the footer is complete even when the store's menus are nearly empty.
+            {%- endcomment -%}
+            {%- capture manual_links -%}
+              {%- for slot in (1..6) -%}
+                {%- assign label_setting = 'link_' | append: slot | append: '_label' -%}
+                {%- assign url_setting = 'link_' | append: slot | append: '_url' -%}
+                {%- assign link_label = block.settings[label_setting] -%}
+                {%- assign link_url = block.settings[url_setting] -%}
+                {%- if link_label != blank and link_url != blank -%}
+                  <li><a class="footer__link" href="{{ link_url }}">{{ link_label | escape }}</a></li>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endcapture -%}
+            {%- if manual_links contains '<li>' -%}
+              <nav
+                class="footer__column"
+                {% if block.settings.heading != blank %}
+                  aria-labelledby="FooterColumn-{{ block.id }}"
+                {% else %}
+                  aria-label="{{ 'footer.navigation' | t }}"
+                {% endif %}
+                {{ block.shopify_attributes }}
+              >
+                {%- if block.settings.heading != blank -%}
+                  <h2 class="footer__heading eyebrow" id="FooterColumn-{{ block.id }}">{{ block.settings.heading | escape }}</h2>
+                {%- endif -%}
+                <ul class="footer__links" role="list">{{ manual_links }}</ul>
+              </nav>
+            {%- endif -%}
+
+          {%- when '@app' -%}
+            <div class="footer__column">{% render block %}</div>
+        {%- endcase -%}
+      {%- endfor -%}
+
+      {%- if section.settings.show_newsletter -%}
+        <section class="footer__newsletter" aria-labelledby="Newsletter-{{ section.id }}">
+          <h2 class="footer__heading eyebrow" id="Newsletter-{{ section.id }}">
+            {%- if section.settings.newsletter_heading != blank -%}
+              {{- section.settings.newsletter_heading | escape -}}
+            {%- else -%}
+              {{- 'footer.newsletter.heading' | t -}}
+            {%- endif -%}
+          </h2>
+          {%- if section.settings.newsletter_text != blank -%}
+            <p class="footer__newsletter-text">{{ section.settings.newsletter_text | escape }}</p>
+          {%- endif -%}
+
+          {%- form 'customer', id: 'FooterNewsletter', class: 'newsletter-form' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <label class="visually-hidden" for="NewsletterEmail-{{ section.id }}">{{ 'footer.newsletter.email_label' | t }}</label>
+            <div class="newsletter-form__field">
+              <input
+                class="input"
+                type="email"
+                id="NewsletterEmail-{{ section.id }}"
+                name="contact[email]"
+                autocomplete="email"
+                required
+                placeholder="{{ 'footer.newsletter.email_placeholder' | t }}"
+                {% if form.errors %}
+                  aria-invalid="true"
+                  aria-describedby="NewsletterMessage-{{ section.id }}"
+                {% endif %}
+              >
+              <button class="button button--primary" type="submit">{{ 'footer.newsletter.subscribe' | t }}</button>
+            </div>
+            {%- if form.posted_successfully? -%}
+              <p class="form-success" id="NewsletterMessage-{{ section.id }}" role="status">{{ 'footer.newsletter.success' | t }}</p>
+            {%- elsif form.errors -%}
+              <p class="form-error" id="NewsletterMessage-{{ section.id }}" role="alert">{{ form.errors | default_errors }}</p>
+            {%- endif -%}
+          {%- endform -%}
+        </section>
+      {%- endif -%}
+    </div>
+
+    <div class="footer__bottom">
+      <div class="footer__legal">
+        <p class="footer__copyright">
+          {{ 'footer.copyright_html' | t: year: current_year, shop: shop.name }}
+          {{ powered_by_link }}
+        </p>
+        {%- if section.settings.show_policies and shop.policies.size > 0 -%}
+          <nav aria-label="{{ 'footer.policies' | t }}">
+            <ul class="footer__policies" role="list">
+              {%- for policy in shop.policies -%}
+                <li><a class="footer__policy" href="{{ policy.url }}">{{ policy.title }}</a></li>
+              {%- endfor -%}
+            </ul>
+          </nav>
+        {%- endif -%}
+      </div>
+
+      {% render 'social-links' %}
+
+      {%- if section.settings.show_follow_on_shop -%}
+        {%- comment -%}
+          Follow on Shop. Shopify draws the button in its own branded colors; the theme only positions it, and
+          renders nothing when the store has not set up Follow on Shop.
+        {%- endcomment -%}
+        {%- capture follow_button -%}{{ shop | login_button: action: 'follow' }}{%- endcapture -%}
+        {%- if follow_button != blank -%}
+          <div class="footer__follow">{{ follow_button }}</div>
+        {%- endif -%}
+      {%- endif -%}
+
+      <div class="footer__utility">
+        {%- if section.settings.show_localization -%}
+          {% render 'localization-form', context: 'footer', show_country: true, show_language: true %}
+        {%- endif -%}
+        {%- if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 -%}
+          <div class="footer__payments">
+            <span class="visually-hidden">{{ 'footer.payment_methods' | t }}</span>
+            <ul class="payment-icons" role="list">
+              {%- for type in shop.enabled_payment_types -%}
+                <li>{{ type | payment_type_svg_tag: class: 'payment-icon' }}</li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "t:sections.footer.name",
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "brand",
+      "name": "t:sections.footer.blocks.brand.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.footer.blocks.brand.settings.heading.label",
+          "info": "t:sections.footer.blocks.brand.settings.heading.info"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:sections.footer.blocks.brand.settings.text.label",
+          "default": "t:sections.footer.blocks.brand.settings.text.default"
+        }
+      ]
+    },
+    {
+      "type": "links",
+      "name": "t:sections.footer.blocks.links.name",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.footer.blocks.links.settings.heading.label",
+          "default": "t:sections.footer.blocks.links.settings.heading.default"
+        },
+        {
+          "type": "text",
+          "id": "link_1_label",
+          "label": "t:sections.footer.blocks.links.settings.link_1_label.label"
+        },
+        {
+          "type": "url",
+          "id": "link_1_url",
+          "label": "t:sections.footer.blocks.links.settings.link_1_url.label"
+        },
+        {
+          "type": "text",
+          "id": "link_2_label",
+          "label": "t:sections.footer.blocks.links.settings.link_2_label.label"
+        },
+        {
+          "type": "url",
+          "id": "link_2_url",
+          "label": "t:sections.footer.blocks.links.settings.link_2_url.label"
+        },
+        {
+          "type": "text",
+          "id": "link_3_label",
+          "label": "t:sections.footer.blocks.links.settings.link_3_label.label"
+        },
+        {
+          "type": "url",
+          "id": "link_3_url",
+          "label": "t:sections.footer.blocks.links.settings.link_3_url.label"
+        },
+        {
+          "type": "text",
+          "id": "link_4_label",
+          "label": "t:sections.footer.blocks.links.settings.link_4_label.label"
+        },
+        {
+          "type": "url",
+          "id": "link_4_url",
+          "label": "t:sections.footer.blocks.links.settings.link_4_url.label"
+        },
+        {
+          "type": "text",
+          "id": "link_5_label",
+          "label": "t:sections.footer.blocks.links.settings.link_5_label.label"
+        },
+        {
+          "type": "url",
+          "id": "link_5_url",
+          "label": "t:sections.footer.blocks.links.settings.link_5_url.label"
+        },
+        {
+          "type": "text",
+          "id": "link_6_label",
+          "label": "t:sections.footer.blocks.links.settings.link_6_label.label"
+        },
+        {
+          "type": "url",
+          "id": "link_6_url",
+          "label": "t:sections.footer.blocks.links.settings.link_6_url.label"
+        }
+      ]
+    },
+    {
+      "type": "link_list",
+      "name": "t:sections.footer.blocks.link_list.name",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.footer.blocks.link_list.settings.heading.label",
+          "default": "t:sections.footer.blocks.link_list.settings.heading.default"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "t:sections.footer.blocks.link_list.settings.menu.label",
+          "default": "footer"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_newsletter",
+      "label": "t:sections.footer.settings.show_newsletter.label",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "t:sections.footer.settings.newsletter_heading.label"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_text",
+      "label": "t:sections.footer.settings.newsletter_text.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_follow_on_shop",
+      "label": "t:sections.footer.settings.show_follow_on_shop.label",
+      "info": "t:sections.footer.settings.show_follow_on_shop.info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_policies",
+      "label": "t:sections.footer.settings.show_policies.label",
+      "info": "t:sections.footer.settings.show_policies.info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "t:sections.footer.settings.show_payment_icons.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_localization",
+      "label": "t:sections.footer.settings.show_localization.label",
+      "info": "t:sections.footer.settings.show_localization.info",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

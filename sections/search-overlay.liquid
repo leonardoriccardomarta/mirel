@@ -1,0 +1,56 @@
+{%- comment -%}
+  Instant-search overlay. A static section rendered from layout/theme.liquid (like the mobile menu and the cart drawer)
+  and driven by the shared Panels module: header and bottom-nav search buttons carry data-panel-toggle="search".
+  Without JavaScript those buttons are plain links to the search page. Suggestions come from the same
+  predictive-search snippet used on the search page (Predictive Search API).
+{%- endcomment -%}
+{%- assign quick_links = linklists[section.settings.quick_links] -%}
+
+<div id="SearchOverlay" class="search-overlay" data-panel-root="search" aria-hidden="true" inert>
+  <div class="search-overlay__backdrop" data-panel-close></div>
+
+  <div
+    class="search-overlay__panel"
+    role="dialog"
+    aria-modal="true"
+    aria-label="{{ 'search.title' | t }}"
+    tabindex="-1"
+    data-panel
+  >
+    <div class="search-overlay__inner page-width">
+      <div class="search-overlay__bar">
+        {% render 'predictive-search', input_id: 'OverlaySearchInput', limit: 6, autofocus: true %}
+        <button class="icon-button search-overlay__close" type="button" data-panel-close>
+          <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+          {% render 'icon', name: 'close' %}
+        </button>
+      </div>
+
+      {%- if quick_links != blank and quick_links.links.size > 0 -%}
+        <nav class="search-overlay__links" aria-label="{{ 'search.popular' | t }}">
+          <p class="eyebrow">{{ 'search.popular' | t }}</p>
+          <ul class="search-overlay__list" role="list">
+            {%- for link in quick_links.links -%}
+              <li><a class="filter-chip" href="{{ link.url }}">{{ link.title }}</a></li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.search-overlay.name",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "quick_links",
+      "label": "t:sections.search-overlay.settings.quick_links.label",
+      "info": "t:sections.search-overlay.settings.quick_links.info",
+      "default": "main-menu"
+    }
+  ]
+}
+{% endschema %}

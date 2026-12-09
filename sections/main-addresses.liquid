@@ -1,0 +1,130 @@
+{%- liquid
+  assign new_open = false
+-%}
+
+{%- comment -%}
+  Each form is captured first so its <details> can start open after a failed submit, without JavaScript.
+{%- endcomment -%}
+{%- capture new_address_form -%}
+  {%- form 'customer_address', customer.new_address, id: 'AddressFormNew', class: 'address-form' -%}
+    {%- if form.errors -%}
+      {%- assign new_open = true -%}
+      <div class="form-error" role="alert" id="AddressErrorsNew">{{ form.errors | default_errors }}</div>
+    {%- endif -%}
+    {% render 'address-fields', address_form: form, suffix: 'New', error_id: 'AddressErrorsNew' %}
+    <button class="button button--primary" type="submit">{{ 'customers.addresses.save' | t }}</button>
+  {%- endform -%}
+{%- endcapture -%}
+
+{%- paginate customer.addresses by 5 -%}
+  <section class="account page-width">
+    <header class="account__header">
+      <div>
+        <a class="link account__back" href="{{ routes.account_url }}">
+          {{- 'customers.account.back_to_account' | t -}}
+        </a>
+        <h1 class="account__title">{{ 'customers.addresses.title' | t }}</h1>
+      </div>
+    </header>
+
+    <details class="address-disclosure"{% if new_open %} open{% endif %}>
+      <summary class="button button--secondary button--small address-disclosure__summary">
+        {{- 'customers.addresses.add_title' | t -}}
+      </summary>
+      {{ new_address_form }}
+    </details>
+
+    {%- if customer.addresses_count > 0 -%}
+      <ul class="address-list" role="list">
+        {%- for address in customer.addresses -%}
+          {%- liquid
+            assign edit_open = false
+            assign edit_form_id = 'AddressForm-' | append: address.id
+            assign edit_error_id = 'AddressErrors-' | append: address.id
+          -%}
+          {%- capture edit_address_form -%}
+            {%- form 'customer_address', address, id: edit_form_id, class: 'address-form' -%}
+              {%- if form.errors -%}
+                {%- assign edit_open = true -%}
+                <div class="form-error" role="alert" id="{{ edit_error_id }}">
+                  {{- form.errors | default_errors -}}
+                </div>
+              {%- endif -%}
+              {% render 'address-fields', address_form: form, suffix: address.id, error_id: edit_error_id %}
+              <button class="button button--primary" type="submit">{{ 'customers.addresses.save' | t }}</button>
+            {%- endform -%}
+          {%- endcapture -%}
+
+          <li class="address-card">
+            {%- if address == customer.default_address -%}
+              <span class="address-card__default eyebrow">{{ 'customers.addresses.default' | t }}</span>
+            {%- endif -%}
+            <div class="account__address">{{ address | format_address }}</div>
+
+            <div class="address-card__actions">
+              <form
+                method="post"
+                action="{{ address.url }}"
+                class="address-card__delete"
+                data-confirm="{{ 'customers.addresses.delete_confirm' | t | escape }}"
+              >
+                <input type="hidden" name="_method" value="delete">
+                <button class="link address-card__delete-button" type="submit">
+                  {{- 'customers.addresses.delete' | t -}}
+                  <span class="visually-hidden">{{ address.address1 }}</span>
+                </button>
+              </form>
+            </div>
+
+            <details class="address-disclosure"{% if edit_open %} open{% endif %}>
+              <summary class="link address-disclosure__summary">
+                {{- 'customers.addresses.edit' | t -}}
+                <span class="visually-hidden">{{ address.address1 }}</span>
+              </summary>
+              {{ edit_address_form }}
+            </details>
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      {%- if paginate.pages > 1 -%}
+        {% render 'pagination', paginate: paginate %}
+      {%- endif -%}
+    {%- else -%}
+      <p class="account__muted">{{ 'customers.addresses.no_addresses' | t }}</p>
+    {%- endif -%}
+
+    {%- for block in section.blocks -%}
+      {%- if block.type == '@app' -%}
+        {% render block %}
+      {%- else -%}
+        <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+      {%- endif -%}
+    {%- endfor -%}
+  </section>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "t:sections.main-addresses.name",
+  "tag": "div",
+  "class": "section-main-addresses",
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,110 @@
+{%- assign display_name = customer.first_name | default: customer.email -%}
+
+{%- paginate customer.orders by 10 -%}
+  <section class="account page-width">
+    <header class="account__header">
+      <div>
+        <p class="eyebrow">{{ 'customers.account.title' | t }}</p>
+        <h1 class="account__title">{{ 'customers.account.welcome' | t: name: display_name }}</h1>
+      </div>
+      <a class="button button--secondary button--small" href="{{ routes.account_logout_url }}">
+        {{- 'customers.account.log_out' | t -}}
+      </a>
+    </header>
+
+    <div class="account__grid">
+      <section class="account__orders" aria-labelledby="AccountOrders">
+        <h2 class="h3" id="AccountOrders">{{ 'customers.account.orders_title' | t }}</h2>
+
+        {%- if customer.orders_count > 0 -%}
+          <table class="orders-table">
+            <caption class="visually-hidden">{{ 'customers.account.orders_caption' | t }}</caption>
+            <thead class="orders-table__head">
+              <tr>
+                <th scope="col">{{ 'customers.account.order' | t }}</th>
+                <th scope="col">{{ 'customers.account.date' | t }}</th>
+                <th scope="col">{{ 'customers.account.payment_status' | t }}</th>
+                <th scope="col">{{ 'customers.account.fulfillment_status' | t }}</th>
+                <th scope="col">{{ 'customers.account.total' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {%- for order in customer.orders -%}
+                <tr class="orders-table__row">
+                  <th scope="row" data-label="{{ 'customers.account.order' | t }}">
+                    <a class="link" href="{{ order.customer_url }}">{{ order.name }}</a>
+                  </th>
+                  <td data-label="{{ 'customers.account.date' | t }}">
+                    {{- order.created_at | time_tag: format: 'date' -}}
+                  </td>
+                  <td data-label="{{ 'customers.account.payment_status' | t }}">{{ order.financial_status_label }}</td>
+                  <td data-label="{{ 'customers.account.fulfillment_status' | t }}">
+                    {{- order.fulfillment_status_label -}}
+                  </td>
+                  <td data-label="{{ 'customers.account.total' | t }}">{{ order.total_price | money }}</td>
+                </tr>
+              {%- endfor -%}
+            </tbody>
+          </table>
+
+          {%- if paginate.pages > 1 -%}
+            {% render 'pagination', paginate: paginate %}
+          {%- endif -%}
+        {%- else -%}
+          <div class="account__empty">
+            <p>{{ 'customers.account.no_orders' | t }}</p>
+            <a class="button button--primary" href="{{ routes.all_products_collection_url }}">
+              {{- 'cart.general.continue_shopping' | t -}}
+            </a>
+          </div>
+        {%- endif -%}
+      </section>
+
+      <aside class="account__details" aria-labelledby="AccountDetails">
+        <h2 class="h3" id="AccountDetails">{{ 'customers.account.details_title' | t }}</h2>
+        <p class="account__email">{{ customer.email }}</p>
+
+        <h3 class="eyebrow account__subheading">{{ 'customers.account.default_address' | t }}</h3>
+        {%- if customer.default_address != blank -%}
+          <div class="account__address">{{ customer.default_address | format_address }}</div>
+        {%- else -%}
+          <p class="account__muted">{{ 'customers.account.no_address' | t }}</p>
+        {%- endif -%}
+        <a class="link" href="{{ routes.account_addresses_url }}">{{ 'customers.account.view_addresses' | t }}</a>
+      </aside>
+    </div>
+
+    {%- for block in section.blocks -%}
+      {%- if block.type == '@app' -%}
+        {% render block %}
+      {%- else -%}
+        <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+      {%- endif -%}
+    {%- endfor -%}
+  </section>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "t:sections.main-account.name",
+  "tag": "div",
+  "class": "section-main-account",
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

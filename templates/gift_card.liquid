@@ -1,0 +1,116 @@
+{%- comment -%}
+  Gift card page. Shopify requires this template to be Liquid (not JSON) and to render its own full document,
+  so it opts out of the theme layout.
+{%- endcomment -%}
+{%- layout none -%}
+<!doctype html>
+<html class="no-js" lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="robots" content="noindex">
+
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- endif -%}
+
+    <title>{{ 'gift_card.title' | t }} &ndash; {{ shop.name }}</title>
+
+    {% render 'theme-styles' %}
+
+    {{ 'base.css' | asset_url | stylesheet_tag: preload: true }}
+    {{ 'theme.css' | asset_url | stylesheet_tag: preload: true }}
+    <script src="{{ 'qr-code.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'gift-card.js' | asset_url }}" defer="defer"></script>
+
+    {{ content_for_header }}
+  </head>
+
+  <body class="template-gift-card">
+    <main id="MainContent" class="gift-card page-width" tabindex="-1">
+      <header class="gift-card__header">
+        <a class="gift-card__brand h3" href="{{ routes.root_url }}">{{ shop.name }}</a>
+        <h1 class="gift-card__title">{{ 'gift_card.heading' | t }}</h1>
+      </header>
+
+      {%- if gift_card.enabled == false -%}
+        <p class="gift-card__notice" role="status">{{ 'gift_card.disabled' | t }}</p>
+      {%- elsif gift_card.expired -%}
+        <p class="gift-card__notice" role="status">{{ 'gift_card.expired' | t }}</p>
+      {%- endif -%}
+
+      <div class="gift-card__card">
+        <p class="eyebrow">{{ 'gift_card.balance_label' | t }}</p>
+        <p class="gift-card__balance">{{ gift_card.balance | money }}</p>
+        {%- if gift_card.send_on -%}
+          {%- assign send_on_date = gift_card.send_on | time_tag: format: 'date' -%}
+          <p class="gift-card__initial">{{ 'gift_card.send_on' | t: date: send_on_date }}</p>
+        {%- endif -%}
+        {%- if gift_card.balance != gift_card.initial_value -%}
+          {%- assign initial_value = gift_card.initial_value | money -%}
+          <p class="gift-card__initial">
+            {{- 'gift_card.initial_value' | t: amount: initial_value -}}
+          </p>
+        {%- endif -%}
+
+        <div class="gift-card__code" data-gift-card>
+          <label class="eyebrow" for="GiftCardCode">{{ 'gift_card.code_label' | t }}</label>
+          <div class="gift-card__code-row">
+            <input
+              class="input gift-card__code-input"
+              type="text"
+              id="GiftCardCode"
+              value="{{ gift_card.code | format_code }}"
+              readonly
+              data-gift-card-code
+            >
+            <button
+              class="button button--secondary"
+              type="button"
+              data-gift-card-copy
+              data-copied-text="{{ 'gift_card.copied' | t | escape }}"
+            >
+              {{- 'gift_card.copy' | t -}}
+            </button>
+          </div>
+          <p class="visually-hidden" role="status" aria-live="polite" data-gift-card-status></p>
+        </div>
+
+        {%- comment -%}
+          QR code of gift_card.qr_identifier, drawn client-side by assets/qr-code.js so stores can scan it at the POS.
+          Hidden until the SVG is rendered, so there is never an empty caption.
+        {%- endcomment -%}
+        {%- if gift_card.qr_identifier != blank -%}
+          <figure
+            class="gift-card__qr"
+            data-gift-card-qr
+            data-value="{{ gift_card.qr_identifier | escape }}"
+            data-label="{{ 'gift_card.qr_label' | t | escape }}"
+            hidden
+          >
+            <div class="gift-card__qr-code" data-gift-card-qr-code></div>
+            <figcaption class="gift-card__qr-caption">{{ 'gift_card.qr_caption' | t }}</figcaption>
+          </figure>
+        {%- endif -%}
+
+        {%- if gift_card.expires_on -%}
+          <p class="gift-card__expires">
+            {{ 'gift_card.expires_on' | t }}
+            {{ gift_card.expires_on | time_tag: format: 'date' }}
+          </p>
+        {%- endif -%}
+      </div>
+
+      <div class="gift-card__actions">
+        <a class="button button--primary" href="{{ routes.root_url }}">{{ 'gift_card.shop_now' | t }}</a>
+        <button class="button button--secondary" type="button" data-gift-card-print>
+          {{- 'gift_card.print' | t -}}
+        </button>
+        {%- if gift_card.pass_url -%}
+          <a class="button button--secondary" href="{{ gift_card.pass_url }}">{{ 'gift_card.add_to_wallet' | t }}</a>
+        {%- endif -%}
+      </div>
+    </main>
+  </body>
+</html>

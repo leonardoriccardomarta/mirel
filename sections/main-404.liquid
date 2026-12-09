@@ -1,0 +1,48 @@
+<section class="not-found page-width">
+  <p class="eyebrow">{{ 'pages.not_found.eyebrow' | t }}</p>
+  <h1 class="not-found__title">{{ 'pages.not_found.title' | t }}</h1>
+  <p class="not-found__text">{{ 'pages.not_found.text' | t }}</p>
+  <div class="not-found__actions">
+    <a class="button button--primary" href="{{ routes.root_url }}">
+      {{- 'pages.not_found.home' | t -}}
+    </a>
+    <a class="button button--secondary" href="{{ routes.all_products_collection_url }}">
+      {{- 'pages.not_found.cta' | t -}}
+    </a>
+  </div>
+  <div class="not-found__search">
+    {% render 'predictive-search', input_id: 'SearchInput-404' %}
+  </div>
+  {%- for block in section.blocks -%}
+    {%- if block.type == '@app' -%}
+      {% render block %}
+    {%- else -%}
+      <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+    {%- endif -%}
+  {%- endfor -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.main-404.name",
+  "tag": "div",
+  "class": "section-main-404",
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

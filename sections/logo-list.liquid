@@ -1,0 +1,124 @@
+<section
+  class="logo-list page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="LogoList-{{ section.id }}"
+  {% endif %}
+  style="--logo-height: {{ section.settings.logo_height }}px;"
+>
+  {%- if section.settings.heading != blank -%}
+    <h2 class="logo-list__heading eyebrow" id="LogoList-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+  {%- endif -%}
+
+  <ul class="logo-list__items{% if section.settings.grayscale %} logo-list__items--grayscale{% endif %}" role="list">
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'logo' -%}
+        <li class="logo-list__item" {{ block.shopify_attributes }}>
+          {%- capture logo_image -%}
+            {%- if block.settings.image != blank -%}
+              {{
+                block.settings.image
+                | image_url: width: 480
+                | image_tag:
+                  loading: 'lazy',
+                  sizes: '(min-width: 750px) 160px, 120px',
+                  widths: '120, 240, 360, 480',
+                  alt: block.settings.name,
+                  class: 'logo-list__image'
+              }}
+            {%- else -%}
+              {{ 'logo' | placeholder_svg_tag: 'logo-list__image placeholder' }}
+            {%- endif -%}
+          {%- endcapture -%}
+
+          {%- if block.settings.link != blank -%}
+            <a class="logo-list__link" href="{{ block.settings.link }}">{{ logo_image }}</a>
+          {%- else -%}
+            {{ logo_image }}
+          {%- endif -%}
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+
+  {%- for block in section.blocks -%}
+    {%- if block.type == '@app' -%}
+      {% render block %}
+    {%- endif -%}
+  {%- endfor -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.logo-list.name",
+  "tag": "div",
+  "class": "section-logo-list",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.logo-list.settings.heading.label",
+      "default": "t:sections.logo-list.settings.heading.default"
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "label": "t:sections.logo-list.settings.logo_height.label",
+      "min": 24,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "checkbox",
+      "id": "grayscale",
+      "label": "t:sections.logo-list.settings.grayscale.label",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "logo",
+      "name": "t:sections.logo-list.blocks.logo.name",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.logo-list.blocks.logo.settings.image.label"
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "t:sections.logo-list.blocks.logo.settings.name.label",
+          "info": "t:sections.logo-list.blocks.logo.settings.name.info"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:sections.logo-list.blocks.logo.settings.link.label"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.logo-list.presets.name",
+      "blocks": [
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" },
+        { "type": "logo" }
+      ]
+    }
+  ]
+}
+{% endschema %}

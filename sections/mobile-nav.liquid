@@ -1,0 +1,103 @@
+{%- comment -%}
+  Mobile navigation: the bottom-sheet menu panel and the thumb-zone bottom tab bar.
+
+  This is a separate static section (rendered from layout/theme.liquid) on purpose: the header section wrapper is
+  position: sticky, which creates its own stacking context and would trap these fixed layers beneath the sticky
+  Add-to-Cart bar. Here they take part in the global z-index scale from base.css.
+{%- endcomment -%}
+{%- assign menu = linklists[section.settings.menu] -%}
+
+<div id="MenuPanel" class="menu-panel" data-panel-root="menu" aria-hidden="true" inert>
+  <div class="menu-panel__overlay" data-panel-close></div>
+  <nav class="menu-panel__sheet" aria-label="{{ 'header.mobile_navigation' | t }}" tabindex="-1" data-panel>
+    <div class="menu-panel__header">
+      <span class="h3">{{ 'header.menu' | t }}</span>
+      <button class="icon-button" type="button" data-panel-close data-autofocus>
+        <span class="visually-hidden">{{ 'header.close_menu' | t }}</span>
+        {% render 'icon', name: 'close' %}
+      </button>
+    </div>
+    {% render 'menu-list', menu: menu, class: 'menu-list--stacked' %}
+    {% render 'localization-form', context: 'menu', show_country: true, show_language: true %}
+  </nav>
+</div>
+
+{%- if settings.enable_bottom_nav -%}
+  <nav class="bottom-nav" aria-label="{{ 'header.quick_navigation' | t }}">
+    <ul class="bottom-nav__list" role="list">
+      <li>
+        <a
+          class="bottom-nav__item"
+          href="{{ routes.root_url }}"
+          {% if request.page_type == 'index' %}
+            aria-current="page"
+          {% endif %}
+        >
+          {% render 'icon', name: 'home' %}
+          <span class="bottom-nav__label">{{ 'header.home' | t }}</span>
+        </a>
+      </li>
+      <li>
+        <button
+          class="bottom-nav__item"
+          type="button"
+          aria-expanded="false"
+          aria-controls="MenuPanel"
+          data-panel-toggle="menu"
+        >
+          {% render 'icon', name: 'menu' %}
+          <span class="bottom-nav__label">{{ 'header.menu' | t }}</span>
+        </button>
+      </li>
+      <li>
+        <a
+          class="bottom-nav__item"
+          href="{{ routes.search_url }}"
+          aria-haspopup="dialog"
+          aria-controls="SearchOverlay"
+          aria-expanded="false"
+          data-panel-toggle="search"
+          {% if request.page_type == 'search' %}
+            aria-current="page"
+          {% endif %}
+        >
+          {% render 'icon', name: 'search' %}
+          <span class="bottom-nav__label">{{ 'header.search' | t }}</span>
+        </a>
+      </li>
+      <li>
+        <a
+          class="bottom-nav__item"
+          href="{{ routes.cart_url }}"
+          aria-haspopup="dialog"
+          aria-controls="CartDrawer"
+          aria-expanded="false"
+          data-panel-toggle="cart"
+        >
+          <span class="bottom-nav__icon">
+            {% render 'icon', name: 'cart' %}
+            <span class="cart-bubble" data-cart-bubble{% if cart.item_count == 0 %} hidden{% endif %}>
+              <span data-cart-count>{{ cart.item_count }}</span>
+              <span class="visually-hidden">{{ 'header.cart_count' | t: count: cart.item_count }}</span>
+            </span>
+          </span>
+          <span class="bottom-nav__label">{{ 'header.cart' | t }}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.mobile-nav.name",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "t:sections.mobile-nav.settings.menu.label",
+      "default": "main-menu"
+    }
+  ]
+}
+{% endschema %}

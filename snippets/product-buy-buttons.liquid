@@ -1,0 +1,80 @@
+{%- comment -%}
+  Buy buttons: quantity, Add to cart, the accelerated checkout button and the Shop Pay Installments banner.
+  Gift card products also get the recipient fields. Lives in a data-dynamic container, so it refreshes with the price
+  whenever the variant changes (theme.js, VariantPicker).
+
+  Accepts:
+  - product: {Object} The product
+  - current_variant: {Object} The selected variant
+  - section_id: {String} Id of the section, to keep element ids unique
+  - product_form_id: {String} Id of the product form (the sticky add to cart bar points at it)
+  - show_dynamic_checkout: {Boolean} Show the accelerated checkout button (Shopify draws it in its own colors)
+
+  Usage:
+  {% render 'product-buy-buttons',
+    product: product,
+    current_variant: current_variant,
+    section_id: section.id,
+    product_form_id: product_form_id,
+    show_dynamic_checkout: block.settings.show_dynamic_checkout
+  %}
+{%- endcomment -%}
+
+{%- assign quantity_id = 'Quantity-' | append: section_id -%}
+{%- assign quantity_label = 'products.product.quantity' | t -%}
+
+<div data-dynamic="buy">
+  {%- form 'product', product, id: product_form_id, class: 'product-form', novalidate: 'novalidate', data-product-form: '' -%}
+    <input
+      type="hidden"
+      name="id"
+      value="{{ current_variant.id }}"
+      {% unless current_variant.available %}
+        disabled
+      {% endunless %}
+    >
+
+    {% render 'product-selling-plans', product: product, current_variant: current_variant, section_id: section_id %}
+
+    {%- if product.gift_card? -%}
+      {% render 'product-recipient-form', form: form, section_id: section_id %}
+    {%- endif -%}
+
+    <div class="product-form__quantity">
+      <label class="product-form__label" for="{{ quantity_id }}">{{ quantity_label }}</label>
+      {% render 'quantity-input',
+        id: quantity_id,
+        value: 1,
+        min: 1,
+        label: quantity_label
+      %}
+    </div>
+
+    <button
+      class="button button--primary button--full"
+      type="submit"
+      name="add"
+      data-product-atc
+      {% unless current_variant.available %}
+        disabled
+      {% endunless %}
+    >
+      <span class="button__label">
+        {%- if current_variant.available -%}
+          {{- 'products.product.add_to_cart' | t -}}
+        {%- else -%}
+          {{- 'products.product.sold_out' | t -}}
+        {%- endif -%}
+      </span>
+    </button>
+
+    <p class="form-error" role="alert" data-form-error hidden></p>
+
+    {%- if show_dynamic_checkout -%}
+      {{ form | payment_button }}
+    {%- endif -%}
+
+    {%- comment -%} Shop Pay Installments banner: shown by Shopify only where the store and the price qualify. {%- endcomment -%}
+    {{ form | payment_terms }}
+  {%- endform -%}
+</div>

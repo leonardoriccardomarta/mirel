@@ -1,0 +1,70 @@
+{%- comment -%}
+  Country/region and language selectors (Shopify Markets). Renders nothing when the store sells in one country and
+  one language. Each selector is a real <select> inside a native localization form: with JavaScript it submits on
+  change, without it the "Update" button submits it.
+
+  Accepts:
+  - context: {String} Unique id prefix per placement ('header', 'footer', 'menu')
+  - show_country: {Boolean} (optional) Show the country/region selector
+  - show_language: {Boolean} (optional) Show the language selector
+
+  Usage:
+  {% render 'localization-form', context: 'footer', show_country: true, show_language: true %}
+{%- endcomment -%}
+
+{%- liquid
+  assign has_countries = false
+  assign has_languages = false
+  if show_country and localization.available_countries.size > 1
+    assign has_countries = true
+  endif
+  if show_language and localization.available_languages.size > 1
+    assign has_languages = true
+  endif
+  assign country_form_id = context | append: '-country-form'
+  assign country_select_id = context | append: '-country-select'
+  assign language_form_id = context | append: '-language-form'
+  assign language_select_id = context | append: '-language-select'
+-%}
+
+{%- if has_countries or has_languages -%}
+  <div class="localization localization--{{ context }}">
+    {%- if has_countries -%}
+      {%- form 'localization', id: country_form_id, class: 'localization__form' -%}
+        <label class="visually-hidden" for="{{ country_select_id }}">{{ 'localization.country_label' | t }}</label>
+        <select class="select localization__select" id="{{ country_select_id }}" name="country_code" data-localization-select>
+          {%- for country in localization.available_countries -%}
+            <option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>
+              {{- country.name | escape }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+            </option>
+          {%- endfor -%}
+        </select>
+        <button class="button button--small button--secondary localization__submit" type="submit">
+          {{- 'localization.update' | t -}}
+        </button>
+      {%- endform -%}
+    {%- endif -%}
+
+    {%- if has_languages -%}
+      {%- form 'localization', id: language_form_id, class: 'localization__form' -%}
+        <label class="visually-hidden" for="{{ language_select_id }}">{{ 'localization.language_label' | t }}</label>
+        <select class="select localization__select" id="{{ language_select_id }}" name="language_code" data-localization-select>
+          {%- for language in localization.available_languages -%}
+            <option
+              value="{{ language.iso_code }}"
+              lang="{{ language.iso_code }}"
+              {% if language.iso_code == localization.language.iso_code %}
+                selected
+              {% endif %}
+            >
+              {{- language.endonym_name | capitalize -}}
+            </option>
+          {%- endfor -%}
+        </select>
+        <button class="button button--small button--secondary localization__submit" type="submit">
+          {{- 'localization.update' | t -}}
+        </button>
+      {%- endform -%}
+    {%- endif -%}
+  </div>
+{%- endif -%}

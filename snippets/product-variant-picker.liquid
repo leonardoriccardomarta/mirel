@@ -1,0 +1,130 @@
+{%- comment -%}
+  Variant picker: one fieldset per product option, with swatches where the option value has one.
+  Used by the main product section and the featured product section; theme.js (VariantPicker) reacts to changes.
+
+  Swatches: option values with a native Shopify swatch (swatch.color or swatch.image) are drawn with it.
+  For the others, options whose name is listed in the block setting (Color, Texture, Shade...) use the
+  "Swatch colors" setting or the variant's photo. Anything without a color or photo falls back to a text button,
+  so nothing ever renders empty.
+
+  Accepts:
+  - product: {Object} The product
+  - block: {Object} The variant picker block (settings: swatch_options, swatch_colors)
+  - section_id: {String} Id of the section, to keep element ids unique
+
+  Usage:
+  {% render 'product-variant-picker', product: product, block: block, section_id: section.id %}
+{%- endcomment -%}
+
+{%- capture newline %}
+{% endcapture -%}
+{%- liquid
+  assign swatch_names = block.settings.swatch_options | downcase | split: ','
+  assign color_lines = block.settings.swatch_colors | split: newline
+-%}
+<div
+  class="product__block product__block--variants"
+  data-variant-picker
+  {{ block.shopify_attributes }}
+>
+  {%- for option in product.options_with_values -%}
+    {%- liquid
+      assign option_key = option.name | downcase | strip
+      assign use_swatch = false
+      for swatch_name in swatch_names
+        assign swatch_key = swatch_name | strip
+        if swatch_key == option_key
+          assign use_swatch = true
+        endif
+      endfor
+      assign option_index = option.position | minus: 1
+    -%}
+    <fieldset class="variant-fieldset">
+      <legend class="variant-fieldset__legend">
+        {{- option.name }}: <span class="variant-fieldset__selected" data-selected-value>{{ option.selected_value }}</span>
+      </legend>
+      <div class="variant-fieldset__values">
+        {%- for value in option.values -%}
+          {%- liquid
+            assign input_id = section_id | append: '-' | append: option.position | append: '-' | append: forloop.index
+            assign value_key = value | downcase | strip
+            assign swatch_color = ''
+            assign swatch_image = ''
+            assign render_swatch = false
+
+            comment
+              Native swatches (set on the product option in Shopify) win: swatch.color or swatch.image.
+            endcomment
+            assign native_swatch = value.swatch
+            if native_swatch.color != blank
+              assign swatch_color = native_swatch.color | color_to_hex
+            endif
+            if native_swatch.image != blank
+              assign swatch_image = native_swatch.image
+            endif
+            if swatch_color != blank or swatch_image != blank
+              assign render_swatch = true
+            endif
+
+            if use_swatch and render_swatch == false
+              for line in color_lines
+                assign line_parts = line | split: ':'
+                assign line_name = line_parts[0] | strip | downcase
+                if line_name == value_key and line_parts[1] != blank
+                  assign swatch_color = line_parts[1] | strip
+                endif
+              endfor
+              for variant in product.variants
+                if swatch_image == blank and variant.options[option_index] == value and variant.featured_image
+                  assign swatch_image = variant.featured_image
+                endif
+              endfor
+              if swatch_color != blank or swatch_image != blank
+                assign render_swatch = true
+              endif
+            endif
+          -%}
+          <input
+            class="variant-input"
+            type="radio"
+            id="{{ input_id }}"
+            name="{{ section_id }}-option-{{ option.position }}"
+            value="{{ value | escape }}"
+            {% if option.selected_value == value %}
+              checked
+            {% endif %}
+          >
+          {%- if render_swatch -%}
+            <label class="variant-label variant-label--swatch" for="{{ input_id }}" title="{{ value | escape }}">
+              <span
+                class="swatch"
+                {% if swatch_color != blank %}
+                  style="--swatch-color: {{ swatch_color | escape }};"
+                {% endif %}
+              >
+                {%- if swatch_color == blank and swatch_image != blank -%}
+                  {{
+                    swatch_image
+                    | image_url: width: 120
+                    | image_tag:
+                      loading: 'lazy',
+                      widths: '60, 120',
+                      sizes: '40px',
+                      alt: '',
+                      class: 'swatch__image'
+                  }}
+                {%- endif -%}
+              </span>
+              <span class="visually-hidden">{{ value }}</span>
+            </label>
+          {%- else -%}
+            <label class="variant-label" for="{{ input_id }}">{{ value }}</label>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </fieldset>
+  {%- endfor -%}
+  <script type="application/json" data-variants-json>
+    {{ product.variants | json }}
+  </script>
+</div>

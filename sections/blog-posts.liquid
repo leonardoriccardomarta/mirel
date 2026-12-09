@@ -1,0 +1,192 @@
+{%- comment -%}
+  Latest journal posts, ready on a fresh install. What it shows, in order:
+  1. the latest articles of the chosen blog, as soon as it has any;
+  2. otherwise the neutral sample posts from this section's blocks (not links), so a new store never has an empty
+     journal. They disappear on their own when the first real article is published;
+  3. otherwise (samples switched off or removed) nothing on the live store, and placeholder cards in the theme editor.
+{%- endcomment -%}
+
+{%- liquid
+  assign selected_blog = section.settings.blog
+  assign has_articles = false
+  if selected_blog != blank and selected_blog.articles_count > 0
+    assign has_articles = true
+  endif
+
+  assign sample_count = 0
+  if has_articles == false and section.settings.show_samples
+    for block in section.blocks
+      if block.type == 'sample_post'
+        assign sample_count = sample_count | plus: 1
+      endif
+    endfor
+  endif
+-%}
+
+{%- if has_articles or sample_count > 0 or request.design_mode -%}
+  <section
+    class="blog-posts page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}"
+    {% if section.settings.heading != blank %}
+      aria-labelledby="BlogPosts-{{ section.id }}"
+    {% endif %}
+  >
+    <div class="featured-collection__header">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="featured-collection__title" id="BlogPosts-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.show_view_all and selected_blog != blank -%}
+        <a class="link" href="{{ selected_blog.url }}">
+          {{- 'general.view_all' | t -}}
+          <span class="visually-hidden">{{ selected_blog.title }}</span>
+        </a>
+      {%- endif -%}
+    </div>
+
+    <ul class="article-grid" role="list">
+      {%- if has_articles -%}
+        {%- for article in selected_blog.articles limit: section.settings.posts_count -%}
+          <li class="article-grid__item">
+            {% render 'article-card',
+              article: article,
+              heading_tag: 'h3',
+              show_image: true,
+              show_date: section.settings.show_date,
+              show_excerpt: section.settings.show_excerpt
+            %}
+          </li>
+        {%- endfor -%}
+      {%- elsif sample_count > 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'sample_post' -%}
+            <li class="article-grid__item" {{ block.shopify_attributes }}>
+              {% render 'article-card-sample',
+                title: block.settings.title,
+                eyebrow: block.settings.eyebrow,
+                excerpt: block.settings.excerpt,
+                heading_tag: 'h3'
+              %}
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- else -%}
+        {%- for placeholder in (1..3) -%}
+          <li class="article-grid__item">
+            <article class="article-card">
+              <div class="article-card__media">{{ 'image' | placeholder_svg_tag: 'article-card__image placeholder' }}</div>
+              <div class="article-card__info">
+                <h3 class="article-card__title h3">{{ 'sections.blog_posts.placeholder_title' | t }}</h3>
+              </div>
+            </article>
+          </li>
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+
+    {%- for block in section.blocks -%}
+      {%- if block.type == '@app' -%}
+        {% render block %}
+      {%- endif -%}
+    {%- endfor -%}
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.blog-posts.name",
+  "tag": "div",
+  "class": "section-blog-posts",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.blog-posts.settings.heading.label",
+      "default": "t:sections.blog-posts.settings.heading.default"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "t:sections.blog-posts.settings.blog.label"
+    },
+    {
+      "type": "range",
+      "id": "posts_count",
+      "label": "t:sections.blog-posts.settings.posts_count.label",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "t:sections.blog-posts.settings.show_date.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "t:sections.blog-posts.settings.show_excerpt.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "t:sections.blog-posts.settings.show_view_all.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_samples",
+      "label": "t:sections.blog-posts.settings.show_samples.label",
+      "info": "t:sections.blog-posts.settings.show_samples.info",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "sample_post",
+      "name": "t:sections.blog-posts.blocks.sample_post.name",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "t:sections.blog-posts.blocks.sample_post.settings.eyebrow.label",
+          "default": "t:sections.blog-posts.blocks.sample_post.settings.eyebrow.default"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.blog-posts.blocks.sample_post.settings.title.label",
+          "default": "t:sections.blog-posts.blocks.sample_post.settings.title.default"
+        },
+        {
+          "type": "textarea",
+          "id": "excerpt",
+          "label": "t:sections.blog-posts.blocks.sample_post.settings.excerpt.label",
+          "default": "t:sections.blog-posts.blocks.sample_post.settings.excerpt.default"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.blog-posts.presets.name",
+      "blocks": [
+        { "type": "sample_post" },
+        { "type": "sample_post" },
+        { "type": "sample_post" }
+      ]
+    }
+  ]
+}
+{% endschema %}

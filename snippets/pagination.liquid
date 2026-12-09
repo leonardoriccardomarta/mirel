@@ -1,0 +1,31 @@
+{%- comment -%}
+  Accessible pagination (previous / current / next).
+
+  Accepts:
+  - paginate: {Object} The paginate object from a {% paginate %} block
+
+  Usage:
+  {% render 'pagination', paginate: paginate %}
+{%- endcomment -%}
+
+<nav class="pagination" aria-label="{{ 'general.pagination.label' | t }}">
+  <ul class="pagination__list" role="list">
+    <li>
+      {%- if paginate.previous -%}
+        <a class="button button--secondary button--small" href="{{ paginate.previous.url }}" rel="prev">
+          {{- 'general.pagination.previous' | t -}}
+        </a>
+      {%- endif -%}
+    </li>
+    <li class="pagination__status" aria-current="page">
+      {{- 'general.pagination.page_of' | t: current: paginate.current_page, total: paginate.pages -}}
+    </li>
+    <li>
+      {%- if paginate.next -%}
+        <a class="button button--secondary button--small" href="{{ paginate.next.url }}" rel="next">
+          {{- 'general.pagination.next' | t -}}
+        </a>
+      {%- endif -%}
+    </li>
+  </ul>
+</nav>

@@ -1,0 +1,214 @@
+{%- liquid
+  assign filters_enabled = false
+  if section.settings.enable_filtering and collection.filters.size > 0
+    assign filters_enabled = true
+  endif
+
+  assign active_count = 0
+  for filter in collection.filters
+    assign active_count = active_count | plus: filter.active_values.size
+    if filter.type == 'price_range'
+      if filter.min_value.value != blank or filter.max_value.value != blank
+        assign active_count = active_count | plus: 1
+      endif
+    endif
+  endfor
+
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+  assign clear_url = collection.url
+  if collection.sort_by != blank
+    assign clear_url = collection.url | append: '?sort_by=' | append: collection.sort_by
+  endif
+-%}
+
+{%- paginate collection.products by section.settings.products_per_page -%}
+  <section class="collection page-width" data-collection data-section-id="{{ section.id }}">
+    {%- assign show_image = false -%}
+    {%- if section.settings.show_collection_image and collection.image -%}
+      {%- assign show_image = true -%}
+    {%- endif -%}
+
+    {%- comment -%}
+      Intro: the heading and description, then the collection image. On phones they stack. From 990px, when there is
+      an image, the intro is two columns (text left, the whole image right).
+    {%- endcomment -%}
+    <div class="collection__intro{% if show_image %} collection__intro--with-image{% endif %}">
+      <header class="collection__header">
+        <h1 class="collection__title">{{ collection.title }}</h1>
+        {%- if collection.description != blank -%}
+          <div class="collection__description rte">{{ collection.description }}</div>
+        {%- endif -%}
+      </header>
+
+      {%- if show_image -%}
+        {%- assign collection_image_alt = collection.image.alt | default: collection.title -%}
+        <div class="collection__image">
+          {{
+            collection.image
+            | image_url: width: 1600
+            | image_tag:
+              loading: 'eager',
+              fetchpriority: 'high',
+              sizes: '(min-width: 1400px) 650px, (min-width: 990px) 48vw, 100vw',
+              widths: '600, 900, 1200, 1600',
+              alt: collection_image_alt,
+              class: 'collection__image-img'
+          }}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="collection__layout{% if filters_enabled %} has-filters{% endif %}">
+      {%- if filters_enabled -%}
+        {% render 'filters-panel',
+          results: collection,
+          form_action: collection.url,
+          clear_url: clear_url,
+          results_count: collection.products_count,
+          section_id: section.id,
+          active_count: active_count
+        %}
+      {%- endif -%}
+
+      <div class="collection__main" data-collection-results aria-busy="false">
+        <div class="collection__toolbar">
+          {%- if filters_enabled -%}
+            <button
+              class="button button--secondary button--small collection__filter-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="Filters-{{ section.id }}"
+              data-filters-toggle
+            >
+              {{- 'collections.filters.title' | t -}}
+              {%- if active_count > 0 %} ({{ active_count }}){% endif -%}
+            </button>
+          {%- endif -%}
+
+          <p class="collection__count" role="status" data-collection-count>
+            {{- 'collections.general.products_count' | t: count: collection.products_count -}}
+          </p>
+
+          {%- if section.settings.enable_sort and collection.products_count > 1 -%}
+            <div class="collection__sort">
+              <label class="collection__sort-label" for="SortBy-{{ section.id }}">{{ 'collections.sorting.label' | t }}</label>
+              <select class="select" id="SortBy-{{ section.id }}" data-sort-select>
+                {%- for option in collection.sort_options -%}
+                  <option value="{{ option.value | escape }}" {% if option.value == sort_by %}selected{% endif %}>
+                    {{- option.name | escape -}}
+                  </option>
+                {%- endfor -%}
+              </select>
+            </div>
+          {%- endif -%}
+        </div>
+
+        {%- if filters_enabled and active_count > 0 -%}
+          {% render 'active-filters', results: collection, clear_url: clear_url %}
+        {%- endif -%}
+
+        <ul class="product-grid" role="list">
+          {%- for product in collection.products -%}
+            {%- liquid
+              assign card_loading = 'lazy'
+              if forloop.index <= 2
+                assign card_loading = 'eager'
+              endif
+            -%}
+            <li class="product-grid__item">
+              {% render 'product-card',
+                product: product,
+                loading: card_loading,
+                heading_tag: 'h2',
+                show_quick_add: section.settings.enable_quick_add,
+                open_cart: true
+              %}
+            </li>
+          {%- else -%}
+            <li class="product-grid__empty">
+              <p>{{ 'collections.general.no_products' | t }}</p>
+              {%- if active_count > 0 -%}
+                <a class="button button--secondary" href="{{ clear_url }}" data-filter-link>
+                  {{- 'collections.filters.clear_all' | t -}}
+                </a>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        {%- for block in section.blocks -%}
+          {%- if block.type == '@app' -%}
+            {% render block %}
+          {%- else -%}
+            <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+          {%- endif -%}
+        {%- endfor -%}
+
+        {%- if paginate.pages > 1 -%}
+          {% render 'pagination', paginate: paginate %}
+        {%- endif -%}
+      </div>
+    </div>
+  </section>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "t:sections.main-collection.name",
+  "tag": "div",
+  "class": "section-main-collection",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "t:sections.main-collection.settings.products_per_page.label",
+      "min": 8,
+      "max": 24,
+      "step": 4,
+      "default": 12
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_image",
+      "label": "t:sections.main-collection.settings.show_collection_image.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sort",
+      "label": "t:sections.main-collection.settings.enable_sort.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "label": "t:sections.main-collection.settings.enable_filtering.label",
+      "info": "t:sections.main-collection.settings.enable_filtering.info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_add",
+      "label": "t:sections.main-collection.settings.enable_quick_add.label",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

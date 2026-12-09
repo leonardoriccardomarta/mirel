@@ -1,0 +1,76 @@
+{%- comment -%}
+  Accessible labelled form control (input or textarea) shared by the account, contact and comment forms.
+
+  IMPORTANT: {% render %} arguments take plain values only. Filters such as `| t`, `| append` or `| default` written
+  inside the arguments are silently ignored (the raw text is passed through), so compute those values with
+  {% assign %} first, and pass translation keys (label_key) instead of translated text.
+
+  Accepts:
+  - id: {String} Element id (the label points at it)
+  - id_suffix: {String} (optional) Appended to the id as "-suffix" so repeated forms keep unique ids
+  - name: {String} Field name, e.g. 'customer[email]'
+  - label_key: {String} Translation key of the label, e.g. 'customers.login.email' (translated here)
+  - type: {String} (optional) Input type (text, email, password, tel...) or 'textarea'. Default: text
+  - value: {String} (optional) Current value (escaped here)
+  - autocomplete: {String} (optional) Autocomplete token
+  - required: {Boolean} (optional) Marks the field as required
+  - invalid: {Boolean} (optional) Sets aria-invalid
+  - describedby: {String} (optional) Id of the error element; only referenced when `invalid` is set
+  - rows: {Number} (optional) Textarea rows. Default: 6
+
+  Usage:
+  {% render 'form-field', id: 'CustomerEmail', name: 'customer[email]', type: 'email', label_key: 'customers.login.email', required: true %}
+{%- endcomment -%}
+
+{%- liquid
+  assign field_type = type | default: 'text'
+  assign field_rows = rows | default: 6
+  assign field_id = id
+  if id_suffix != blank
+    assign field_id = id | append: '-' | append: id_suffix
+  endif
+-%}
+
+<div class="field">
+  <label class="field__label" for="{{ field_id }}">{{ label_key | t }}</label>
+  {%- if field_type == 'textarea' -%}
+    <textarea
+      class="input field__textarea"
+      id="{{ field_id }}"
+      name="{{ name }}"
+      rows="{{ field_rows }}"
+      {% if autocomplete != blank %}
+        autocomplete="{{ autocomplete }}"
+      {% endif %}
+      {% if required %}
+        required
+      {% endif %}
+      {% if invalid %}
+        aria-invalid="true"
+        {% if describedby != blank %}
+          aria-describedby="{{ describedby }}"
+        {% endif %}
+      {% endif %}
+    >{{ value | escape }}</textarea>
+  {%- else -%}
+    <input
+      class="input"
+      type="{{ field_type }}"
+      id="{{ field_id }}"
+      name="{{ name }}"
+      value="{{ value | escape }}"
+      {% if autocomplete != blank %}
+        autocomplete="{{ autocomplete }}"
+      {% endif %}
+      {% if required %}
+        required
+      {% endif %}
+      {% if invalid %}
+        aria-invalid="true"
+        {% if describedby != blank %}
+          aria-describedby="{{ describedby }}"
+        {% endif %}
+      {% endif %}
+    >
+  {%- endif -%}
+</div>

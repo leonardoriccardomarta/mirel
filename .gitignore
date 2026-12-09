@@ -1,0 +1,17 @@
+# Not part of the Shopify theme package
+_backup/
+docs/
+presets/
+.clauderules
+*.zip
+
+# Local tooling and secrets
+.env
+.env.*
+.claude/
+.vscode/
+.shopify/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,110 @@
+{%- comment -%}
+  Product suggestions inside the cart drawer ("Complete your routine"): at most two products that are not already in
+  the cart, each with a one-tap add, so shoppers raise their basket without leaving the drawer.
+
+  Source, in order of preference:
+  1. Complementary products for the item added most recently (Product Recommendations API, Search & Discovery).
+     theme.js fetches them the first time the drawer opens, because they need a product id the server cannot know
+     when the page is rendered. When this snippet is rendered by that request, `recommendations` is filled in.
+  2. The collection picked in the cart drawer section settings (also what is rendered on a normal page load).
+
+  The wrapper is always output so theme.js has something to update; it takes no space while empty.
+
+  Accepts:
+  - section_id: {String} Id of the cart-drawer section (the recommendations request re-renders that section)
+  - routine_collection: {Object} (optional) Fallback collection
+
+  Usage:
+  {% render 'cart-upsell', section_id: section_id, routine_collection: routine_collection %}
+{%- endcomment -%}
+
+{%- if settings.enable_cart_upsell -%}
+  {%- liquid
+    assign use_recommendations = false
+    if recommendations.performed and recommendations.products_count > 0
+      assign use_recommendations = true
+    endif
+
+    assign upsell_source = 'collection'
+    assign candidates = routine_collection.products
+    if use_recommendations
+      assign upsell_source = 'recommendations'
+      assign candidates = recommendations.products
+    endif
+
+    assign cart_key = cart.items | map: 'product_id' | join: '-'
+    assign upsell_shown = 0
+  -%}
+
+  {%- capture upsell_items -%}
+    {%- for candidate in candidates -%}
+      {%- liquid
+        assign in_cart = false
+        for line in cart.items
+          if line.product_id == candidate.id
+            assign in_cart = true
+          endif
+        endfor
+      -%}
+      {%- if in_cart == false and candidate.available and upsell_shown < 2 -%}
+        {%- assign upsell_shown = upsell_shown | plus: 1 -%}
+        <li class="cart-routine__item">
+          {%- if candidate.featured_image -%}
+            {{
+              candidate.featured_image
+              | image_url: width: 240
+              | image_tag:
+                loading: 'lazy',
+                sizes: '64px',
+                widths: '64, 128, 192',
+                alt: '',
+                class: 'cart-routine__image'
+            }}
+          {%- endif -%}
+          <div class="cart-routine__info">
+            <a class="cart-routine__name" href="{{ candidate.url }}">{{ candidate.title }}</a>
+            {% render 'price', product: candidate %}
+          </div>
+          {%- if candidate.variants.size == 1 and candidate.requires_selling_plan == false -%}
+            <button
+              class="button button--small button--secondary"
+              type="button"
+              data-quick-add
+              data-variant-id="{{ candidate.selected_or_first_available_variant.id }}"
+            >
+              {{- 'cart.routine.add' | t -}}
+              <span class="visually-hidden">{{ candidate.title }}</span>
+            </button>
+          {%- else -%}
+            <a class="button button--small button--secondary" href="{{ candidate.url }}">
+              {{- 'cart.routine.choose' | t -}}
+              <span class="visually-hidden">{{ candidate.title }}</span>
+            </a>
+          {%- endif -%}
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+
+  <div
+    class="cart-upsell"
+    data-cart-upsell
+    data-source="{{ upsell_source }}"
+    data-key="{{ cart_key }}"
+    data-url="{{ routes.product_recommendations_url }}?section_id={{ section_id }}&amp;product_id={{ cart.items.first.product_id }}&amp;limit=6&amp;intent=complementary"
+  >
+    {%- if upsell_shown > 0 -%}
+      <section class="cart-routine" aria-labelledby="CartRoutineHeading">
+        <h3 class="cart-routine__title h3" id="CartRoutineHeading">{{ 'cart.routine.heading' | t }}</h3>
+        <ul class="cart-routine__list" role="list">
+          {{ upsell_items }}
+        </ul>
+      </section>
+    {%- elsif request.design_mode and routine_collection == blank -%}
+      <section class="cart-routine" aria-labelledby="CartRoutineHeading">
+        <h3 class="cart-routine__title h3" id="CartRoutineHeading">{{ 'cart.routine.heading' | t }}</h3>
+        <p class="cart-routine__placeholder">{{ 'cart.routine.placeholder' | t }}</p>
+      </section>
+    {%- endif -%}
+  </div>
+{%- endif -%}

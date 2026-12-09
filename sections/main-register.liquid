@@ -1,0 +1,91 @@
+<section class="auth page-width">
+  <div class="auth__card">
+    <h1 class="auth__title">{{ 'customers.register.title' | t }}</h1>
+
+    {%- form 'create_customer', id: 'RegisterForm', class: 'auth__form' -%}
+      {%- if form.errors -%}
+        <div class="form-error" role="alert" id="RegisterErrors">{{ form.errors | default_errors }}</div>
+      {%- endif -%}
+
+      <div class="auth__row">
+        {% render 'form-field',
+          id: 'RegisterFirstName',
+          name: 'customer[first_name]',
+          label_key: 'customers.register.first_name',
+          value: form.first_name,
+          autocomplete: 'given-name'
+        %}
+        {% render 'form-field',
+          id: 'RegisterLastName',
+          name: 'customer[last_name]',
+          label_key: 'customers.register.last_name',
+          value: form.last_name,
+          autocomplete: 'family-name'
+        %}
+      </div>
+      {% render 'form-field',
+        id: 'RegisterEmail',
+        name: 'customer[email]',
+        type: 'email',
+        label_key: 'customers.register.email',
+        value: form.email,
+        autocomplete: 'email',
+        required: true,
+        invalid: form.errors,
+        describedby: 'RegisterErrors'
+      %}
+      {% render 'form-field',
+        id: 'RegisterPassword',
+        name: 'customer[password]',
+        type: 'password',
+        label_key: 'customers.register.password',
+        autocomplete: 'new-password',
+        required: true,
+        invalid: form.errors,
+        describedby: 'RegisterErrors'
+      %}
+
+      <button class="button button--primary button--full" type="submit">
+        {{- 'customers.register.submit' | t -}}
+      </button>
+    {%- endform -%}
+
+    <p class="auth__switch">
+      {{ 'customers.register.have_account' | t }}
+      <a class="link" href="{{ routes.account_login_url }}">{{ 'customers.register.log_in' | t }}</a>
+    </p>
+  </div>
+
+  {%- for block in section.blocks -%}
+    {%- if block.type == '@app' -%}
+      {% render block %}
+    {%- else -%}
+      <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+    {%- endif -%}
+  {%- endfor -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.main-register.name",
+  "tag": "div",
+  "class": "section-main-register",
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

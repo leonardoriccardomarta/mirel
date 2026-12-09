@@ -1,0 +1,291 @@
+{%- comment -%}
+  Featured product: one product shown in full on any page, with its gallery (images, videos, 3D models), variant
+  picker, price and buy buttons. Variant changes update the price, the buy button and the gallery in place
+  (theme.js, VariantPicker); the address bar is left alone (data-update-url="false").
+{%- endcomment -%}
+
+{%- liquid
+  assign product = section.settings.product
+  assign current_variant = product.selected_or_first_available_variant
+  assign product_form_id = 'ProductForm-' | append: section.id
+-%}
+
+<section
+  class="product featured-product page-width{% if section.settings.media_right %} featured-product--reverse{% endif %} {% render 'color-scheme', scheme: section.settings.color_scheme %}"
+  data-product-section
+  data-section-id="{{ section.id }}"
+  data-product-url="{{ product.url }}"
+  data-update-url="false"
+>
+  <div class="product__grid">
+    <div
+      class="product__media"
+      role="region"
+      aria-label="{{ 'products.product.gallery_label' | t }}"
+      tabindex="0"
+      data-product-gallery
+    >
+        {%- liquid
+          assign lead_media = current_variant.featured_media
+          assign gallery_ratio = 0.8
+          if lead_media != blank
+            assign gallery_ratio = lead_media.preview_image.aspect_ratio | default: 0.8 | at_least: 0.6 | at_most: 1.6
+          elsif product.media.first != blank
+            assign gallery_ratio = product.media.first.preview_image.aspect_ratio | default: 0.8 | at_least: 0.6 | at_most: 1.6
+          endif
+          assign lead_position = 0
+          if lead_media != blank
+            for media in product.media
+              if media.id == lead_media.id
+                assign lead_position = forloop.index
+              endif
+            endfor
+          endif
+        -%}
+      <ul class="product__gallery" role="list" data-gallery-list style="--gallery-ratio: {{ gallery_ratio }};">
+        {%- if lead_position > 0 -%}
+          {% render 'product-gallery-item', media: lead_media, position: lead_position, eager: false %}
+        {%- endif -%}
+        {%- for media in product.media -%}
+          {%- if forloop.index == lead_position -%}
+            {%- continue -%}
+          {%- endif -%}
+          {% render 'product-gallery-item', media: media, position: forloop.index, eager: false %}
+        {%- else -%}
+          <li class="product__gallery-item">
+            {{ 'product-1' | placeholder_svg_tag: 'product__image placeholder' }}
+          </li>
+        {%- endfor -%}
+        {%- if product == blank -%}
+          <li class="product__gallery-item">
+            {{ 'product-1' | placeholder_svg_tag: 'product__image placeholder' }}
+          </li>
+        {%- endif -%}
+      </ul>
+    </div>
+
+    <div class="product__info">
+      {%- if product == blank -%}
+        <p class="featured-product__empty">{{ 'sections.featured_product.empty' | t }}</p>
+      {%- endif -%}
+
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when '@app' -%}
+            {% render block %}
+
+          {%- when 'custom_liquid' -%}
+            {%- if block.settings.custom_liquid != blank -%}
+              <div class="product__block custom-liquid" {{ block.shopify_attributes }}>
+                {{ block.settings.custom_liquid }}
+              </div>
+            {%- endif -%}
+
+          {%- when 'title' -%}
+            {%- if product != blank -%}
+              <div class="product__block product__block--title" {{ block.shopify_attributes }}>
+                {%- if product.vendor != blank -%}
+                  <p class="eyebrow">{{ product.vendor }}</p>
+                {%- endif -%}
+                <h2 class="product__title">
+                  <a class="featured-product__link" href="{{ product.url }}">{{ product.title }}</a>
+                </h2>
+              </div>
+            {%- endif -%}
+
+          {%- when 'price' -%}
+            {%- if product != blank -%}
+              <div class="product__block product__block--price" {{ block.shopify_attributes }}>
+                <div data-dynamic="price">
+                  {% render 'price', product: product, variant: current_variant %}
+                  {%- if cart.taxes_included -%}
+                    <p class="product__tax-note">{{ 'products.product.taxes_included' | t }}</p>
+                  {%- endif -%}
+                </div>
+              </div>
+            {%- endif -%}
+
+          {%- when 'variant_picker' -%}
+            {%- if product != blank and product.has_only_default_variant == false -%}
+              {% render 'product-variant-picker', product: product, block: block, section_id: section.id %}
+            {%- endif -%}
+
+          {%- when 'buy_buttons' -%}
+            {%- if product != blank -%}
+              <div class="product__block product__block--buy" {{ block.shopify_attributes }}>
+                {% render 'product-buy-buttons',
+                  product: product,
+                  current_variant: current_variant,
+                  section_id: section.id,
+                  product_form_id: product_form_id,
+                  show_dynamic_checkout: block.settings.show_dynamic_checkout
+                %}
+              </div>
+            {%- endif -%}
+
+          {%- when 'pickup_availability' -%}
+            {%- if product != blank -%}
+              <div class="product__block product__block--pickup" {{ block.shopify_attributes }}>
+                <div data-dynamic="pickup">
+                  {% render 'pickup-availability', variant: current_variant %}
+                </div>
+              </div>
+            {%- endif -%}
+
+          {%- when 'description' -%}
+            {%- if product != blank and product.description != blank -%}
+              <div class="product__block product__block--description rte" {{ block.shopify_attributes }}>
+                {{ product.description | strip_html | truncatewords: block.settings.words }}
+              </div>
+            {%- endif -%}
+
+          {%- when 'view_details' -%}
+            {%- if product != blank -%}
+              <p class="product__block" {{ block.shopify_attributes }}>
+                <a class="link" href="{{ product.url }}">
+                  {%- if block.settings.label != blank -%}
+                    {{- block.settings.label | escape -}}
+                  {%- else -%}
+                    {{- 'products.product.view_details' | t -}}
+                  {%- endif -%}
+                </a>
+              </p>
+            {%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.featured-product.name",
+  "tag": "div",
+  "class": "section-featured-product",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:sections.featured-product.settings.product.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "media_right",
+      "label": "t:sections.featured-product.settings.media_right.label",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "name": "t:sections.featured-product.blocks.title.name",
+      "limit": 1
+    },
+    {
+      "type": "price",
+      "name": "t:sections.featured-product.blocks.price.name",
+      "limit": 1
+    },
+    {
+      "type": "variant_picker",
+      "name": "t:sections.featured-product.blocks.variant_picker.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "swatch_options",
+          "label": "t:sections.main-product.blocks.variant_picker.settings.swatch_options.label",
+          "info": "t:sections.main-product.blocks.variant_picker.settings.swatch_options.info",
+          "default": "Color, Colour, Shade, Tint, Texture, Finish"
+        },
+        {
+          "type": "textarea",
+          "id": "swatch_colors",
+          "label": "t:sections.main-product.blocks.variant_picker.settings.swatch_colors.label",
+          "info": "t:sections.main-product.blocks.variant_picker.settings.swatch_colors.info"
+        }
+      ]
+    },
+    {
+      "type": "buy_buttons",
+      "name": "t:sections.featured-product.blocks.buy_buttons.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "label": "t:sections.main-product.blocks.buy_buttons.settings.show_dynamic_checkout.label",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "pickup_availability",
+      "name": "t:sections.featured-product.blocks.pickup_availability.name",
+      "limit": 1
+    },
+    {
+      "type": "description",
+      "name": "t:sections.featured-product.blocks.description.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "range",
+          "id": "words",
+          "label": "t:sections.featured-product.blocks.description.settings.words.label",
+          "min": 10,
+          "max": 100,
+          "step": 5,
+          "default": 40
+        }
+      ]
+    },
+    {
+      "type": "view_details",
+      "name": "t:sections.featured-product.blocks.view_details.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.featured-product.blocks.view_details.settings.label.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.featured-product.presets.name",
+      "blocks": [
+        { "type": "title" },
+        { "type": "price" },
+        { "type": "variant_picker" },
+        { "type": "buy_buttons" },
+        { "type": "description" },
+        { "type": "view_details" }
+      ]
+    }
+  ]
+}
+{% endschema %}

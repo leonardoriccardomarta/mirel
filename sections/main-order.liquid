@@ -1,0 +1,216 @@
+<section class="account order page-width">
+  <header class="account__header">
+    <div>
+      <a class="link account__back" href="{{ routes.account_url }}">
+        {{- 'customers.account.back_to_account' | t -}}
+      </a>
+      <h1 class="account__title">{{ 'customers.order.title' | t: name: order.name }}</h1>
+      <p class="eyebrow order__placed">
+        {{- 'customers.order.placed_on' | t }}
+        {{ order.created_at | time_tag: format: 'date' -}}
+      </p>
+    </div>
+    <ul class="order__status" role="list">
+      <li class="order__status-item">
+        <span class="eyebrow">{{ 'customers.account.payment_status' | t }}</span>
+        {{ order.financial_status_label }}
+      </li>
+      <li class="order__status-item">
+        <span class="eyebrow">{{ 'customers.account.fulfillment_status' | t }}</span>
+        {{ order.fulfillment_status_label }}
+      </li>
+    </ul>
+  </header>
+
+  {%- if order.cancelled -%}
+    <div class="order__notice" role="status">
+      <p>
+        {{- 'customers.order.cancelled' | t }}
+        {{ order.cancelled_at | time_tag: format: 'date' -}}
+      </p>
+      {%- if order.cancel_reason_label != blank -%}
+        <p>{{ 'customers.order.cancel_reason' | t: reason: order.cancel_reason_label }}</p>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  <div class="account__grid">
+    <section class="order__items" aria-labelledby="OrderItems">
+      <h2 class="h3" id="OrderItems">{{ 'customers.order.items_title' | t }}</h2>
+
+      <ul class="cart-items" role="list">
+        {%- for line_item in order.line_items -%}
+          <li class="cart-item">
+            <div class="cart-item__media">
+              {%- if line_item.image -%}
+                {{
+                  line_item.image
+                  | image_url: width: 240
+                  | image_tag:
+                    loading: 'lazy',
+                    sizes: '120px',
+                    widths: '120, 240',
+                    alt: '',
+                    class: 'cart-item__image'
+                }}
+              {%- else -%}
+                {{ 'image' | placeholder_svg_tag: 'cart-item__image' }}
+              {%- endif -%}
+            </div>
+
+            <div class="cart-item__details">
+              {%- assign item_title = line_item.product.title | default: line_item.title -%}
+              {%- if line_item.url != blank -%}
+                <a class="cart-item__title" href="{{ line_item.url }}">{{ item_title }}</a>
+              {%- else -%}
+                <span class="cart-item__title">{{ item_title }}</span>
+              {%- endif -%}
+
+              {%- if line_item.product.has_only_default_variant != true -%}
+                <dl class="cart-item__options">
+                  {%- for option in line_item.options_with_values -%}
+                    <div class="cart-item__option">
+                      <dt>{{ option.name }}:</dt>
+                      <dd>{{ option.value }}</dd>
+                    </div>
+                  {%- endfor -%}
+                </dl>
+              {%- endif -%}
+
+              {%- if line_item.selling_plan_allocation -%}
+                <p class="cart-item__meta">{{ line_item.selling_plan_allocation.selling_plan.name }}</p>
+              {%- endif -%}
+
+              <p class="cart-item__meta">{{ 'customers.order.quantity' | t: quantity: line_item.quantity }}</p>
+
+              {%- if line_item.sku != blank -%}
+                <p class="cart-item__meta">{{ 'customers.order.sku' | t: sku: line_item.sku }}</p>
+              {%- endif -%}
+
+              {%- if line_item.line_level_discount_allocations.size > 0 -%}
+                <ul class="cart-item__discounts" role="list">
+                  {%- for discount in line_item.line_level_discount_allocations -%}
+                    <li>{{ discount.discount_application.title }} (-{{ discount.amount | money }})</li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+
+              {%- if line_item.fulfillment -%}
+                <p class="cart-item__meta">
+                  {{- 'customers.order.fulfilled_on' | t }}
+                  {{ line_item.fulfillment.created_at | time_tag: format: 'date' -}}
+                </p>
+                {%- if line_item.fulfillment.tracking_url != blank -%}
+                  <a class="link cart-item__tracking" href="{{ line_item.fulfillment.tracking_url }}">
+                    {{- 'customers.order.track_package' | t -}}
+                    {%- if line_item.fulfillment.tracking_number != blank %} ({{ line_item.fulfillment.tracking_number }}){% endif -%}
+                  </a>
+                {%- endif -%}
+              {%- endif -%}
+            </div>
+
+            <div class="cart-item__price">
+              {%- if line_item.original_line_price != line_item.final_line_price -%}
+                <span class="visually-hidden">{{ 'general.price.regular_price' | t }}</span>
+                <s>{{ line_item.original_line_price | money }}</s>
+                <span class="visually-hidden">{{ 'general.price.sale_price' | t }}</span>
+                <span class="cart-item__price-final">{{ line_item.final_line_price | money }}</span>
+              {%- else -%}
+                <span class="visually-hidden">{{ 'general.price.regular_price' | t }}</span>
+                <span>{{ line_item.original_line_price | money }}</span>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </section>
+
+    <aside class="order__summary" aria-labelledby="OrderSummary">
+      <h2 class="h3" id="OrderSummary">{{ 'customers.order.summary_title' | t }}</h2>
+
+      <dl class="order-summary">
+        <div class="order-summary__row">
+          <dt>{{ 'customers.order.subtotal' | t }}</dt>
+          <dd>{{ order.line_items_subtotal_price | money }}</dd>
+        </div>
+
+        {%- for discount_application in order.cart_level_discount_applications -%}
+          <div class="order-summary__row">
+            <dt>{{ discount_application.title }}</dt>
+            <dd>-{{ discount_application.total_allocated_amount | money }}</dd>
+          </div>
+        {%- endfor -%}
+
+        {%- if order.shipping_methods.size > 0 -%}
+          <div class="order-summary__row">
+            <dt>
+              {{- 'customers.order.shipping' | t }}
+              {%- for shipping_method in order.shipping_methods %}
+                <span class="order-summary__note">{{ shipping_method.title }}</span>
+              {%- endfor -%}
+            </dt>
+            <dd>{{ order.shipping_price | money }}</dd>
+          </div>
+        {%- endif -%}
+
+        {%- for tax_line in order.tax_lines -%}
+          <div class="order-summary__row">
+            <dt>
+              {{- 'customers.order.taxes' | t }}
+              <span class="order-summary__note">{{ tax_line.title }} {{ tax_line.rate | times: 100 }}%</span>
+            </dt>
+            <dd>{{ tax_line.price | money }}</dd>
+          </div>
+        {%- endfor -%}
+
+        <div class="order-summary__row order-summary__row--total">
+          <dt>{{ 'customers.order.total' | t }}</dt>
+          <dd>{{ order.total_price | money_with_currency }}</dd>
+        </div>
+      </dl>
+
+      {%- if order.shipping_address != blank -%}
+        <h3 class="eyebrow order__subheading">{{ 'customers.order.shipping_address' | t }}</h3>
+        <div class="account__address">{{ order.shipping_address | format_address }}</div>
+      {%- endif -%}
+
+      {%- if order.billing_address != blank -%}
+        <h3 class="eyebrow order__subheading">{{ 'customers.order.billing_address' | t }}</h3>
+        <div class="account__address">{{ order.billing_address | format_address }}</div>
+      {%- endif -%}
+    </aside>
+  </div>
+
+  {%- for block in section.blocks -%}
+    {%- if block.type == '@app' -%}
+      {% render block %}
+    {%- else -%}
+      <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+    {%- endif -%}
+  {%- endfor -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.main-order.name",
+  "tag": "div",
+  "class": "section-main-order",
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

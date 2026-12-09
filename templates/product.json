@@ -1,0 +1,114 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {
+            "swatch_options": "Color, Colour, Shade, Tint, Texture, Finish",
+            "swatch_colors": ""
+          }
+        },
+        "low_stock": {
+          "type": "low_stock",
+          "settings": {
+            "threshold": 5,
+            "show_bar": true,
+            "show_in_stock": false
+          }
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": true
+          }
+        },
+        "pickup_availability_RUpFWa": {
+          "type": "pickup_availability",
+          "settings": {}
+        },
+        "trust_badges": {
+          "type": "trust_badges",
+          "settings": {
+            "badge_1_icon": "shield",
+            "badge_1_text": "Secure checkout",
+            "badge_2_icon": "leaf",
+            "badge_2_text": "Ingredients listed",
+            "badge_3_icon": "truck",
+            "badge_3_text": "Free shipping over 60 $",
+            "badge_4_icon": "return",
+            "badge_4_text": "Easy returns"
+          }
+        },
+        "description": {
+          "type": "description",
+          "settings": {}
+        },
+        "ingredients_accordion": {
+          "type": "ingredients_accordion",
+          "settings": {
+            "heading": "",
+            "content": "",
+            "open": false
+          }
+        },
+        "usage_accordion": {
+          "type": "usage_accordion",
+          "settings": {
+            "heading": "",
+            "content": "",
+            "open": false
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "price",
+        "variant_picker",
+        "low_stock",
+        "buy_buttons",
+        "pickup_availability_RUpFWa",
+        "trust_badges",
+        "description",
+        "ingredients_accordion",
+        "usage_accordion"
+      ],
+      "settings": {
+        "enable_sticky_atc": true
+      }
+    },
+    "bundle": {
+      "type": "product-recommendations",
+      "settings": {
+        "layout": "bundle",
+        "intent": "complementary",
+        "heading": "",
+        "products_count": 3,
+        "color_scheme": "scheme-2"
+      }
+    },
+    "related": {
+      "type": "product-recommendations",
+      "settings": {
+        "layout": "grid",
+        "intent": "related",
+        "heading": "",
+        "products_count": 4
+      }
+    }
+  },
+  "order": [
+    "main",
+    "bundle",
+    "related"
+  ]
+}

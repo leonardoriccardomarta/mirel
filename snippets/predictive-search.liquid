@@ -1,0 +1,90 @@
+{%- comment -%}
+  Search form with instant (predictive) suggestions for products, collections, pages and articles. Progressive
+  enhancement: without JavaScript it is a regular GET form to the search page. theme.js (PredictiveSearch) queries
+  /search/suggest.json while the customer types and renders the results into the listbox below, following the
+  ARIA 1.2 combobox pattern.
+
+  The text attributes below are escaped twice (once by the t filter, once by escape); theme.js decodes them with
+  textOf() before showing them, so apostrophes and quotes render as plain text. Never read them with innerHTML.
+
+  Accepts:
+  - input_id: {String} Unique id for the search input (the results panel id is derived from it)
+  - terms: {String} (optional) Initial value of the input, e.g. search.terms
+  - limit: {Number} (optional) Maximum number of product suggestions (1-10, default 6); collections, pages and articles show up to 3 each
+  - autofocus: {Boolean} (optional) Marks the input as the focus target when a panel (the search overlay) opens
+
+  Usage:
+  {% render 'predictive-search', input_id: 'SearchInput-main', terms: search.terms %}
+{%- endcomment -%}
+
+{%- liquid
+  assign suggestion_limit = limit | default: 6
+  assign panel_id = input_id | append: '-results'
+-%}
+
+<div
+  class="predictive-search"
+  data-predictive-search
+  data-url="{{ routes.predictive_search_url | append: '.json' }}"
+  data-search-url="{{ routes.search_url }}"
+  data-limit="{{ suggestion_limit }}"
+  data-text-from-price="{{ 'general.price.from_price_html' | t: price: '[price]' | escape }}"
+  data-text-sold-out="{{ 'products.product.sold_out' | t | escape }}"
+  data-text-view-all="{{ 'search.predictive.view_all' | t: terms: '[terms]' | escape }}"
+  data-text-no-results="{{ 'search.predictive.no_results' | t: terms: '[terms]' | escape }}"
+  data-text-type-collection="{{ 'search.predictive.type_collection' | t | escape }}"
+  data-text-type-page="{{ 'search.predictive.type_page' | t | escape }}"
+  data-text-type-article="{{ 'search.predictive.type_article' | t | escape }}"
+  data-text-available="{{ 'search.predictive.results_available' | t | escape }}"
+  data-text-error="{{ 'search.predictive.error' | t | escape }}"
+>
+  <form class="predictive-search__form" action="{{ routes.search_url }}" method="get" role="search">
+    <label class="visually-hidden" for="{{ input_id }}">{{ 'search.label' | t }}</label>
+    <input
+      class="input"
+      type="search"
+      id="{{ input_id }}"
+      name="q"
+      value="{{ terms | escape }}"
+      placeholder="{{ 'search.placeholder' | t }}"
+      role="combobox"
+      aria-expanded="false"
+      aria-controls="{{ panel_id }}"
+      aria-autocomplete="list"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      {% if autofocus %}
+        data-autofocus
+      {% endif %}
+      data-predictive-input
+    >
+    <input type="hidden" name="options[prefix]" value="last">
+    <button class="button button--primary" type="submit">{{ 'search.submit' | t }}</button>
+  </form>
+
+  <div class="predictive-search__panel" id="{{ panel_id }}" data-predictive-panel hidden>
+    <ul
+      class="predictive-search__list"
+      role="listbox"
+      aria-label="{{ 'search.predictive.suggestions' | t }}"
+      data-predictive-list
+    ></ul>
+    <p class="predictive-search__empty" data-predictive-empty hidden></p>
+  </div>
+
+  <div class="visually-hidden" role="status" aria-live="polite" data-predictive-status></div>
+
+  {%- comment -%} Cloned by theme.js for every suggestion; the image is created in JS because it comes from JSON. {%- endcomment -%}
+  <template data-predictive-template>
+    <li class="predictive-search__item" role="option" aria-selected="false">
+      <a class="predictive-search__link" href="#" tabindex="-1">
+        <span class="predictive-search__media" data-predictive-media></span>
+        <span class="predictive-search__info">
+          <span class="predictive-search__title" data-predictive-title></span>
+          <span class="predictive-search__price" data-predictive-price></span>
+        </span>
+      </a>
+    </li>
+  </template>
+</div>

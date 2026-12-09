@@ -1,0 +1,14 @@
+{%- comment -%}
+  The line under the cart subtotal. Stores with tax-inclusive prices say so (cart.taxes_included).
+
+  Usage:
+  {% render 'cart-tax-note' %}
+{%- endcomment -%}
+
+<p class="cart-drawer__note">
+  {%- if cart.taxes_included -%}
+    {{- 'cart.general.taxes_included_shipping_at_checkout' | t -}}
+  {%- else -%}
+    {{- 'cart.general.taxes_shipping_at_checkout' | t -}}
+  {%- endif -%}
+</p>

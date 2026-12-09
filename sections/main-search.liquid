@@ -1,0 +1,165 @@
+{%- liquid
+  assign filters_enabled = false
+  if section.settings.enable_filtering and search.filters.size > 0
+    assign filters_enabled = true
+  endif
+
+  assign active_count = 0
+  for filter in search.filters
+    assign active_count = active_count | plus: filter.active_values.size
+    if filter.type == 'price_range'
+      if filter.min_value.value != blank or filter.max_value.value != blank
+        assign active_count = active_count | plus: 1
+      endif
+    endif
+  endfor
+
+  assign sort_by = search.sort_by | default: search.default_sort_by
+  assign terms_param = search.terms | url_encode
+  assign clear_url = routes.search_url | append: '?q=' | append: terms_param | append: '&options%5Bprefix%5D=last'
+  if search.sort_by != blank
+    assign clear_url = clear_url | append: '&sort_by=' | append: search.sort_by
+  endif
+-%}
+
+{%- paginate search.results by 12 -%}
+  {%- comment -%}
+    data-collection / data-collection-results make this page use the same in-place filtering and sorting script as
+    the collection page (theme.js, CollectionFilters).
+  {%- endcomment -%}
+  <section class="search page-width" data-collection data-section-id="{{ section.id }}">
+    <h1 class="search__title">{{ 'search.title' | t }}</h1>
+
+    {% render 'predictive-search', input_id: 'SearchInput', terms: search.terms %}
+
+    {%- if search.performed -%}
+      <div class="collection__layout{% if filters_enabled %} has-filters{% endif %}">
+        {%- if filters_enabled -%}
+          {% render 'filters-panel',
+            results: search,
+            form_action: routes.search_url,
+            clear_url: clear_url,
+            results_count: search.results_count,
+            search_terms: search.terms,
+            section_id: section.id,
+            active_count: active_count
+          %}
+        {%- endif -%}
+
+        <div class="collection__main" data-collection-results aria-busy="false">
+          <div class="collection__toolbar">
+            {%- if filters_enabled -%}
+              <button
+                class="button button--secondary button--small collection__filter-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="Filters-{{ section.id }}"
+                data-filters-toggle
+              >
+                {{- 'collections.filters.title' | t -}}
+                {%- if active_count > 0 %} ({{ active_count }}){% endif -%}
+              </button>
+            {%- endif -%}
+
+            <p class="collection__count search__count" role="status" data-collection-count>
+              {%- if search.results_count == 0 -%}
+                {{- 'search.no_results' | t: terms: search.terms -}}
+              {%- else -%}
+                {{- 'search.results_count' | t: count: search.results_count, terms: search.terms -}}
+              {%- endif -%}
+            </p>
+
+            {%- if section.settings.enable_sort and search.results_count > 1 and search.sort_options.size > 0 -%}
+              <div class="collection__sort">
+                <label class="collection__sort-label" for="SortBy-{{ section.id }}">{{ 'collections.sorting.label' | t }}</label>
+                <select class="select" id="SortBy-{{ section.id }}" data-sort-select>
+                  {%- for option in search.sort_options -%}
+                    <option value="{{ option.value | escape }}" {% if option.value == sort_by %}selected{% endif %}>
+                      {{- option.name | escape -}}
+                    </option>
+                  {%- endfor -%}
+                </select>
+              </div>
+            {%- endif -%}
+          </div>
+
+          {%- if filters_enabled and active_count > 0 -%}
+            {% render 'active-filters', results: search, clear_url: clear_url %}
+          {%- endif -%}
+
+          {%- if search.results_count > 0 -%}
+            <ul class="product-grid" role="list">
+              {%- for item in search.results -%}
+                <li class="product-grid__item">
+                  {%- if item.object_type == 'product' -%}
+                    {% render 'product-card', product: item, heading_tag: 'h2' %}
+                  {%- else -%}
+                    <a class="search__result-link" href="{{ item.url }}">{{ item.title }}</a>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- elsif active_count > 0 -%}
+            <div class="product-grid__empty">
+              <a class="button button--secondary" href="{{ clear_url }}" data-filter-link>
+                {{- 'collections.filters.clear_all' | t -}}
+              </a>
+            </div>
+          {%- endif -%}
+
+          {%- for block in section.blocks -%}
+            {%- if block.type == '@app' -%}
+              {% render block %}
+            {%- else -%}
+              <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+            {%- endif -%}
+          {%- endfor -%}
+
+          {%- if paginate.pages > 1 -%}
+            {% render 'pagination', paginate: paginate %}
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </section>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "t:sections.main-search.name",
+  "tag": "div",
+  "class": "section-main-search",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sort",
+      "label": "t:sections.main-search.settings.enable_sort.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "label": "t:sections.main-search.settings.enable_filtering.label",
+      "info": "t:sections.main-search.settings.enable_filtering.info",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

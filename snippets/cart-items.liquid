@@ -1,0 +1,113 @@
+{%- comment -%}
+  Cart line items, shared by the cart drawer and the cart page. Quantity changes and removals are handled by
+  theme.js (Cart API + Section Rendering API). Each control keeps a native fallback (link / form) for no-JS.
+
+  Accepts:
+  - cart: {Object} Cart object
+  - image_size: {Number} (optional) Thumbnail width, defaults to 240
+
+  Usage:
+  {% render 'cart-items', cart: cart %}
+{%- endcomment -%}
+
+{%- assign thumb_width = image_size | default: 240 -%}
+
+<ul class="cart-items" role="list">
+  {%- for item in cart.items -%}
+    <li class="cart-item" id="CartItem-{{ item.key | handleize }}">
+      <div class="cart-item__media">
+        {%- if item.image -%}
+          <a href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+            {{
+              item.image
+              | image_url: width: thumb_width
+              | image_tag:
+                loading: 'lazy',
+                sizes: '120px',
+                widths: '120, 240',
+                alt: '',
+                class: 'cart-item__image'
+            }}
+          </a>
+        {%- else -%}
+          {{ 'image' | placeholder_svg_tag: 'cart-item__image' }}
+        {%- endif -%}
+      </div>
+
+      <div class="cart-item__details">
+        <a class="cart-item__title" href="{{ item.url }}">{{ item.product.title }}</a>
+
+        {%- unless item.product.has_only_default_variant -%}
+          <dl class="cart-item__options">
+            {%- for option in item.options_with_values -%}
+              <div class="cart-item__option">
+                <dt>{{ option.name }}:</dt>
+                <dd>{{ option.value }}</dd>
+              </div>
+            {%- endfor -%}
+          </dl>
+        {%- endunless -%}
+
+        {%- if item.selling_plan_allocation -%}
+          <p class="cart-item__meta">{{ item.selling_plan_allocation.selling_plan.name }}</p>
+        {%- endif -%}
+        {%- if item.unit_price_measurement -%}
+          <p class="cart-item__meta cart-item__unit-price">
+            <span class="visually-hidden">{{ 'general.price.unit_price' | t }}</span>
+            {{ item.unit_price | money }}
+            <span aria-hidden="true">/</span>
+            <span class="visually-hidden">{{ 'general.price.unit_price_separator' | t }}</span>
+            {% if item.unit_price_measurement.reference_value != 1 %}{{ item.unit_price_measurement.reference_value }}{% endif %}
+            {{ item.unit_price_measurement.reference_unit }}
+          </p>
+        {%- endif -%}
+
+        {%- if item.line_level_discount_allocations.size > 0 -%}
+          <ul class="cart-item__discounts" role="list">
+            {%- for discount in item.line_level_discount_allocations -%}
+              <li class="cart-item__discount">{{ discount.discount_application.title }} (-{{ discount.amount | money }})</li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        <div class="cart-item__controls">
+          {%- liquid
+            assign quantity_label = 'cart.general.quantity_for' | t: title: item.product.title
+            assign quantity_id = item.key | handleize | prepend: 'Quantity-'
+          -%}
+          {% render 'quantity-input',
+            id: quantity_id,
+            name: 'updates[]',
+            value: item.quantity,
+            min: 0,
+            label: quantity_label,
+            line_key: item.key
+          %}
+
+          <a
+            class="cart-item__remove link"
+            href="{{ item.url_to_remove }}"
+            data-cart-remove
+            data-line-key="{{ item.key }}"
+            data-focus-id="remove-{{ item.key }}"
+          >
+            {{- 'cart.general.remove' | t -}}
+            <span class="visually-hidden">{{ item.product.title }}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="cart-item__price">
+        {%- if item.original_line_price != item.final_line_price -%}
+          <span class="visually-hidden">{{ 'general.price.regular_price' | t }}</span>
+          <s>{{ item.original_line_price | money }}</s>
+          <span class="visually-hidden">{{ 'general.price.sale_price' | t }}</span>
+          <span class="cart-item__price-final">{{ item.final_line_price | money }}</span>
+        {%- else -%}
+          <span class="visually-hidden">{{ 'general.price.regular_price' | t }}</span>
+          <span>{{ item.original_line_price | money }}</span>
+        {%- endif -%}
+      </div>
+    </li>
+  {%- endfor -%}
+</ul>

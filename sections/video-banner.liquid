@@ -1,0 +1,233 @@
+{%- liquid
+  assign overlay = section.settings.overlay_opacity | divided_by: 100.0
+  assign pause_label = 'sections.video_banner.pause' | t
+  assign play_label = 'sections.video_banner.play' | t
+-%}
+
+<section
+  class="video-banner video-banner--{{ section.settings.height }}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="VideoBanner-{{ section.id }}"
+  {% endif %}
+  data-autoplay-video
+  style="--video-overlay: {{ overlay }};"
+>
+  {%- comment -%}
+    Background video: muted, looping and decorative (aria-hidden). Because it moves on its own, a pause button is always
+    provided (WCAG 2.2.2) and theme.js pauses it for visitors who prefer reduced motion. The poster image is what
+    shows while the video loads and wherever autoplay is blocked.
+  {%- endcomment -%}
+  <div class="video-banner__media" aria-hidden="true">
+    {%- if section.settings.video != blank -%}
+      {%- liquid
+        assign video = section.settings.video
+        assign mp4_sources = video.sources | where: 'format', 'mp4'
+        assign poster = section.settings.poster
+        if poster == blank
+          assign poster = video.preview_image
+        endif
+        assign poster_loading = 'lazy'
+        assign poster_priority = 'auto'
+        if section.index <= 2
+          assign poster_loading = 'eager'
+          assign poster_priority = 'high'
+        endif
+      -%}
+      {%- if mp4_sources.size > 0 -%}
+        {%- comment -%}
+          The poster image paints first: it is the largest contentful element, so it is loaded with priority when the
+          banner is at the top of the page. The video file is NOT part of the HTML: theme.js picks one rendition (the
+          lightest sharp one on phones, the best one elsewhere) and starts it after the page has loaded, never on
+          Save-Data or slow connections or for visitors who prefer reduced motion (the play button starts it then).
+        {%- endcomment -%}
+        {%- capture video_sources -%}
+          [
+          {%- for source in mp4_sources -%}
+            {"url":{{ source.url | json }},"width":{{ source.width | default: 0 }},"height":{{ source.height | default: 0 }}}
+            {%- unless forloop.last -%},{%- endunless -%}
+          {%- endfor -%}
+          ]
+        {%- endcapture -%}
+        {%- if poster != blank -%}
+          {{
+            poster
+            | image_url: width: 2000
+            | image_tag:
+              loading: poster_loading,
+              fetchpriority: poster_priority,
+              sizes: '100vw',
+              widths: '750, 1100, 1500, 2000',
+              alt: '',
+              class: 'video-banner__video video-banner__poster'
+          }}
+        {%- endif -%}
+        <video
+          class="video-banner__video video-banner__clip"
+          muted
+          loop
+          playsinline
+          disablepictureinpicture
+          preload="none"
+          tabindex="-1"
+          data-video-sources="{{ video_sources | strip | escape }}"
+        ></video>
+      {%- else -%}
+        {{
+          video
+          | video_tag:
+            autoplay: true,
+            loop: true,
+            muted: true,
+            controls: false,
+            playsinline: true,
+            preload: 'none',
+            image_size: '1920x',
+            class: 'video-banner__video'
+        }}
+      {%- endif -%}
+    {%- elsif section.settings.poster != blank -%}
+      {{
+        section.settings.poster
+        | image_url: width: 2000
+        | image_tag:
+          loading: 'lazy',
+          sizes: '100vw',
+          widths: '750, 1100, 1500, 2000',
+          alt: '',
+          class: 'video-banner__video'
+      }}
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'video-banner__video placeholder' }}
+    {%- endif -%}
+  </div>
+
+  <div class="video-banner__content page-width">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="video-banner__heading" id="VideoBanner-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+    {%- if section.settings.text != blank -%}
+      <p class="video-banner__text">{{ section.settings.text | escape }}</p>
+    {%- endif -%}
+    {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+      <a class="button button--primary" href="{{ section.settings.button_link }}">
+        {{- section.settings.button_label | escape -}}
+      </a>
+    {%- endif -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == '@app' -%}
+        {% render block %}
+      {%- else -%}
+        <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+
+  {%- if section.settings.video != blank -%}
+    <button
+      class="icon-button video-banner__toggle{% if mp4_sources.size > 0 %} is-paused{% endif %}"
+      type="button"
+      aria-label="{% if mp4_sources.size > 0 %}{{ play_label }}{% else %}{{ pause_label }}{% endif %}"
+      data-video-toggle
+      data-label-pause="{{ pause_label | escape }}"
+      data-label-play="{{ play_label | escape }}"
+    >
+      <span class="video-banner__icon video-banner__icon--pause">{% render 'icon', name: 'pause' %}</span>
+      <span class="video-banner__icon video-banner__icon--play">{% render 'icon', name: 'play' %}</span>
+    </button>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.video-banner.name",
+  "tag": "div",
+  "class": "section-video-banner",
+  "settings": [
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:sections.video-banner.settings.video.label",
+      "info": "t:sections.video-banner.settings.video.info"
+    },
+    {
+      "type": "image_picker",
+      "id": "poster",
+      "label": "t:sections.video-banner.settings.poster.label",
+      "info": "t:sections.video-banner.settings.poster.info"
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "t:sections.video-banner.settings.height.label",
+      "options": [
+        {
+          "value": "small",
+          "label": "t:sections.video-banner.settings.height.options__small"
+        },
+        {
+          "value": "medium",
+          "label": "t:sections.video-banner.settings.height.options__medium"
+        },
+        {
+          "value": "large",
+          "label": "t:sections.video-banner.settings.height.options__large"
+        }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "t:sections.video-banner.settings.overlay_opacity.label",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 30
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.video-banner.settings.heading.label",
+      "default": "t:sections.video-banner.settings.heading.default"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "t:sections.video-banner.settings.text.label"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.video-banner.settings.button_label.label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.video-banner.settings.button_link.label"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.video-banner.presets.name"
+    }
+  ]
+}
+{% endschema %}

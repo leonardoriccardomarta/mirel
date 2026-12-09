@@ -1,0 +1,122 @@
+{%- comment -%}
+  Purchase options for products sold with selling plans (subscriptions, prepaid, pre-order): one-time purchase, or one
+  of the plans available for the selected variant. Rendered inside the product form, so the choice travels with the
+  add-to-cart request as the "selling_plan" field. Renders nothing for products without selling plans, so ordinary
+  products are not affected.
+
+  The plans and their prices belong to the variant: the buy block re-renders on every variant change, and theme.js
+  (SellingPlans) keeps the shopper's choice when the same plan exists on the new variant.
+
+  Accepts:
+  - product: {Object} The product
+  - current_variant: {Object} The selected variant
+  - section_id: {String} Id of the section, to keep element ids unique
+
+  Usage:
+  {% render 'product-selling-plans', product: product, current_variant: current_variant, section_id: section.id %}
+{%- endcomment -%}
+
+{%- assign allocations = current_variant.selling_plan_allocations -%}
+
+{%- if product.selling_plan_groups.size > 0 and allocations.size > 0 -%}
+  {%- liquid
+    assign selected_plan_id = current_variant.selected_selling_plan_allocation.selling_plan.id
+    if product.requires_selling_plan and selected_plan_id == blank
+      assign selected_plan_id = allocations.first.selling_plan.id
+    endif
+    assign choice_name = 'SellingPlanChoice-' | append: section_id
+  -%}
+
+  <fieldset class="selling-plans" data-selling-plans>
+    <legend class="selling-plans__legend">{{ 'products.selling_plans.legend' | t }}</legend>
+
+    {%- comment -%}
+      Radios only choose; the hidden field carries the plan id and is disabled for a one-time purchase, so nothing is
+      sent. It is also what makes a subscription-only product work without JavaScript.
+    {%- endcomment -%}
+    <input
+      type="hidden"
+      name="selling_plan"
+      value="{{ selected_plan_id }}"
+      data-selling-plan-input
+      {% if selected_plan_id == blank %}
+        disabled
+      {% endif %}
+    >
+
+    {%- unless product.requires_selling_plan -%}
+      <div class="selling-plans__option">
+        <input
+          class="selling-plans__radio"
+          type="radio"
+          id="{{ choice_name }}-onetime"
+          name="{{ choice_name }}"
+          value=""
+          {% if selected_plan_id == blank %}
+            checked
+          {% endif %}
+        >
+        <label class="selling-plans__label" for="{{ choice_name }}-onetime">
+          <span class="selling-plans__name">{{ 'products.selling_plans.one_time' | t }}</span>
+          <span class="selling-plans__price">{{ current_variant.price | money }}</span>
+        </label>
+      </div>
+    {%- endunless -%}
+
+    {%- for group in product.selling_plan_groups -%}
+      {%- capture group_options -%}
+        {%- for allocation in allocations -%}
+          {%- if allocation.selling_plan_group_id == group.id -%}
+            {%- liquid
+              assign option_id = choice_name | append: '-' | append: allocation.selling_plan.id
+              assign saving = allocation.compare_at_price | minus: allocation.price
+              assign saving_money = saving | money
+              assign per_delivery_money = allocation.per_delivery_price | money
+            -%}
+            <div class="selling-plans__option">
+              <input
+                class="selling-plans__radio"
+                type="radio"
+                id="{{ option_id }}"
+                name="{{ choice_name }}"
+                value="{{ allocation.selling_plan.id }}"
+                {% if allocation.selling_plan.id == selected_plan_id %}
+                  checked
+                {% endif %}
+              >
+              <label class="selling-plans__label" for="{{ option_id }}">
+                <span class="selling-plans__name">{{ allocation.selling_plan.name | escape }}</span>
+                <span class="selling-plans__price">
+                  {%- if saving > 0 -%}
+                    <s class="selling-plans__compare">{{ allocation.compare_at_price | money }}</s>
+                  {%- endif -%}
+                  {{ allocation.price | money }}
+                </span>
+                {%- if saving > 0 -%}
+                  <span class="selling-plans__note">{{ 'products.selling_plans.save' | t: amount: saving_money }}</span>
+                {%- endif -%}
+                {%- if allocation.per_delivery_price != allocation.price -%}
+                  <span class="selling-plans__note">{{ 'products.selling_plans.per_delivery' | t: price: per_delivery_money }}</span>
+                {%- endif -%}
+                {%- if allocation.selling_plan.description != blank -%}
+                  <span class="selling-plans__note">{{ allocation.selling_plan.description | escape }}</span>
+                {%- endif -%}
+              </label>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+
+      {%- if group_options != blank -%}
+        <div class="selling-plans__group" role="group" aria-label="{{ group.name | escape }}">
+          {%- if product.selling_plan_groups.size > 1 -%}
+            <p class="selling-plans__group-name">{{ group.name | escape }}</p>
+          {%- endif -%}
+          {{ group_options }}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+
+    <p class="selling-plans__hint">{{ 'products.selling_plans.hint' | t }}</p>
+  </fieldset>
+{%- endif -%}

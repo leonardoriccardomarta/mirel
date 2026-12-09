@@ -1,0 +1,1215 @@
+{
+  "settings_schema": {
+    "color_schemes": {
+      "name": "Color schemes",
+      "settings": {
+        "background": {
+          "label": "Background"
+        },
+        "surface": {
+          "label": "Surface"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "muted": {
+          "label": "Muted text"
+        },
+        "border": {
+          "label": "Borders"
+        },
+        "accent": {
+          "label": "Accent (buttons, active states)"
+        },
+        "accent_hover": {
+          "label": "Accent on hover"
+        },
+        "on_accent": {
+          "label": "Text on accent"
+        }
+      }
+    },
+    "colors": {
+      "name": "Colors",
+      "settings": {
+        "color_sale": {
+          "label": "Sale price"
+        },
+        "color_badge_background": {
+          "label": "Badge background"
+        },
+        "color_badge_text": {
+          "label": "Badge text"
+        }
+      }
+    },
+    "typography": {
+      "name": "Typography",
+      "settings": {
+        "type_heading_font": {
+          "label": "Heading font"
+        },
+        "type_body_font": {
+          "label": "Body font"
+        },
+        "type_base_size": {
+          "label": "Base font size"
+        },
+        "type_heading_scale": {
+          "label": "Heading size",
+          "info": "Scales every heading up or down while keeping the fluid sizing."
+        },
+        "type_heading_case": {
+          "label": "Heading capitalization",
+          "options__none": "Normal",
+          "options__uppercase": "Uppercase"
+        },
+        "type_heading_letter_spacing": {
+          "label": "Heading letter spacing",
+          "info": "In hundredths of an em. A little spacing suits uppercase headings."
+        },
+        "type_body_line_height": {
+          "label": "Body line height",
+          "options__tight": "Tight",
+          "options__normal": "Normal",
+          "options__relaxed": "Relaxed"
+        }
+      }
+    },
+    "layout": {
+      "name": "Layout",
+      "settings": {
+        "page_width": {
+          "label": "Page width"
+        },
+        "corner_radius": {
+          "label": "Corner radius"
+        },
+        "enable_bottom_nav": {
+          "label": "Show mobile bottom navigation",
+          "info": "A thumb-friendly tab bar fixed to the bottom of the screen on mobile."
+        },
+        "section_spacing": {
+          "label": "Section spacing",
+          "options__compact": "Compact",
+          "options__default": "Default",
+          "options__spacious": "Spacious"
+        },
+        "card_image_ratio": {
+          "label": "Product card image shape",
+          "options__portrait": "Portrait",
+          "options__square": "Square",
+          "options__landscape": "Landscape"
+        },
+        "show_card_vendor": {
+          "label": "Show vendor on product cards"
+        }
+      }
+    },
+    "cart": {
+      "name": "Cart",
+      "settings": {
+        "free_shipping_threshold": {
+          "label": "Free shipping threshold",
+          "info": "Cart total, in your store currency, that unlocks free shipping. Drives the progress bar in the cart drawer. Set to 0 to hide the bar."
+        },
+        "enable_cart_upsell": {
+          "label": "Show product suggestions in the cart drawer",
+          "info": "Uses complementary products from the Shopify Search and Discovery app, or the collection chosen in the cart drawer section."
+        },
+        "enable_order_note": {
+          "label": "Show the order note field in the cart drawer"
+        }
+      }
+    },
+    "favicon": {
+      "name": "Favicon",
+      "settings": {
+        "favicon": {
+          "label": "Favicon image",
+          "info": "32 x 32px .png recommended. The image is scaled down to this size."
+        }
+      }
+    },
+    "buttons": {
+      "name": "Buttons",
+      "settings": {
+        "button_style": {
+          "label": "Primary button style",
+          "options__solid": "Solid",
+          "options__outline": "Outline"
+        },
+        "button_radius": {
+          "label": "Button corner radius"
+        },
+        "button_text_case": {
+          "label": "Button capitalization",
+          "options__uppercase": "Uppercase",
+          "options__none": "Normal"
+        },
+        "button_letter_spacing": {
+          "label": "Button letter spacing",
+          "info": "In hundredths of an em."
+        }
+      }
+    },
+    "social": {
+      "name": "Social media",
+      "settings": {
+        "social_instagram": {
+          "label": "Instagram"
+        },
+        "social_facebook": {
+          "label": "Facebook"
+        },
+        "social_tiktok": {
+          "label": "TikTok"
+        },
+        "social_pinterest": {
+          "label": "Pinterest"
+        },
+        "social_youtube": {
+          "label": "YouTube"
+        },
+        "social_x": {
+          "label": "X"
+        }
+      }
+    },
+    "seo": {
+      "name": "SEO and structured data",
+      "settings": {
+        "seo_logo": {
+          "label": "Organization logo",
+          "info": "Used in the Organization structured data that search engines read. 512 x 512px .png recommended."
+        },
+        "seo_fallback_description": {
+          "label": "Fallback meta description",
+          "info": "Used on pages that have no description of their own (home page, cart, collections without a description)."
+        }
+      }
+    }
+  },
+  "sections": {
+    "header": {
+      "name": "Header",
+      "settings": {
+        "logo": {
+          "label": "Logo"
+        },
+        "logo_width": {
+          "label": "Logo width"
+        },
+        "menu": {
+          "label": "Main menu"
+        },
+        "enable_mega_menu": {
+          "label": "Enable mega menu",
+          "info": "Menu items with three levels open a full-width, multi-column panel."
+        },
+        "show_localization": {
+          "label": "Show country and language selector",
+          "info": "Only appears if your store sells in more than one country or language."
+        },
+        "customer_account_menu": {
+          "label": "Customer account menu"
+        }
+      },
+      "blocks": {
+        "mega_promo": {
+          "name": "Mega menu promo",
+          "settings": {
+            "menu_item": {
+              "label": "Main menu item",
+              "info": "Exact name of the top-level main menu item this promo belongs to."
+            },
+            "image": {
+              "label": "Image"
+            },
+            "heading": {
+              "label": "Heading"
+            },
+            "link": {
+              "label": "Link"
+            }
+          }
+        }
+      }
+    },
+    "mobile-nav": {
+      "name": "Mobile navigation",
+      "settings": {
+        "menu": {
+          "label": "Main menu"
+        }
+      }
+    },
+    "announcement-bar": {
+      "name": "Announcement bar",
+      "settings": {
+        "text": {
+          "label": "Text"
+        },
+        "link": {
+          "label": "Link"
+        }
+      }
+    },
+    "footer": {
+      "name": "Footer",
+      "settings": {
+        "show_newsletter": {
+          "label": "Show newsletter signup"
+        },
+        "newsletter_heading": {
+          "label": "Newsletter heading"
+        },
+        "newsletter_text": {
+          "label": "Newsletter text"
+        },
+        "show_payment_icons": {
+          "label": "Show payment icons"
+        },
+        "show_localization": {
+          "label": "Show country and language selector",
+          "info": "Only appears if your store sells in more than one country or language."
+        },
+        "show_policies": {
+          "label": "Show store policies",
+          "info": "Links to the refund, privacy, shipping and terms policies set up in Settings > Policies."
+        },
+        "show_follow_on_shop": {
+          "label": "Show Follow on Shop",
+          "info": "Needs Follow on Shop to be set up in your store. The button keeps Shopify's colors."
+        }
+      },
+      "blocks": {
+        "brand": {
+          "name": "Brand",
+          "settings": {
+            "heading": {
+              "label": "Heading",
+              "info": "Leave empty to show the store name."
+            },
+            "text": {
+              "label": "Text",
+              "default": "Thoughtful formulas and honest ingredients, made to be used every day."
+            }
+          }
+        },
+        "link_list": {
+          "name": "Footer menu column",
+          "settings": {
+            "heading": {
+              "label": "Heading",
+              "default": "Menu"
+            },
+            "menu": {
+              "label": "Footer menu"
+            }
+          }
+        },
+        "links": {
+          "name": "Links column",
+          "settings": {
+            "heading": {
+              "label": "Heading",
+              "default": "Links"
+            },
+            "link_1_label": {
+              "label": "Link 1 label"
+            },
+            "link_1_url": {
+              "label": "Link 1 URL"
+            },
+            "link_2_label": {
+              "label": "Link 2 label"
+            },
+            "link_2_url": {
+              "label": "Link 2 URL"
+            },
+            "link_3_label": {
+              "label": "Link 3 label"
+            },
+            "link_3_url": {
+              "label": "Link 3 URL"
+            },
+            "link_4_label": {
+              "label": "Link 4 label"
+            },
+            "link_4_url": {
+              "label": "Link 4 URL"
+            },
+            "link_5_label": {
+              "label": "Link 5 label"
+            },
+            "link_5_url": {
+              "label": "Link 5 URL"
+            },
+            "link_6_label": {
+              "label": "Link 6 label"
+            },
+            "link_6_url": {
+              "label": "Link 6 URL"
+            }
+          }
+        }
+      }
+    },
+    "cart-drawer": {
+      "name": "Cart drawer",
+      "settings": {
+        "routine_collection": {
+          "label": "\"Complete your routine\" collection",
+          "info": "Products from this collection are suggested in the cart drawer."
+        }
+      }
+    },
+    "hero": {
+      "name": "Hero",
+      "settings": {
+        "image": {
+          "label": "Image"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "button_label": {
+          "label": "Button label"
+        },
+        "button_link": {
+          "label": "Button link"
+        }
+      },
+      "presets": {
+        "name": "Hero"
+      }
+    },
+    "featured-collection": {
+      "name": "Featured collection",
+      "settings": {
+        "heading": {
+          "label": "Heading"
+        },
+        "collection": {
+          "label": "Collection"
+        },
+        "products_count": {
+          "label": "Number of products"
+        },
+        "show_view_all": {
+          "label": "Show \"View all\" link"
+        },
+        "enable_quick_add": {
+          "label": "Enable quick add on product cards"
+        }
+      },
+      "presets": {
+        "name": "Featured collection"
+      }
+    },
+    "rich-text": {
+      "name": "Rich text",
+      "settings": {
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "button_label": {
+          "label": "Button label"
+        },
+        "button_link": {
+          "label": "Button link"
+        }
+      },
+      "presets": {
+        "name": "Rich text"
+      }
+    },
+    "before-after-slider": {
+      "name": "Image comparison",
+      "settings": {
+        "heading": {
+          "label": "Heading"
+        },
+        "before_image": {
+          "label": "Before image"
+        },
+        "after_image": {
+          "label": "After image",
+          "info": "Use the same aspect ratio as the before image for a seamless comparison."
+        }
+      },
+      "presets": {
+        "name": "Image comparison"
+      }
+    },
+    "shoppable-image": {
+      "name": "Shoppable image",
+      "settings": {
+        "heading": {
+          "label": "Heading"
+        },
+        "image": {
+          "label": "Image"
+        }
+      },
+      "blocks": {
+        "pin": {
+          "name": "Product pin",
+          "settings": {
+            "product": {
+              "label": "Product"
+            },
+            "horizontal_position": {
+              "label": "Horizontal position"
+            },
+            "vertical_position": {
+              "label": "Vertical position"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Shoppable image"
+      }
+    },
+    "main-product": {
+      "name": "Product page",
+      "settings": {
+        "enable_sticky_atc": {
+          "label": "Enable sticky Add to cart bar",
+          "info": "Mobile only. Appears when the main Add to cart button scrolls out of view."
+        }
+      },
+      "blocks": {
+        "title": {
+          "name": "Heading"
+        },
+        "price": {
+          "name": "Price"
+        },
+        "variant_picker": {
+          "name": "Variant picker",
+          "settings": {
+            "swatch_options": {
+              "label": "Swatch options",
+              "info": "Comma-separated option names shown as swatches instead of text buttons."
+            },
+            "swatch_colors": {
+              "label": "Swatch colors",
+              "info": "One per line, \"Option value: #HEX\" (e.g. Rose: #C48B7B). Values without a color use the variant image."
+            }
+          }
+        },
+        "buy_buttons": {
+          "name": "Buy buttons",
+          "settings": {
+            "show_dynamic_checkout": {
+              "label": "Show dynamic checkout buttons",
+              "info": "Customers see their preferred payment method, such as Shop Pay or Apple Pay."
+            }
+          }
+        },
+        "description": {
+          "name": "Description"
+        },
+        "ingredients_accordion": {
+          "name": "Ingredients (INCI)",
+          "settings": {
+            "heading": {
+              "label": "Heading"
+            },
+            "content": {
+              "label": "Content",
+              "info": "Leave empty to use the product metafield custom.ingredients."
+            },
+            "open": {
+              "label": "Open by default"
+            }
+          }
+        },
+        "usage_accordion": {
+          "name": "How to use",
+          "settings": {
+            "heading": {
+              "label": "Heading"
+            },
+            "content": {
+              "label": "Content",
+              "info": "Leave empty to use the product metafield custom.how_to_use."
+            },
+            "open": {
+              "label": "Open by default"
+            }
+          }
+        },
+        "low_stock": {
+          "name": "Low stock warning",
+          "settings": {
+            "threshold": {
+              "label": "Show warning at or below",
+              "info": "Only applies to variants whose inventory is tracked by Shopify."
+            },
+            "show_bar": {
+              "label": "Show stock bar"
+            },
+            "show_in_stock": {
+              "label": "Show \"In stock\" when above the threshold"
+            }
+          }
+        },
+        "trust_badges": {
+          "name": "Trust badges",
+          "settings": {
+            "badge_1_icon": {
+              "label": "Badge 1 icon"
+            },
+            "badge_1_text": {
+              "label": "Badge 1 text",
+              "default": "Dermatologist tested"
+            },
+            "badge_2_icon": {
+              "label": "Badge 2 icon"
+            },
+            "badge_2_text": {
+              "label": "Badge 2 text",
+              "default": "Cruelty free"
+            },
+            "badge_3_icon": {
+              "label": "Badge 3 icon"
+            },
+            "badge_3_text": {
+              "label": "Badge 3 text",
+              "default": "Free shipping over the threshold"
+            },
+            "badge_4_icon": {
+              "label": "Badge 4 icon"
+            },
+            "badge_4_text": {
+              "label": "Badge 4 text",
+              "default": "30-day returns"
+            }
+          },
+          "icons": {
+            "shield": "Shield",
+            "leaf": "Leaf",
+            "truck": "Delivery truck",
+            "return": "Returns",
+            "lock": "Lock",
+            "heart": "Heart",
+            "sparkle": "Sparkle",
+            "drop": "Drop"
+          }
+        },
+        "pickup_availability": {
+          "name": "Pickup availability"
+        },
+        "custom_liquid": {
+          "name": "Custom Liquid",
+          "settings": {
+            "custom_liquid": {
+              "label": "Liquid code",
+              "info": "Add app snippets or other Liquid code to create advanced customizations."
+            }
+          }
+        }
+      }
+    },
+    "main-collection": {
+      "name": "Collection page",
+      "settings": {
+        "products_per_page": {
+          "label": "Products per page"
+        },
+        "enable_sort": {
+          "label": "Enable sorting"
+        },
+        "enable_filtering": {
+          "label": "Enable filtering",
+          "info": "Shows the filters configured in the Shopify Search and Discovery app (availability, price, skin type, ...)."
+        },
+        "enable_quick_add": {
+          "label": "Enable quick add on product cards"
+        },
+        "show_collection_image": {
+          "label": "Show collection image"
+        }
+      }
+    },
+    "main-cart": {
+      "name": "Cart page"
+    },
+    "main-page": {
+      "name": "Page"
+    },
+    "main-404": {
+      "name": "Page not found"
+    },
+    "main-search": {
+      "name": "Search results",
+      "settings": {
+        "enable_sort": {
+          "label": "Enable sorting"
+        },
+        "enable_filtering": {
+          "label": "Enable filtering",
+          "info": "Shows the filters configured in the Shopify Search and Discovery app (availability, price, product type, ...)."
+        }
+      }
+    },
+    "main-login": {
+      "name": "Login"
+    },
+    "main-register": {
+      "name": "Register"
+    },
+    "main-account": {
+      "name": "Account"
+    },
+    "main-order": {
+      "name": "Order"
+    },
+    "main-list-collections": {
+      "name": "Collections list",
+      "settings": {
+        "collections_per_page": {
+          "label": "Collections per page"
+        }
+      }
+    },
+    "main-password": {
+      "name": "Password page",
+      "settings": {
+        "heading": {
+          "label": "Heading",
+          "info": "Leave empty to show the store name."
+        }
+      }
+    },
+    "main-addresses": {
+      "name": "Addresses"
+    },
+    "main-reset-password": {
+      "name": "Reset password"
+    },
+    "main-activate-account": {
+      "name": "Activate account"
+    },
+    "main-blog": {
+      "name": "Blog posts",
+      "settings": {
+        "articles_per_page": {
+          "label": "Articles per page"
+        },
+        "show_image": {
+          "label": "Show featured image"
+        },
+        "show_date": {
+          "label": "Show date"
+        },
+        "show_excerpt": {
+          "label": "Show excerpt"
+        },
+        "show_samples": {
+          "label": "Show sample posts until the blog has articles",
+          "info": "Neutral example posts that disappear on their own when you publish your first article."
+        }
+      },
+      "blocks": {
+        "sample_post": {
+          "name": "Sample post",
+          "settings": {
+            "eyebrow": {
+              "label": "Category label",
+              "default": "Skincare 101"
+            },
+            "title": {
+              "label": "Heading",
+              "default": "Building a routine that lasts"
+            },
+            "excerpt": {
+              "label": "Teaser",
+              "default": "Start simple: cleanse, treat, protect. Add a step only when your skin is ready for it."
+            }
+          }
+        }
+      }
+    },
+    "main-article": {
+      "name": "Blog post",
+      "settings": {
+        "show_image": {
+          "label": "Show featured image"
+        },
+        "show_date": {
+          "label": "Show date"
+        },
+        "show_author": {
+          "label": "Show author"
+        }
+      }
+    },
+    "contact-form": {
+      "name": "Contact form",
+      "settings": {
+        "show_phone": {
+          "label": "Show phone number field"
+        }
+      }
+    },
+    "product-recommendations": {
+      "name": "Product recommendations",
+      "settings": {
+        "layout": {
+          "label": "Layout",
+          "options__bundle": "Frequently bought together (bundle)",
+          "options__grid": "Product grid"
+        },
+        "intent": {
+          "label": "Recommendation type",
+          "info": "Complementary products are managed in the Shopify Search and Discovery app.",
+          "options__complementary": "Complementary",
+          "options__related": "Related"
+        },
+        "heading": {
+          "label": "Heading",
+          "info": "Leave empty to use the default heading."
+        },
+        "products_count": {
+          "label": "Number of products"
+        }
+      },
+      "presets": {
+        "name": "Product recommendations"
+      }
+    },
+    "search-overlay": {
+      "name": "Search overlay",
+      "settings": {
+        "quick_links": {
+          "label": "Popular searches menu",
+          "info": "Optional links shown under the search field."
+        }
+      }
+    },
+    "testimonials": {
+      "name": "Testimonials",
+      "settings": {
+        "heading": {
+          "label": "Heading",
+          "default": "What our customers say"
+        },
+        "columns": {
+          "label": "Columns on desktop"
+        }
+      },
+      "blocks": {
+        "testimonial": {
+          "name": "Testimonial",
+          "settings": {
+            "quote": {
+              "label": "Quote",
+              "default": "My skin has never felt calmer or looked more even. I can't imagine my routine without it."
+            },
+            "name": {
+              "label": "Name",
+              "default": "Customer name"
+            },
+            "role": {
+              "label": "Role or location"
+            },
+            "rating": {
+              "label": "Rating"
+            },
+            "avatar": {
+              "label": "Photo"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Testimonials"
+      }
+    },
+    "logo-list": {
+      "name": "Logo list",
+      "settings": {
+        "heading": {
+          "label": "Heading",
+          "default": "As seen in"
+        },
+        "logo_height": {
+          "label": "Logo height"
+        },
+        "grayscale": {
+          "label": "Show logos in grayscale"
+        }
+      },
+      "blocks": {
+        "logo": {
+          "name": "Logo",
+          "settings": {
+            "image": {
+              "label": "Logo image"
+            },
+            "name": {
+              "label": "Name",
+              "info": "Used as the image description for screen readers."
+            },
+            "link": {
+              "label": "Link"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Logo list"
+      }
+    },
+    "image-with-text": {
+      "name": "Image with text",
+      "settings": {
+        "image": {
+          "label": "Image"
+        },
+        "layout": {
+          "label": "Layout",
+          "options__image_left": "Image on the left",
+          "options__image_right": "Image on the right"
+        },
+        "image_ratio": {
+          "label": "Image shape",
+          "options__portrait": "Portrait",
+          "options__square": "Square",
+          "options__landscape": "Landscape"
+        },
+        "eyebrow": {
+          "label": "Eyebrow text"
+        },
+        "heading": {
+          "label": "Heading",
+          "default": "Rooted in science"
+        },
+        "text": {
+          "label": "Text",
+          "default": "<p>Pair a short story about your formulas with a strong image. Keep it simple, honest and specific.</p>"
+        },
+        "button_label": {
+          "label": "Button label"
+        },
+        "button_link": {
+          "label": "Button link"
+        }
+      },
+      "presets": {
+        "name": "Image with text"
+      }
+    },
+    "icon-benefits": {
+      "name": "Icon benefits",
+      "icons": {
+        "leaf": "Leaf",
+        "shield": "Shield",
+        "truck": "Delivery truck",
+        "return": "Returns",
+        "lock": "Lock",
+        "heart": "Heart",
+        "sparkle": "Sparkle",
+        "drop": "Drop"
+      },
+      "settings": {
+        "heading": {
+          "label": "Heading"
+        },
+        "alignment": {
+          "label": "Alignment",
+          "options__center": "Center",
+          "options__start": "Left"
+        }
+      },
+      "blocks": {
+        "benefit": {
+          "name": "Benefit",
+          "settings": {
+            "icon": {
+              "label": "Icon"
+            },
+            "heading": {
+              "label": "Heading",
+              "default": "Clean formulas"
+            },
+            "text": {
+              "label": "Text",
+              "default": "Short, honest ingredient lists with nothing you don't need."
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Icon benefits"
+      }
+    },
+    "video-banner": {
+      "name": "Autoplay video",
+      "settings": {
+        "video": {
+          "label": "Video",
+          "info": "Upload a short, silent loop. Keep it under 10 MB so it loads fast."
+        },
+        "poster": {
+          "label": "Fallback image",
+          "info": "Shown while the video loads and wherever autoplay is blocked."
+        },
+        "height": {
+          "label": "Height",
+          "options__small": "Small",
+          "options__medium": "Medium",
+          "options__large": "Large"
+        },
+        "overlay_opacity": {
+          "label": "Overlay opacity"
+        },
+        "heading": {
+          "label": "Heading",
+          "default": "A ritual in motion"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "button_label": {
+          "label": "Button label"
+        },
+        "button_link": {
+          "label": "Button link"
+        }
+      },
+      "presets": {
+        "name": "Autoplay video"
+      }
+    },
+    "faq": {
+      "name": "FAQ",
+      "settings": {
+        "heading": {
+          "label": "Heading",
+          "default": "Frequently asked questions"
+        },
+        "exclusive": {
+          "label": "Open one question at a time",
+          "info": "Opening a question closes the others."
+        },
+        "enable_schema": {
+          "label": "Add FAQ structured data",
+          "info": "Helps search engines understand the questions and answers."
+        }
+      },
+      "blocks": {
+        "question": {
+          "name": "Question",
+          "settings": {
+            "question": {
+              "label": "Question",
+              "default": "How often should I use it?"
+            },
+            "answer": {
+              "label": "Answer",
+              "default": "<p>Use morning and evening on clean skin. Start every other day if your skin is sensitive.</p>"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "FAQ"
+      }
+    },
+    "newsletter": {
+      "name": "Newsletter",
+      "settings": {
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        }
+      },
+      "presets": {
+        "name": "Newsletter"
+      }
+    },
+    "collection-list": {
+      "name": "Collection list",
+      "settings": {
+        "heading": {
+          "label": "Heading",
+          "default": "Shop by category"
+        },
+        "show_count": {
+          "label": "Show product count"
+        }
+      },
+      "blocks": {
+        "collection": {
+          "name": "Collection",
+          "settings": {
+            "collection": {
+              "label": "Collection"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Collection list"
+      }
+    },
+    "countdown-banner": {
+      "name": "Promo countdown",
+      "settings": {
+        "heading": {
+          "label": "Heading",
+          "default": "Limited-time offer"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "end_date": {
+          "label": "End date and time",
+          "info": "Use the real end date of your offer, with the UTC offset so every visitor sees the same end: 2026-12-31T23:59:00-05:00. The timer counts down to that date only and never restarts. Leave empty to show the message without a timer."
+        },
+        "hide_when_expired": {
+          "label": "Hide the section when the offer ends"
+        },
+        "expired_text": {
+          "label": "Text after the offer ends"
+        },
+        "button_label": {
+          "label": "Button label"
+        },
+        "button_link": {
+          "label": "Button link"
+        }
+      },
+      "presets": {
+        "name": "Promo countdown"
+      }
+    },
+    "blog-posts": {
+      "name": "Journal",
+      "settings": {
+        "heading": {
+          "label": "Heading",
+          "default": "From the journal"
+        },
+        "blog": {
+          "label": "Blog"
+        },
+        "posts_count": {
+          "label": "Number of posts"
+        },
+        "show_date": {
+          "label": "Show date"
+        },
+        "show_excerpt": {
+          "label": "Show excerpt"
+        },
+        "show_view_all": {
+          "label": "Show \"View all\" link"
+        },
+        "show_samples": {
+          "label": "Show sample posts until the blog has articles",
+          "info": "Neutral example posts that disappear on their own when you publish your first article."
+        }
+      },
+      "presets": {
+        "name": "Journal"
+      },
+      "blocks": {
+        "sample_post": {
+          "name": "Sample post",
+          "settings": {
+            "eyebrow": {
+              "label": "Category label",
+              "default": "Skincare 101"
+            },
+            "title": {
+              "label": "Heading",
+              "default": "Building a routine that lasts"
+            },
+            "excerpt": {
+              "label": "Teaser",
+              "default": "Start simple: cleanse, treat, protect. Add a step only when your skin is ready for it."
+            }
+          }
+        }
+      }
+    },
+    "custom-liquid": {
+      "name": "Custom Liquid",
+      "presets": {
+        "name": "Custom Liquid"
+      }
+    },
+    "featured-product": {
+      "name": "Featured product",
+      "settings": {
+        "product": {
+          "label": "Product"
+        },
+        "media_right": {
+          "label": "Show media on the right"
+        }
+      },
+      "blocks": {
+        "title": {
+          "name": "Heading"
+        },
+        "price": {
+          "name": "Price"
+        },
+        "variant_picker": {
+          "name": "Variant picker"
+        },
+        "buy_buttons": {
+          "name": "Buy buttons"
+        },
+        "pickup_availability": {
+          "name": "Pickup availability"
+        },
+        "description": {
+          "name": "Description",
+          "settings": {
+            "words": {
+              "label": "Description length in words"
+            }
+          }
+        },
+        "view_details": {
+          "name": "View details link",
+          "settings": {
+            "label": {
+              "label": "Link label"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Featured product"
+      }
+    }
+  },
+  "shared": {
+    "custom_liquid": {
+      "name": "Custom Liquid",
+      "label": "Liquid code",
+      "info": "Add app snippets or other Liquid code to create advanced customizations."
+    },
+    "color_scheme": {
+      "label": "Color scheme"
+    }
+  }
+}

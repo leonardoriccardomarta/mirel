@@ -1,0 +1,61 @@
+{%- comment -%}
+  Local pickup availability for a variant, shown without adding the product to the cart.
+  Renders nothing when the store offers no pickup locations for the variant.
+
+  Accepts:
+  - variant: {Object} The selected variant (its store_availabilities are listed)
+
+  Usage:
+  <div data-dynamic="pickup">{% render 'pickup-availability', variant: current_variant %}</div>
+{%- endcomment -%}
+
+{%- liquid
+  assign all_stores = variant.store_availabilities
+  assign pickup_stores = all_stores | where: 'available', true
+  assign first_store = pickup_stores.first
+-%}
+
+{%- if all_stores.size > 0 -%}
+  <div class="pickup">
+    {%- if pickup_stores.size > 0 -%}
+      <p class="pickup__status" role="status">
+        {% render 'icon', name: 'check' %}
+        <span>
+          {%- assign location_name = first_store.location.name -%}
+          {{- 'products.pickup.available_at' | t: location: location_name -}}
+          {%- if pickup_stores.size > 1 -%}
+            {%- assign other_count = pickup_stores.size | minus: 1 %} {{ 'products.pickup.and_others' | t: count: other_count -}}
+          {%- endif -%}
+        </span>
+      </p>
+      {%- if first_store.pick_up_time != blank -%}
+        <p class="pickup__time">{{ first_store.pick_up_time }}</p>
+      {%- endif -%}
+    {%- else -%}
+      <p class="pickup__status pickup__status--none" role="status">{{ 'products.pickup.unavailable' | t }}</p>
+    {%- endif -%}
+
+    <details class="pickup__details">
+      <summary class="pickup__summary">{{ 'products.pickup.view_stores' | t }}</summary>
+      <ul class="pickup__list" role="list">
+        {%- for store in all_stores -%}
+          <li class="pickup__store">
+            <p class="pickup__store-name">{{ store.location.name | escape }}</p>
+            {%- if store.location.address.address1 != blank or store.location.address.city != blank -%}
+              <p class="pickup__store-address">
+                {{ store.location.address.address1 | escape }}{% if store.location.address.address1 != blank and store.location.address.city != blank %}, {% endif %}{{ store.location.address.city | escape }}
+              </p>
+            {%- endif -%}
+            <p class="pickup__store-status{% unless store.available %} pickup__store-status--none{% endunless %}">
+              {%- if store.available -%}
+                {{- 'products.pickup.store_available' | t -}}{% if store.pick_up_time != blank %}, {{ store.pick_up_time | downcase }}{% endif %}
+              {%- else -%}
+                {{- 'products.pickup.store_unavailable' | t -}}
+              {%- endif -%}
+            </p>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </details>
+  </div>
+{%- endif -%}

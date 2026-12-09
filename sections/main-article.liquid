@@ -1,0 +1,187 @@
+<article class="article page-width">
+  <header class="article__header">
+    <a class="link article__back" href="{{ blog.url }}">
+      {{- 'blogs.article.back_to_blog' | t: title: blog.title -}}
+    </a>
+    <h1 class="article__title">{{ article.title }}</h1>
+    {%- if section.settings.show_date or section.settings.show_author -%}
+      <p class="article__meta eyebrow">
+        {%- if section.settings.show_date -%}
+          {{- article.published_at | time_tag: format: 'date' -}}
+        {%- endif -%}
+        {%- if section.settings.show_date and section.settings.show_author -%}
+          <span aria-hidden="true"> &middot; </span>
+        {%- endif -%}
+        {%- if section.settings.show_author -%}
+          {{- 'blogs.article.by_author' | t: author: article.author -}}
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+  </header>
+
+  {%- if section.settings.show_image and article.image -%}
+    <div class="article__media">
+      {{
+        article.image
+        | image_url: width: 1600
+        | image_tag:
+          loading: 'eager',
+          fetchpriority: 'high',
+          sizes: '(min-width: 990px) 960px, 100vw',
+          widths: '480, 750, 1100, 1600',
+          class: 'article__image'
+      }}
+    </div>
+  {%- endif -%}
+
+  <div class="article__content rte">{{ article.content }}</div>
+
+  {%- if article.tags.size > 0 -%}
+    <div class="article__tags">
+      <span class="eyebrow">{{ 'blogs.article.tags' | t }}</span>
+      <ul class="blog__tag-list" role="list">
+        {%- for tag in article.tags -%}
+          {%- assign tag_handle = tag | handle -%}
+          <li><a class="blog__tag" href="{{ blog.url }}/tagged/{{ tag_handle }}">{{ tag }}</a></li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+
+  {%- if blog.comments_enabled? -%}
+    <section class="comments" id="Comments" aria-labelledby="CommentsHeading">
+      {%- paginate article.comments by 5 -%}
+        <h2 class="comments__title h3" id="CommentsHeading">
+          {{- 'blogs.article.comments' | t: count: article.comments_count -}}
+        </h2>
+
+        {%- if article.comments_count > 0 -%}
+          <ul class="comments__list" role="list">
+            {%- for comment in article.comments -%}
+              <li class="comment" id="Comment-{{ comment.id }}">
+                <p class="comment__meta">
+                  <strong class="comment__author">{{ comment.author }}</strong>
+                  <span class="comment__date">{{ comment.created_at | time_tag: format: 'date' }}</span>
+                </p>
+                <div class="comment__content rte">{{ comment.content }}</div>
+              </li>
+            {%- endfor -%}
+          </ul>
+
+          {%- if paginate.pages > 1 -%}
+            {% render 'pagination', paginate: paginate %}
+          {%- endif -%}
+        {%- endif -%}
+      {%- endpaginate -%}
+
+      {%- form 'new_comment', article, id: 'CommentForm', class: 'comments__form' -%}
+        <h3 class="h3">{{ 'blogs.article.leave_comment' | t }}</h3>
+
+        {%- if form.posted_successfully? -%}
+          <p class="form-success" role="status">
+            {%- if blog.moderated? -%}
+              {{- 'blogs.article.comment_moderated' | t -}}
+            {%- else -%}
+              {{- 'blogs.article.comment_posted' | t -}}
+            {%- endif -%}
+          </p>
+        {%- elsif form.errors -%}
+          <div class="form-error" role="alert" id="CommentErrors">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+
+        {%- if blog.moderated? -%}
+          <p class="comments__notice">{{ 'blogs.article.moderation_notice' | t }}</p>
+        {%- endif -%}
+
+        <div class="comments__row">
+          {% render 'form-field',
+            id: 'CommentAuthor',
+            name: 'comment[author]',
+            label_key: 'blogs.article.name',
+            value: form.author,
+            autocomplete: 'name',
+            required: true,
+            invalid: form.errors,
+            describedby: 'CommentErrors'
+          %}
+          {% render 'form-field',
+            id: 'CommentEmail',
+            name: 'comment[email]',
+            type: 'email',
+            label_key: 'blogs.article.email',
+            value: form.email,
+            autocomplete: 'email',
+            required: true,
+            invalid: form.errors,
+            describedby: 'CommentErrors'
+          %}
+        </div>
+        {% render 'form-field',
+          id: 'CommentBody',
+          name: 'comment[body]',
+          type: 'textarea',
+          label_key: 'blogs.article.message',
+          value: form.body,
+          required: true,
+          invalid: form.errors,
+          describedby: 'CommentErrors'
+        %}
+
+        <button class="button button--primary" type="submit">{{ 'blogs.article.post_comment' | t }}</button>
+      {%- endform -%}
+    </section>
+  {%- endif -%}
+
+  {%- for block in section.blocks -%}
+    {%- if block.type == '@app' -%}
+      {% render block %}
+    {%- else -%}
+      <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+    {%- endif -%}
+  {%- endfor -%}
+</article>
+
+{% schema %}
+{
+  "name": "t:sections.main-article.name",
+  "tag": "div",
+  "class": "section-main-article",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "t:sections.main-article.settings.show_image.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "t:sections.main-article.settings.show_date.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "t:sections.main-article.settings.show_author.label",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,43 @@
+{%- comment -%}
+  Active filter chips with a "Clear all" link. Render it only when at least one filter is active.
+
+  Accepts:
+  - results: {Object} The collection, or the search object
+  - clear_url: {String} Address with every filter cleared
+
+  Usage:
+  {% render 'active-filters', results: collection, clear_url: clear_url %}
+{%- endcomment -%}
+
+  <ul class="active-filters" role="list" aria-label="{{ 'collections.filters.active' | t }}">
+    {%- for filter in results.filters -%}
+      {%- if filter.type == 'price_range' -%}
+        {%- if filter.min_value.value != blank or filter.max_value.value != blank -%}
+          {%- assign range_min = filter.min_value.value | default: 0 | money -%}
+          {%- assign range_max = filter.max_value.value | default: filter.range_max | money -%}
+          <li>
+            <a class="filter-chip" href="{{ filter.url_to_remove }}" data-filter-link>
+              <span>{{ range_min }} &ndash; {{ range_max }}</span>
+              <span class="visually-hidden">{{ 'collections.filters.remove' | t: label: filter.label }}</span>
+              {% render 'icon', name: 'close' %}
+            </a>
+          </li>
+        {%- endif -%}
+      {%- else -%}
+        {%- for value in filter.active_values -%}
+          <li>
+            <a class="filter-chip" href="{{ value.url_to_remove }}" data-filter-link>
+              <span>{{ value.label | escape }}</span>
+              <span class="visually-hidden">{{ 'collections.filters.remove' | t: label: value.label }}</span>
+              {% render 'icon', name: 'close' %}
+            </a>
+          </li>
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endfor -%}
+    <li>
+      <a class="link active-filters__clear" href="{{ clear_url }}" data-filter-link>
+        {{- 'collections.filters.clear_all' | t -}}
+      </a>
+    </li>
+  </ul>

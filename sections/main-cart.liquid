@@ -1,0 +1,108 @@
+<section class="cart-page page-width">
+  <h1 class="cart-page__title">{{ 'cart.general.title' | t }}</h1>
+
+  <div
+    class="cart-page__content"
+    data-cart-refresh
+    data-section-id="{{ section.id }}"
+    data-item-count="{{ cart.item_count }}"
+    aria-busy="false"
+  >
+    {%- if cart.item_count == 0 -%}
+      <div class="cart-page__empty">
+        <p>{{ 'cart.general.empty' | t }}</p>
+        <a class="button button--primary" href="{{ routes.all_products_collection_url }}">
+          {{- 'cart.general.continue_shopping' | t -}}
+        </a>
+      </div>
+    {%- else -%}
+      <form action="{{ routes.cart_url }}" method="post" id="CartPageForm" novalidate>
+        <p class="form-error" role="alert" data-cart-error hidden></p>
+        {% render 'cart-items', cart: cart, image_size: 400 %}
+
+        <div class="cart-page__footer">
+          <div class="cart-page__summary">
+            {% render 'cart-discounts', cart: cart %}
+
+            <div class="cart-drawer__subtotal">
+              <span>{{ 'cart.general.subtotal' | t }}</span>
+              <span class="cart-drawer__subtotal-value">{{ cart.total_price | money }}</span>
+            </div>
+            {% render 'cart-tax-note' %}
+
+            {%- if settings.enable_order_note -%}
+              <details class="cart-extra" data-cart-extra="note"{% if cart.note != blank %} open{% endif %}>
+                <summary class="cart-extra__summary">
+                  <span>{{ 'cart.general.note_toggle' | t }}</span>
+                  {% render 'icon', name: 'chevron-down' %}
+                </summary>
+                <label class="visually-hidden" for="CartNote">{{ 'cart.general.note_label' | t }}</label>
+                <textarea
+                  class="input cart-note"
+                  id="CartNote"
+                  name="note"
+                  rows="3"
+                  maxlength="500"
+                  placeholder="{{ 'cart.general.note_placeholder' | t }}"
+                  data-cart-note
+                >{{ cart.note | escape }}</textarea>
+              </details>
+            {%- endif -%}
+
+            <noscript>
+              <button class="button button--secondary button--full" type="submit" name="update">
+                {{- 'cart.general.update' | t -}}
+              </button>
+            </noscript>
+            <button class="button button--primary button--full" type="submit" name="checkout">
+              {{- 'cart.general.checkout' | t -}}
+            </button>
+
+            {%- if additional_checkout_buttons -%}
+              {%- comment -%}
+                Accelerated checkout (Shop Pay, Apple Pay, PayPal...). Shopify draws these buttons in its own brand
+                colors; the theme never restyles them.
+              {%- endcomment -%}
+              <div class="cart-page__accelerated">
+                {{ content_for_additional_checkout_buttons }}
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      </form>
+    {%- endif -%}
+  </div>
+
+  {%- for block in section.blocks -%}
+    {%- if block.type == '@app' -%}
+      {% render block %}
+    {%- else -%}
+      <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+    {%- endif -%}
+  {%- endfor -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.main-cart.name",
+  "tag": "div",
+  "class": "section-main-cart",
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

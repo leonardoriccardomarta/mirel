@@ -1,0 +1,27 @@
+{%- comment -%}
+  Discounts already applied to the cart: automatic discounts and codes that came from a link or from checkout.
+  Each one shows its name and the amount taken off, followed by the total savings. This is display only: the theme
+  has no discount code field, so there is nothing to apply or remove here.
+
+  Accepts:
+  - cart: {Object} The cart
+
+  Usage:
+  {% render 'cart-discounts', cart: cart %}
+{%- endcomment -%}
+
+{%- if cart.cart_level_discount_applications.size > 0 -%}
+  <ul class="cart-discounts" role="list" aria-label="{{ 'cart.general.discounts' | t }}">
+    {%- for application in cart.cart_level_discount_applications -%}
+      <li class="cart-discounts__item">
+        <span class="cart-discounts__title">{{ application.title | escape }}</span>
+        <span class="cart-discounts__amount">&minus;{{ application.total_allocated_amount | money }}</span>
+      </li>
+    {%- endfor -%}
+  </ul>
+{%- endif -%}
+
+{%- if cart.total_discount > 0 -%}
+  {%- assign savings_money = cart.total_discount | money -%}
+  <p class="cart-drawer__savings">{{ 'cart.general.savings' | t: amount: savings_money }}</p>
+{%- endif -%}

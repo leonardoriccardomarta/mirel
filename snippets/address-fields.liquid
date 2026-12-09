@@ -1,0 +1,129 @@
+{%- comment -%}
+  Fields of a customer address form, shared by "add" and "edit". theme.js (AddressForm) keeps the
+  province select in sync with the selected country.
+
+  Accepts:
+  - address_form: {Object} The `form` object from {% form 'customer_address' %}
+  - suffix: {String} Unique id suffix for this form ('New' or the address id)
+  - error_id: {String} Id of the error element of this form
+
+  Usage:
+  {% render 'address-fields', address_form: form, suffix: 'New', error_id: 'AddressErrorsNew' %}
+{%- endcomment -%}
+
+{%- liquid
+  assign default_id = address_form.id | default: 'new'
+-%}
+
+<div class="address-form__row">
+  {% render 'form-field',
+    id: 'AddressFirstName',
+    id_suffix: suffix,
+    name: 'address[first_name]',
+    label_key: 'customers.addresses.first_name',
+    value: address_form.first_name,
+    autocomplete: 'given-name'
+  %}
+  {% render 'form-field',
+    id: 'AddressLastName',
+    id_suffix: suffix,
+    name: 'address[last_name]',
+    label_key: 'customers.addresses.last_name',
+    value: address_form.last_name,
+    autocomplete: 'family-name'
+  %}
+</div>
+
+{% render 'form-field',
+  id: 'AddressCompany',
+  id_suffix: suffix,
+  name: 'address[company]',
+  label_key: 'customers.addresses.company',
+  value: address_form.company,
+  autocomplete: 'organization'
+%}
+{% render 'form-field',
+  id: 'AddressLine1',
+  id_suffix: suffix,
+  name: 'address[address1]',
+  label_key: 'customers.addresses.address1',
+  value: address_form.address1,
+  autocomplete: 'address-line1',
+  required: true,
+  invalid: address_form.errors,
+  describedby: error_id
+%}
+{% render 'form-field',
+  id: 'AddressLine2',
+  id_suffix: suffix,
+  name: 'address[address2]',
+  label_key: 'customers.addresses.address2',
+  value: address_form.address2,
+  autocomplete: 'address-line2'
+%}
+
+<div class="address-form__row">
+  {% render 'form-field',
+    id: 'AddressCity',
+    id_suffix: suffix,
+    name: 'address[city]',
+    label_key: 'customers.addresses.city',
+    value: address_form.city,
+    autocomplete: 'address-level2',
+    required: true,
+    invalid: address_form.errors,
+    describedby: error_id
+  %}
+  {% render 'form-field',
+    id: 'AddressZip',
+    id_suffix: suffix,
+    name: 'address[zip]',
+    label_key: 'customers.addresses.zip',
+    value: address_form.zip,
+    autocomplete: 'postal-code'
+  %}
+</div>
+
+<div class="address-form__row">
+  <div class="field">
+    <label class="field__label" for="AddressCountry-{{ suffix }}">{{ 'customers.addresses.country' | t }}</label>
+    <select
+      class="input select"
+      id="AddressCountry-{{ suffix }}"
+      name="address[country]"
+      autocomplete="country-name"
+      data-address-country
+      data-default="{{ address_form.country }}"
+    >
+      {{ all_country_option_tags }}
+    </select>
+  </div>
+
+  <div class="field" data-address-province-field hidden>
+    <label class="field__label" for="AddressProvince-{{ suffix }}">{{ 'customers.addresses.province' | t }}</label>
+    <select
+      class="input select"
+      id="AddressProvince-{{ suffix }}"
+      name="address[province]"
+      autocomplete="address-level1"
+      data-address-province
+      data-default="{{ address_form.province }}"
+      disabled
+    ></select>
+  </div>
+</div>
+
+{% render 'form-field',
+  id: 'AddressPhone',
+  id_suffix: suffix,
+  name: 'address[phone]',
+  type: 'tel',
+  label_key: 'customers.addresses.phone',
+  value: address_form.phone,
+  autocomplete: 'tel'
+%}
+
+<div class="field field--checkbox">
+  {{ address_form.set_as_default_checkbox }}
+  <label for="address_default_address_{{ default_id }}">{{ 'customers.addresses.set_as_default' | t }}</label>
+</div>

@@ -1,0 +1,27 @@
+{%- comment -%}
+  Classes for a section's color scheme: `color-scheme color-scheme-2`. When the scheme is not the first one, the
+  section is also a full-width band (`color-scheme--band`, see base.css), so a tinted section reads as its own block.
+  The variables of every scheme are written in theme-styles.liquid.
+
+  Usage:
+  <section class="faq {% render 'color-scheme', scheme: section.settings.color_scheme %}">
+
+  Accepts:
+  - scheme: {String|Object} The section's color_scheme setting
+  - band: {Boolean} (optional) Pass false for elements that paint their own full-width background (announcement bar,
+    footer): they get the scheme colors but not the band spacing
+{%- endcomment -%}
+{%- liquid
+  assign scheme_id = scheme.id | default: scheme | default: 'scheme-1'
+  assign first_scheme_id = 'scheme-1'
+  for item in settings.color_schemes
+    if forloop.first
+      assign first_scheme_id = item.id
+    endif
+  endfor
+
+  echo 'color-scheme color-' | append: scheme_id
+  if band != false and scheme_id != first_scheme_id
+    echo ' color-scheme--band'
+  endif
+-%}

@@ -1,0 +1,176 @@
+{%- paginate blog.articles by section.settings.articles_per_page -%}
+  <section class="blog page-width">
+    <header class="blog__header">
+      <h1 class="blog__title">{{ blog.title }}</h1>
+
+      {%- if blog.all_tags.size > 0 -%}
+        <nav class="blog__tags" aria-label="{{ 'blogs.general.filter_by_tag' | t }}">
+          <ul class="blog__tag-list" role="list">
+            <li>
+              <a
+                class="blog__tag"
+                href="{{ blog.url }}"
+                {% if current_tags == blank %}
+                  aria-current="page"
+                {% endif %}
+              >
+                {{- 'blogs.general.all_tags' | t -}}
+              </a>
+            </li>
+            {%- for tag in blog.all_tags -%}
+              {%- assign tag_handle = tag | handle -%}
+              <li>
+                <a
+                  class="blog__tag"
+                  href="{{ blog.url }}/tagged/{{ tag_handle }}"
+                  {% if current_tags contains tag %}
+                    aria-current="page"
+                  {% endif %}
+                >
+                  {{- tag -}}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+    </header>
+
+    {%- if blog.articles_count > 0 -%}
+      <ul class="article-grid" role="list">
+        {%- for article in blog.articles -%}
+          <li class="article-grid__item">
+            {% render 'article-card',
+              article: article,
+              heading_tag: 'h2',
+              show_image: section.settings.show_image,
+              show_date: section.settings.show_date,
+              show_excerpt: section.settings.show_excerpt
+            %}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      {%- comment -%}
+        No articles yet: show the neutral sample posts from this section's blocks (they disappear on their own as soon as
+        the blog has an article), otherwise a plain empty state.
+      {%- endcomment -%}
+      {%- assign sample_count = 0 -%}
+      {%- if section.settings.show_samples -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'sample_post' -%}
+            {%- assign sample_count = sample_count | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- if sample_count > 0 -%}
+        <ul class="article-grid" role="list">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'sample_post' -%}
+              <li class="article-grid__item" {{ block.shopify_attributes }}>
+                {% render 'article-card-sample',
+                  title: block.settings.title,
+                  eyebrow: block.settings.eyebrow,
+                  excerpt: block.settings.excerpt,
+                  heading_tag: 'h2'
+                %}
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <div class="blog__empty">
+          <p>{{ 'blogs.general.no_articles' | t }}</p>
+          <a class="button button--secondary" href="{{ routes.all_products_collection_url }}">
+            {{- 'cart.general.continue_shopping' | t -}}
+          </a>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- for block in section.blocks -%}
+      {%- if block.type == '@app' -%}
+        {% render block %}
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- if paginate.pages > 1 -%}
+      {% render 'pagination', paginate: paginate %}
+    {%- endif -%}
+  </section>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "t:sections.main-blog.name",
+  "tag": "div",
+  "class": "section-main-blog",
+  "settings": [
+    {
+      "type": "range",
+      "id": "articles_per_page",
+      "label": "t:sections.main-blog.settings.articles_per_page.label",
+      "min": 3,
+      "max": 24,
+      "step": 3,
+      "default": 9
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "t:sections.main-blog.settings.show_image.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "t:sections.main-blog.settings.show_date.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "t:sections.main-blog.settings.show_excerpt.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_samples",
+      "label": "t:sections.main-blog.settings.show_samples.label",
+      "info": "t:sections.main-blog.settings.show_samples.info",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "sample_post",
+      "name": "t:sections.main-blog.blocks.sample_post.name",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "t:sections.main-blog.blocks.sample_post.settings.eyebrow.label",
+          "default": "t:sections.main-blog.blocks.sample_post.settings.eyebrow.default"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.main-blog.blocks.sample_post.settings.title.label",
+          "default": "t:sections.main-blog.blocks.sample_post.settings.title.default"
+        },
+        {
+          "type": "textarea",
+          "id": "excerpt",
+          "label": "t:sections.main-blog.blocks.sample_post.settings.excerpt.label",
+          "default": "t:sections.main-blog.blocks.sample_post.settings.excerpt.default"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

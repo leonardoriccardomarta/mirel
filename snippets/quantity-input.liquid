@@ -1,0 +1,50 @@
+{%- comment -%}
+  Accessible quantity stepper. Behaviour is wired by theme.js through event delegation (data-quantity-*).
+
+  Accepts:
+  - id: {String} Unique input id
+  - name: {String} (optional) Input name, defaults to 'quantity'
+  - value: {Number} Current quantity
+  - min: {Number} (optional) Minimum, defaults to 1
+  - max: {Number} (optional) Maximum
+  - label: {String} Accessible label for the input
+  - line_key: {String} (optional) Cart line key; makes the control update the cart on change
+
+  Usage:
+  {% render 'quantity-input', id: 'Quantity-1', value: 1, label: 'Quantity' %}
+{%- endcomment -%}
+
+{%- liquid
+  assign input_name = name | default: 'quantity'
+  assign input_min = min | default: 1
+-%}
+
+<div class="quantity" data-quantity>
+  <button class="quantity__button" type="button" data-quantity-minus aria-controls="{{ id }}">
+    <span class="visually-hidden">{{ 'general.quantity.decrease' | t }}</span>
+    {% render 'icon', name: 'minus' %}
+  </button>
+  <input
+    class="quantity__input"
+    type="number"
+    id="{{ id }}"
+    name="{{ input_name }}"
+    value="{{ value }}"
+    min="{{ input_min }}"
+    {% if max != blank %}
+      max="{{ max }}"
+    {% endif %}
+    step="1"
+    inputmode="numeric"
+    aria-label="{{ label }}"
+    data-quantity-input
+    {% if line_key != blank %}
+      data-line-key="{{ line_key }}"
+      data-focus-id="qty-{{ line_key }}"
+    {% endif %}
+  >
+  <button class="quantity__button" type="button" data-quantity-plus aria-controls="{{ id }}">
+    <span class="visually-hidden">{{ 'general.quantity.increase' | t }}</span>
+    {% render 'icon', name: 'plus' %}
+  </button>
+</div>

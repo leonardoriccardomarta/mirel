@@ -1,0 +1,268 @@
+{
+  "sections": {
+    "video": {
+      "type": "video-banner",
+      "settings": {
+        "video": "",
+        "height": "large",
+        "overlay_opacity": 25,
+        "heading": "Skincare that explains itself",
+        "text": "Focused formulas, clear concentrations and ingredient lists you can read at a glance.",
+        "button_label": "Shop the collection",
+        "button_link": "/collections/all"
+      }
+    },
+    "bestsellers": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "Bestsellers",
+        "collection": "all",
+        "products_count": 4,
+        "show_view_all": true,
+        "enable_quick_add": true
+      }
+    },
+    "categories": {
+      "type": "collection-list",
+      "blocks": {
+        "category-1": {
+          "type": "collection",
+          "settings": {
+            "collection": ""
+          }
+        },
+        "category-2": {
+          "type": "collection",
+          "settings": {
+            "collection": ""
+          }
+        },
+        "category-3": {
+          "type": "collection",
+          "settings": {
+            "collection": ""
+          }
+        }
+      },
+      "block_order": [
+        "category-1",
+        "category-2",
+        "category-3"
+      ],
+      "settings": {
+        "heading": "Shop by category",
+        "show_count": true,
+        "color_scheme": "scheme-2"
+      }
+    },
+    "story": {
+      "type": "image-with-text",
+      "settings": {
+        "image": "",
+        "layout": "image-left",
+        "image_ratio": "portrait",
+        "eyebrow": "Our story",
+        "heading": "Made with intention",
+        "text": "<p>Every product starts with a simple question: does it earn its place? We keep formulas short, ingredients honest and packaging considered.</p>",
+        "button_label": "Discover more",
+        "button_link": ""
+      }
+    },
+    "results": {
+      "type": "before-after-slider",
+      "settings": {
+        "heading": "See the difference",
+        "before_image": "",
+        "after_image": "",
+        "color_scheme": "scheme-3"
+      }
+    },
+    "benefits": {
+      "type": "icon-benefits",
+      "blocks": {
+        "benefit-1": {
+          "type": "benefit",
+          "settings": {
+            "icon": "sparkle",
+            "heading": "Considered formulas",
+            "text": "A short list of ingredients, each chosen to do one thing well."
+          }
+        },
+        "benefit-2": {
+          "type": "benefit",
+          "settings": {
+            "icon": "heart",
+            "heading": "Clear how-to-use",
+            "text": "Step-by-step guidance on every product page."
+          }
+        },
+        "benefit-3": {
+          "type": "benefit",
+          "settings": {
+            "icon": "leaf",
+            "heading": "Made with care",
+            "text": "Attention to detail, from formula to packaging."
+          }
+        },
+        "benefit-4": {
+          "type": "benefit",
+          "settings": {
+            "icon": "truck",
+            "heading": "Complimentary shipping",
+            "text": "On every qualifying order."
+          }
+        }
+      },
+      "block_order": [
+        "benefit-1",
+        "benefit-2",
+        "benefit-3",
+        "benefit-4"
+      ],
+      "settings": {
+        "heading": "Our promise",
+        "alignment": "center"
+      }
+    },
+    "voices": {
+      "type": "testimonials",
+      "blocks": {
+        "voice-1": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "The only routine I have kept for more than a year. My skin looks calm, even and quietly luminous.",
+            "name": "Camille R.",
+            "role": "Paris",
+            "rating": 5
+          }
+        },
+        "voice-2": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "Beautifully made and genuinely effective. The texture alone makes the evening ritual something to look forward to.",
+            "name": "Eleanor W.",
+            "role": "London",
+            "rating": 5
+          }
+        },
+        "voice-3": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "I have tried everything. This is the first range that did less and delivered more.",
+            "name": "Sofia M.",
+            "role": "Milan",
+            "rating": 5
+          }
+        }
+      },
+      "block_order": [
+        "voice-1",
+        "voice-2",
+        "voice-3"
+      ],
+      "settings": {
+        "heading": "What our customers say",
+        "columns": 3,
+        "color_scheme": "scheme-2"
+      }
+    },
+    "journal": {
+      "type": "blog-posts",
+      "blocks": {
+        "sample-1": {
+          "type": "sample_post",
+          "settings": {
+            "eyebrow": "Skincare 101",
+            "title": "Building a routine that lasts",
+            "excerpt": "Start simple: cleanse, treat, protect. Add a step only when your skin is ready for it."
+          }
+        },
+        "sample-2": {
+          "type": "sample_post",
+          "settings": {
+            "eyebrow": "Ingredients",
+            "title": "Reading a label, without the jargon",
+            "excerpt": "What the first five ingredients tell you, and which claims you can safely ignore."
+          }
+        },
+        "sample-3": {
+          "type": "sample_post",
+          "settings": {
+            "eyebrow": "Ritual",
+            "title": "The five-minute evening ritual",
+            "excerpt": "A calm, unhurried sequence that fits any routine and any skin type."
+          }
+        }
+      },
+      "block_order": [
+        "sample-1",
+        "sample-2",
+        "sample-3"
+      ],
+      "settings": {
+        "heading": "From the journal",
+        "blog": "",
+        "posts_count": 3,
+        "show_date": true,
+        "show_excerpt": true,
+        "show_view_all": true,
+        "show_samples": true
+      }
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "q-1": {
+          "type": "question",
+          "settings": {
+            "question": "How should I build my routine?",
+            "answer": "<p>Begin with a cleanser and one treatment, and add a step only when your skin is comfortable. Each product page explains where it fits, morning or evening.</p>"
+          }
+        },
+        "q-2": {
+          "type": "question",
+          "settings": {
+            "question": "How should I introduce a new product?",
+            "answer": "<p>Introduce one new product at a time, and follow the usage instructions on its product page.</p>"
+          }
+        },
+        "q-3": {
+          "type": "question",
+          "settings": {
+            "question": "How long does delivery take?",
+            "answer": "<p>Orders leave our studio within two working days. Delivery estimates for your country are shown at checkout.</p>"
+          }
+        },
+        "q-4": {
+          "type": "question",
+          "settings": {
+            "question": "What is your returns policy?",
+            "answer": "<p>If a product is not right for you, return it within 30 days, even if opened, and we will refund it in full.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q-1",
+        "q-2",
+        "q-3",
+        "q-4"
+      ],
+      "settings": {
+        "heading": "Frequently asked questions",
+        "exclusive": true,
+        "enable_schema": true
+      }
+    }
+  },
+  "order": [
+    "video",
+    "bestsellers",
+    "categories",
+    "story",
+    "results",
+    "benefits",
+    "voices",
+    "journal",
+    "faq"
+  ]
+}

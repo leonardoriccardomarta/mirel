@@ -1,0 +1,59 @@
+{%- comment -%}
+  Renders a price with accessible sale / regular / unit price labelling.
+
+  Accepts:
+  - product: {Object} Product object (used for "from" pricing on cards)
+  - variant: {Object} (optional) Variant object; when present its price is shown instead of the product price
+  - unit_variant: {Object} (optional) Variant whose unit price is shown next to the product price. Used on cards, where
+    the price itself stays the product's ("from" price when variants differ) but a unit price is still required
+
+  Usage:
+  {% render 'price', product: product, variant: current_variant %}
+{%- endcomment -%}
+
+{%- liquid
+  if variant
+    assign current_price = variant.price
+    assign compare_at_price = variant.compare_at_price
+    assign price_varies = false
+    assign unit_price = variant.unit_price
+    assign unit_measurement = variant.unit_price_measurement
+  else
+    assign current_price = product.price
+    assign compare_at_price = product.compare_at_price
+    assign price_varies = product.price_varies
+    assign unit_price = unit_variant.unit_price
+    assign unit_measurement = unit_variant.unit_price_measurement
+  endif
+
+  assign on_sale = false
+  if compare_at_price > current_price
+    assign on_sale = true
+  endif
+-%}
+
+<div class="price{% if on_sale %} price--on-sale{% endif %}">
+  {%- if on_sale -%}
+    <span class="visually-hidden">{{ 'general.price.regular_price' | t }}</span>
+    <s class="price__compare">{{ compare_at_price | money }}</s>
+    <span class="visually-hidden">{{ 'general.price.sale_price' | t }}</span>
+    <span class="price__current">{{ current_price | money }}</span>
+  {%- elsif price_varies -%}
+    {%- assign from_price = current_price | money -%}
+    <span class="price__current">{{ 'general.price.from_price_html' | t: price: from_price }}</span>
+  {%- else -%}
+    <span class="visually-hidden">{{ 'general.price.regular_price' | t }}</span>
+    <span class="price__current">{{ current_price | money }}</span>
+  {%- endif -%}
+
+  {%- if unit_measurement -%}
+    <span class="price__unit">
+      <span class="visually-hidden">{{ 'general.price.unit_price' | t }}</span>
+      {{ unit_price | money }}
+      <span aria-hidden="true">/</span>
+      <span class="visually-hidden">{{ 'general.price.unit_price_separator' | t }}</span>
+      {% if unit_measurement.reference_value != 1 %}{{ unit_measurement.reference_value }}{% endif %}
+      {{ unit_measurement.reference_unit }}
+    </span>
+  {%- endif -%}
+</div>

@@ -1,0 +1,74 @@
+<section class="auth page-width">
+  <div class="auth__card">
+    <h1 class="auth__title">{{ 'customers.activate_account.title' | t }}</h1>
+    <p class="auth__text">{{ 'customers.activate_account.text' | t }}</p>
+
+    {%- form 'activate_customer_password', id: 'ActivateAccountForm', class: 'auth__form' -%}
+      {%- if form.errors -%}
+        <div class="form-error" role="alert" id="ActivateErrors">{{ form.errors | default_errors }}</div>
+      {%- endif -%}
+
+      {% render 'form-field',
+        id: 'ActivatePassword',
+        name: 'customer[password]',
+        type: 'password',
+        label_key: 'customers.activate_account.password',
+        autocomplete: 'new-password',
+        required: true,
+        invalid: form.errors,
+        describedby: 'ActivateErrors'
+      %}
+      {% render 'form-field',
+        id: 'ActivatePasswordConfirmation',
+        name: 'customer[password_confirmation]',
+        type: 'password',
+        label_key: 'customers.activate_account.password_confirmation',
+        autocomplete: 'new-password',
+        required: true,
+        invalid: form.errors,
+        describedby: 'ActivateErrors'
+      %}
+
+      <button class="button button--primary button--full" type="submit">
+        {{- 'customers.activate_account.submit' | t -}}
+      </button>
+      {%- comment -%} formnovalidate: declining must work without filling in a password. {%- endcomment -%}
+      <button class="button button--secondary button--full" type="submit" name="decline" value="true" formnovalidate>
+        {{- 'customers.activate_account.decline' | t -}}
+      </button>
+    {%- endform -%}
+  </div>
+
+  {%- for block in section.blocks -%}
+    {%- if block.type == '@app' -%}
+      {% render block %}
+    {%- else -%}
+      <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+    {%- endif -%}
+  {%- endfor -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.main-activate-account.name",
+  "tag": "div",
+  "class": "section-main-activate-account",
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

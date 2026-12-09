@@ -1,0 +1,156 @@
+{%- liquid
+  assign has_timer = false
+  if section.settings.end_date != blank
+    assign has_timer = true
+  endif
+-%}
+
+<section
+  class="countdown {% render 'color-scheme', scheme: section.settings.color_scheme %}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="Countdown-{{ section.id }}"
+  {% endif %}
+  data-countdown
+  {% if has_timer %}
+    data-end="{{ section.settings.end_date | strip | escape }}"
+  {% endif %}
+  {% if section.settings.hide_when_expired %}
+    data-hide-expired
+  {% endif %}
+>
+  <div class="countdown__inner page-width">
+    <div class="countdown__copy">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="countdown__heading" id="Countdown-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <p class="countdown__text">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if has_timer -%}
+      {%- comment -%}
+        The numbers are drawn by theme.js. role="timer" with aria-live="off" keeps screen readers quiet every second;
+        the expiry is announced once through the status region.
+      {%- endcomment -%}
+      <div class="countdown__timer" role="timer" aria-live="off" data-countdown-timer>
+        {%- for unit in (1..4) -%}
+          {%- liquid
+            case unit
+              when 1
+                assign unit_key = 'days'
+              when 2
+                assign unit_key = 'hours'
+              when 3
+                assign unit_key = 'minutes'
+              else
+                assign unit_key = 'seconds'
+            endcase
+            assign unit_label = 'sections.countdown.' | append: unit_key
+          -%}
+          <div class="countdown__unit">
+            <span class="countdown__value" data-countdown-{{ unit_key }}>--</span>
+            <span class="countdown__label">{{ unit_label | t }}</span>
+          </div>
+        {%- endfor -%}
+      </div>
+      <p class="countdown__expired" data-countdown-expired role="status" hidden>
+        {%- if section.settings.expired_text != blank -%}
+          {{- section.settings.expired_text | escape -}}
+        {%- else -%}
+          {{- 'sections.countdown.expired' | t -}}
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+
+    {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+      <a class="button button--primary countdown__button" href="{{ section.settings.button_link }}">
+        {{- section.settings.button_label | escape -}}
+      </a>
+    {%- endif -%}
+
+    {%- for block in section.blocks -%}
+      {%- if block.type == '@app' -%}
+        {% render block %}
+      {%- else -%}
+        <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.countdown-banner.name",
+  "tag": "div",
+  "class": "section-countdown",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.countdown-banner.settings.heading.label",
+      "default": "t:sections.countdown-banner.settings.heading.default"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "t:sections.countdown-banner.settings.text.label"
+    },
+    {
+      "type": "text",
+      "id": "end_date",
+      "label": "t:sections.countdown-banner.settings.end_date.label",
+      "info": "t:sections.countdown-banner.settings.end_date.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_when_expired",
+      "label": "t:sections.countdown-banner.settings.hide_when_expired.label",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "expired_text",
+      "label": "t:sections.countdown-banner.settings.expired_text.label"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.countdown-banner.settings.button_label.label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.countdown-banner.settings.button_link.label"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.countdown-banner.presets.name"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,167 @@
+{%- liquid
+  assign menu = linklists[section.settings.menu]
+  assign logo = section.settings.logo
+  assign logo_width = section.settings.logo_width
+-%}
+
+<header class="header" data-header>
+  <div class="header__inner page-width">
+    <button
+      class="icon-button header__menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="MenuPanel"
+      data-panel-toggle="menu"
+    >
+      <span class="visually-hidden">{{ 'header.menu' | t }}</span>
+      {% render 'icon', name: 'menu' %}
+    </button>
+
+    <a class="header__brand" href="{{ routes.root_url }}">
+      {%- if logo != blank -%}
+        {{
+          logo
+          | image_url: width: 480
+          | image_tag:
+            loading: 'eager',
+            fetchpriority: 'high',
+            sizes: '(min-width: 750px) 240px, 160px',
+            widths: '120, 240, 360, 480',
+            width: logo_width,
+            class: 'header__logo',
+            alt: shop.name
+        }}
+      {%- else -%}
+        <span class="header__brand-text h3">{{ shop.name }}</span>
+      {%- endif -%}
+    </a>
+
+    <nav class="header__nav" aria-label="{{ 'header.main_navigation' | t }}" data-header-nav>
+      {% render 'header-nav', menu: menu, blocks: section.blocks, enable_mega: section.settings.enable_mega_menu %}
+    </nav>
+
+    <div class="header__actions">
+      {%- if section.settings.show_localization -%}
+        <div class="header__localization">
+          {% render 'localization-form', context: 'header', show_country: true, show_language: true %}
+        </div>
+      {%- endif -%}
+
+      {%- comment -%} Opens the instant-search overlay; without JavaScript it is a plain link to the search page. {%- endcomment -%}
+      <a
+        class="icon-button header__search"
+        href="{{ routes.search_url }}"
+        aria-haspopup="dialog"
+        aria-controls="SearchOverlay"
+        aria-expanded="false"
+        data-panel-toggle="search"
+      >
+        <span class="visually-hidden">{{ 'header.search' | t }}</span>
+        {% render 'icon', name: 'search' %}
+      </a>
+
+      {%- if shop.customer_accounts_enabled -%}
+        {%- comment -%}
+          Shopify's account component: sign-in, the account menu and Shop recognition. It sits in the header, which is
+          shown on desktop and on mobile alike, so customers can reach their account from any page.
+        {%- endcomment -%}
+        <shopify-account class="header__account" menu="{{ section.settings.customer_account_menu }}"></shopify-account>
+      {%- endif -%}
+
+      <a
+        class="icon-button header__cart"
+        href="{{ routes.cart_url }}"
+        aria-haspopup="dialog"
+        aria-controls="CartDrawer"
+        aria-expanded="false"
+        data-panel-toggle="cart"
+      >
+        <span class="visually-hidden">{{ 'header.cart' | t }}</span>
+        {% render 'icon', name: 'cart' %}
+        <span class="cart-bubble" data-cart-bubble{% if cart.item_count == 0 %} hidden{% endif %}>
+          <span data-cart-count>{{ cart.item_count }}</span>
+          <span class="visually-hidden">{{ 'header.cart_count' | t: count: cart.item_count }}</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "t:sections.header.name",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "t:sections.header.settings.logo.label"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "t:sections.header.settings.logo_width.label",
+      "min": 60,
+      "max": 240,
+      "step": 10,
+      "unit": "px",
+      "default": 120
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "t:sections.header.settings.menu.label",
+      "default": "main-menu"
+    },
+    {
+      "type": "link_list",
+      "id": "customer_account_menu",
+      "label": "t:sections.header.settings.customer_account_menu.label",
+      "default": "customer-account-main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_mega_menu",
+      "label": "t:sections.header.settings.enable_mega_menu.label",
+      "info": "t:sections.header.settings.enable_mega_menu.info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_localization",
+      "label": "t:sections.header.settings.show_localization.label",
+      "info": "t:sections.header.settings.show_localization.info",
+      "default": false
+    }
+  ],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "mega_promo",
+      "name": "t:sections.header.blocks.mega_promo.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "menu_item",
+          "label": "t:sections.header.blocks.mega_promo.settings.menu_item.label",
+          "info": "t:sections.header.blocks.mega_promo.settings.menu_item.info"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.header.blocks.mega_promo.settings.image.label"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.header.blocks.mega_promo.settings.heading.label"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:sections.header.blocks.mega_promo.settings.link.label"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

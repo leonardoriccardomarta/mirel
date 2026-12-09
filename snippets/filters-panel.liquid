@@ -1,0 +1,40 @@
+{%- comment -%}
+  Filters panel: a bottom sheet below 990px (opened by theme.js), a static sidebar from 990px. Shared by the collection
+  page and the search results page.
+
+  Accepts:
+  - results: {Object} The collection, or the search object
+  - form_action: {String} Where the filter form submits
+  - clear_url: {String} Address with every filter cleared
+  - results_count: {Number} Number of matching items
+  - search_terms: {String} (optional) Search terms to keep in the form
+  - section_id: {String} Id of the section
+  - active_count: {Number} Number of active filters
+
+  Usage:
+  {% render 'filters-panel', results: collection, form_action: collection.url, clear_url: clear_url, results_count: collection.products_count, section_id: section.id, active_count: active_count %}
+{%- endcomment -%}
+
+  <aside class="filters" id="Filters-{{ section_id }}" aria-label="{{ 'collections.filters.title' | t }}" data-filters>
+    <div class="filters__overlay" data-filters-close></div>
+    <div class="filters__panel" data-filters-panel tabindex="-1">
+      <div class="filters__header">
+        <h2 class="filters__title h3">{{ 'collections.filters.title' | t }}</h2>
+        <button class="icon-button filters__close" type="button" data-filters-close>
+          <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+          {% render 'icon', name: 'close' %}
+        </button>
+      </div>
+      <div class="filters__body" data-filters-body>
+        {% render 'collection-filters',
+        results: results,
+        form_action: form_action,
+        clear_url: clear_url,
+        results_count: results_count,
+        search_terms: search_terms,
+        section_id: section_id,
+        active_count: active_count
+      %}
+      </div>
+    </div>
+  </aside>

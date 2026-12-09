@@ -1,0 +1,52 @@
+{
+  "name": "t:sections.footer.name",
+  "type": "footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "brand": {
+          "type": "brand",
+          "settings": {
+            "heading": "",
+            "text": "Thoughtful formulas and honest ingredients, made to be used every day."
+          }
+        },
+        "link_list_RK8TFz": {
+          "type": "link_list",
+          "settings": {
+            "heading": "Shop",
+            "menu": "footer"
+          }
+        },
+        "link_list_YiXJ4E": {
+          "type": "links",
+          "settings": {
+            "heading": "Company",
+            "link_1_label": "My account",
+            "link_1_url": "/account",
+            "link_2_label": "Cart",
+            "link_2_url": "/cart"
+          }
+        }
+      },
+      "block_order": [
+        "brand",
+        "link_list_RK8TFz",
+        "link_list_YiXJ4E"
+      ],
+      "settings": {
+        "show_newsletter": true,
+        "newsletter_heading": "",
+        "newsletter_text": "",
+        "show_policies": true,
+        "show_payment_icons": true,
+        "show_localization": true,
+        "color_scheme": "scheme-4"
+      }
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

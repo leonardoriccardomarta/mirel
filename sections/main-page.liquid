@@ -1,0 +1,36 @@
+<article class="page page-width">
+  <h1 class="page__title">{{ page.title }}</h1>
+  <div class="page__content rte">{{ page.content }}</div>
+  {%- for block in section.blocks -%}
+    {%- if block.type == '@app' -%}
+      {% render block %}
+    {%- else -%}
+      <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+    {%- endif -%}
+  {%- endfor -%}
+</article>
+
+{% schema %}
+{
+  "name": "t:sections.main-page.name",
+  "tag": "div",
+  "class": "section-main-page",
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

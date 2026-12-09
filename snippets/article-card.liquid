@@ -1,0 +1,49 @@
+{%- comment -%}
+  Blog article card. Like product-card, the whole card is clickable through a stretched link on the title,
+  so there is exactly one tab stop per card.
+
+  Accepts:
+  - article: {Object} Article object
+  - show_image: {Boolean} (optional) Show the featured image
+  - show_date: {Boolean} (optional) Show the publish date
+  - show_excerpt: {Boolean} (optional) Show a short excerpt
+  - heading_tag: {String} (optional) 'h2' or 'h3' (default); use 'h2' when the cards follow the page's h1 directly
+
+  Usage:
+  {% render 'article-card', article: article, show_image: true, show_date: true, show_excerpt: true %}
+{%- endcomment -%}
+
+{%- assign title_tag = heading_tag | default: 'h3' -%}
+
+<article class="article-card">
+  {%- if show_image -%}
+    <div class="article-card__media">
+      {%- if article.image -%}
+        {{
+          article.image
+          | image_url: width: 1200
+          | image_tag:
+            loading: 'lazy',
+            sizes: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw',
+            widths: '400, 600, 800, 1000, 1200',
+            class: 'article-card__image'
+        }}
+      {%- else -%}
+        {{ 'image' | placeholder_svg_tag: 'article-card__image placeholder' }}
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  <div class="article-card__info">
+    {%- if show_date -%}
+      <p class="eyebrow article-card__date">{{ article.published_at | time_tag: format: 'date' }}</p>
+    {%- endif -%}
+    <{{ title_tag }} class="article-card__title h3">
+      <a class="article-card__link" href="{{ article.url }}">{{ article.title }}</a>
+    </{{ title_tag }}>
+    {%- if show_excerpt -%}
+      <p class="article-card__excerpt">{{ article.excerpt_or_content | strip_html | truncatewords: 28 }}</p>
+    {%- endif -%}
+    <span class="article-card__more link" aria-hidden="true">{{ 'blogs.general.read_more' | t }}</span>
+  </div>
+</article>

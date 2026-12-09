@@ -1,0 +1,93 @@
+{%- comment -%}
+  Renders a link list with one level of disclosure (<details>) submenus. Works with mouse, touch and keyboard.
+
+  Accepts:
+  - menu: {Object} Linklist object
+  - class: {String} (optional) Extra class on the root list
+
+  Usage:
+  {% render 'menu-list', menu: linklists['main-menu'], class: 'menu-list--inline' %}
+{%- endcomment -%}
+
+{%- if menu != blank and menu.links.size > 0 -%}
+  <ul class="menu-list{% if class != blank %} {{ class }}{% endif %}" role="list">
+    {%- for link in menu.links -%}
+      <li class="menu-list__item">
+        {%- if link.links.size > 0 -%}
+          <details class="menu-list__details" data-menu-details>
+            <summary class="menu-list__link menu-list__summary">
+              <span>{{ link.title }}</span>
+              {% render 'icon', name: 'chevron-down' %}
+            </summary>
+            <ul class="menu-list__submenu" role="list">
+              <li>
+                <a
+                  class="menu-list__sublink"
+                  href="{{ link.url }}"
+                  {% if link.current %}
+                    aria-current="page"
+                  {% endif %}
+                >
+                  {{- 'header.view_all' | t: title: link.title -}}
+                </a>
+              </li>
+              {%- for child in link.links -%}
+                <li>
+                  {%- if child.links.size > 0 -%}
+                    {%- comment -%} Third level (mega menu columns on desktop): a nested disclosure on mobile. {%- endcomment -%}
+                    <details class="menu-list__details menu-list__details--nested">
+                      <summary class="menu-list__sublink menu-list__summary">
+                        <span>{{ child.title }}</span>
+                        {% render 'icon', name: 'chevron-down' %}
+                      </summary>
+                      <ul class="menu-list__submenu menu-list__submenu--nested" role="list">
+                        <li>
+                          <a class="menu-list__sublink" href="{{ child.url }}">
+                            {{- 'header.view_all' | t: title: child.title -}}
+                          </a>
+                        </li>
+                        {%- for grandchild in child.links -%}
+                          <li>
+                            <a
+                              class="menu-list__sublink"
+                              href="{{ grandchild.url }}"
+                              {% if grandchild.current %}
+                                aria-current="page"
+                              {% endif %}
+                            >
+                              {{- grandchild.title -}}
+                            </a>
+                          </li>
+                        {%- endfor -%}
+                      </ul>
+                    </details>
+                  {%- else -%}
+                    <a
+                      class="menu-list__sublink"
+                      href="{{ child.url }}"
+                      {% if child.current %}
+                        aria-current="page"
+                      {% endif %}
+                    >
+                      {{- child.title -}}
+                    </a>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </details>
+        {%- else -%}
+          <a
+            class="menu-list__link"
+            href="{{ link.url }}"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            {{- link.title -}}
+          </a>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+{%- endif -%}

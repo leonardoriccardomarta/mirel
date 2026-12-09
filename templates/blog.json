@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-blog",
+      "blocks": {
+        "sample-1": {
+          "type": "sample_post",
+          "settings": {
+            "eyebrow": "Skincare 101",
+            "title": "Building a routine that lasts",
+            "excerpt": "Start simple: cleanse, treat, protect. Add a step only when your skin is ready for it."
+          }
+        },
+        "sample-2": {
+          "type": "sample_post",
+          "settings": {
+            "eyebrow": "Ingredients",
+            "title": "Reading a label, without the jargon",
+            "excerpt": "What the first five ingredients tell you, and which claims you can safely ignore."
+          }
+        },
+        "sample-3": {
+          "type": "sample_post",
+          "settings": {
+            "eyebrow": "Ritual",
+            "title": "The five-minute evening ritual",
+            "excerpt": "A calm, unhurried sequence that fits any routine and any skin type."
+          }
+        }
+      },
+      "block_order": [
+        "sample-1",
+        "sample-2",
+        "sample-3"
+      ],
+      "settings": {
+        "articles_per_page": 9,
+        "show_image": true,
+        "show_date": true,
+        "show_excerpt": true,
+        "show_samples": true
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

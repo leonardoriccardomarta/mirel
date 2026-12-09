@@ -1,0 +1,173 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "heading": "Skincare that explains itself",
+        "text": "Clear ingredient lists and active concentrations, on every product page.",
+        "button_label": "Shop the range",
+        "button_link": "/collections/all"
+      }
+    },
+    "benefits": {
+      "type": "icon-benefits",
+      "settings": {
+        "heading": "Considered, in detail",
+        "alignment": "center"
+      },
+      "blocks": {
+        "benefit-1": {
+          "type": "benefit",
+          "settings": {
+            "icon": "shield",
+            "heading": "Clear ingredient lists",
+            "text": "Every ingredient is named and explained."
+          }
+        },
+        "benefit-2": {
+          "type": "benefit",
+          "settings": {
+            "icon": "drop",
+            "heading": "Simple formulas",
+            "text": "Short ingredient lists, each ingredient with a purpose."
+          }
+        },
+        "benefit-3": {
+          "type": "benefit",
+          "settings": {
+            "icon": "sparkle",
+            "heading": "Disclosed actives",
+            "text": "Every concentration is listed on the product page."
+          }
+        }
+      },
+      "block_order": [
+        "benefit-1",
+        "benefit-2",
+        "benefit-3"
+      ]
+    },
+    "range": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "The range",
+        "collection": "all",
+        "products_count": 4,
+        "show_view_all": true,
+        "enable_quick_add": true
+      }
+    },
+    "results": {
+      "type": "before-after-slider",
+      "settings": {
+        "heading": "See the difference"
+      }
+    },
+    "science": {
+      "type": "image-with-text",
+      "settings": {
+        "layout": "image-right",
+        "image_ratio": "square",
+        "eyebrow": "Formulation",
+        "heading": "Ingredients, explained",
+        "text": "<p>Active concentrations are shown on every product page, with a plain-language note on what each ingredient does.</p>",
+        "button_label": "See the ingredients",
+        "button_link": "/collections/all"
+      }
+    },
+    "partners": {
+      "type": "logo-list",
+      "settings": {
+        "heading": "As featured in",
+        "logo_height": 28,
+        "grayscale": true,
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "partner-1": {
+          "type": "logo",
+          "settings": {
+            "name": "Publication one"
+          }
+        },
+        "partner-2": {
+          "type": "logo",
+          "settings": {
+            "name": "Publication two"
+          }
+        },
+        "partner-3": {
+          "type": "logo",
+          "settings": {
+            "name": "Stockist one"
+          }
+        },
+        "partner-4": {
+          "type": "logo",
+          "settings": {
+            "name": "Stockist two"
+          }
+        }
+      },
+      "block_order": [
+        "partner-1",
+        "partner-2",
+        "partner-3",
+        "partner-4"
+      ]
+    },
+    "faq": {
+      "type": "faq",
+      "settings": {
+        "heading": "Questions, answered",
+        "exclusive": true,
+        "enable_schema": true
+      },
+      "blocks": {
+        "q-1": {
+          "type": "question",
+          "settings": {
+            "question": "How should I introduce a new product?",
+            "answer": "<p>Introduce one new product at a time, and follow the usage instructions on its product page.</p>"
+          }
+        },
+        "q-2": {
+          "type": "question",
+          "settings": {
+            "question": "Can I combine it with other actives?",
+            "answer": "<p>Each product page lists what to use it with, and what to keep apart.</p>"
+          }
+        },
+        "q-3": {
+          "type": "question",
+          "settings": {
+            "question": "How long until I see results?",
+            "answer": "<p>Skin changes over time, so give any new routine a full cycle of consistent use before judging it.</p>"
+          }
+        },
+        "q-4": {
+          "type": "question",
+          "settings": {
+            "question": "Do you ship internationally?",
+            "answer": "<p>Yes. Shipping options and delivery times are shown at checkout for your country.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q-1",
+        "q-2",
+        "q-3",
+        "q-4"
+      ]
+    }
+  },
+  "order": [
+    "hero",
+    "benefits",
+    "range",
+    "results",
+    "science",
+    "partners",
+    "faq"
+  ]
+}

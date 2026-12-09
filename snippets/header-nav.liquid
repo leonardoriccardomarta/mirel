@@ -1,0 +1,170 @@
+{%- comment -%}
+  Desktop header navigation.
+  - Top-level items whose children have children of their own (3 levels) open a full-width, multi-column MEGA MENU:
+    second-level links are the column headings, third-level links the lists. Promo blocks (image + heading + link)
+    attached to the item by its name are shown as an extra column.
+  - Top-level items with one level of children open a simple dropdown.
+  Both use <details>, so they work with click, keyboard and (on devices with a mouse) hover; see HeaderMenu in theme.js.
+
+  Accepts:
+  - menu: {Object} Linklist object
+  - blocks: {Array} The header section's blocks (mega_promo)
+  - enable_mega: {Boolean} Turn mega menus on
+
+  Usage:
+  {% render 'header-nav', menu: menu, blocks: section.blocks, enable_mega: section.settings.enable_mega_menu %}
+{%- endcomment -%}
+
+{%- if menu != blank and menu.links.size > 0 -%}
+  <ul class="menu-list menu-list--inline" role="list">
+    {%- for link in menu.links -%}
+      {%- liquid
+        assign has_mega = false
+        if enable_mega and link.links.size > 0
+          for child in link.links
+            if child.links.size > 0
+              assign has_mega = true
+            endif
+          endfor
+        endif
+        assign link_key = link.title | downcase | strip
+      -%}
+
+      <li class="menu-list__item{% if has_mega %} menu-list__item--mega{% endif %}">
+        {%- if has_mega -%}
+          <details class="menu-list__details mega" data-menu-details>
+            <summary class="menu-list__link menu-list__summary">
+              <span>{{ link.title }}</span>
+              {% render 'icon', name: 'chevron-down' %}
+            </summary>
+
+            <div class="mega__panel">
+              <div class="mega__inner page-width">
+                <ul class="mega__columns" role="list">
+                  {%- for child in link.links -%}
+                    <li class="mega__column">
+                      <a
+                        class="mega__heading"
+                        href="{{ child.url }}"
+                        {% if child.current %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        {{- child.title -}}
+                      </a>
+                      {%- if child.links.size > 0 -%}
+                        <ul class="mega__links" role="list">
+                          {%- for grandchild in child.links -%}
+                            <li>
+                              <a
+                                class="mega__link"
+                                href="{{ grandchild.url }}"
+                                {% if grandchild.current %}
+                                  aria-current="page"
+                                {% endif %}
+                              >
+                                {{- grandchild.title -}}
+                              </a>
+                            </li>
+                          {%- endfor -%}
+                        </ul>
+                      {%- endif -%}
+                    </li>
+                  {%- endfor -%}
+                </ul>
+
+                {%- for block in blocks -%}
+                  {%- if block.type == 'mega_promo' -%}
+                    {%- assign promo_key = block.settings.menu_item | downcase | strip -%}
+                    {%- if promo_key == link_key -%}
+                      {%- assign promo_tag = 'div' -%}
+                      {%- if block.settings.link != blank -%}
+                        {%- assign promo_tag = 'a' -%}
+                      {%- endif -%}
+                      <{{ promo_tag }}
+                        class="mega__promo"
+                        {% if promo_tag == 'a' %}
+                          href="{{ block.settings.link }}"
+                        {% endif %}
+                        {{ block.shopify_attributes }}
+                      >
+                        <span class="mega__promo-media">
+                          {%- if block.settings.image != blank -%}
+                            {{
+                              block.settings.image
+                              | image_url: width: 640
+                              | image_tag:
+                                loading: 'lazy',
+                                sizes: '288px',
+                                widths: '288, 432, 576',
+                                alt: '',
+                                class: 'mega__promo-image'
+                            }}
+                          {%- else -%}
+                            {{ 'lifestyle-1' | placeholder_svg_tag: 'mega__promo-image placeholder' }}
+                          {%- endif -%}
+                        </span>
+                        {%- if block.settings.heading != blank -%}
+                          <span class="mega__promo-heading">{{ block.settings.heading | escape }}</span>
+                        {%- endif -%}
+                      </{{ promo_tag }}>
+                    {%- endif -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+
+              <div class="mega__footer page-width">
+                <a class="link" href="{{ link.url }}">{{ 'header.view_all' | t: title: link.title }}</a>
+              </div>
+            </div>
+          </details>
+
+        {%- elsif link.links.size > 0 -%}
+          <details class="menu-list__details" data-menu-details>
+            <summary class="menu-list__link menu-list__summary">
+              <span>{{ link.title }}</span>
+              {% render 'icon', name: 'chevron-down' %}
+            </summary>
+            <ul class="menu-list__submenu" role="list">
+              <li>
+                <a
+                  class="menu-list__sublink"
+                  href="{{ link.url }}"
+                  {% if link.current %}
+                    aria-current="page"
+                  {% endif %}
+                >
+                  {{- 'header.view_all' | t: title: link.title -}}
+                </a>
+              </li>
+              {%- for child in link.links -%}
+                <li>
+                  <a
+                    class="menu-list__sublink"
+                    href="{{ child.url }}"
+                    {% if child.current %}
+                      aria-current="page"
+                    {% endif %}
+                  >
+                    {{- child.title -}}
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </details>
+
+        {%- else -%}
+          <a
+            class="menu-list__link"
+            href="{{ link.url }}"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            {{- link.title -}}
+          </a>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+{%- endif -%}

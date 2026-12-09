@@ -1,0 +1,33 @@
+{%- comment -%}
+  Social profile links from Theme settings > Social media. Outputs nothing when no profile URL is set.
+  Links open in a new tab and say so for screen readers.
+
+  Usage:
+  {% render 'social-links' %}
+{%- endcomment -%}
+
+{%- assign networks = 'instagram,facebook,tiktok,pinterest,youtube,x' | split: ',' -%}
+
+{%- capture social_items -%}
+  {%- for network in networks -%}
+    {%- assign setting_key = 'social_' | append: network -%}
+    {%- assign network_url = settings[setting_key] -%}
+    {%- if network_url != blank -%}
+      {%- assign network_label_key = 'social.' | append: network -%}
+      <li>
+        <a class="footer__link" href="{{ network_url }}" rel="me noopener" target="_blank">
+          {{- network_label_key | t -}}
+          <span class="visually-hidden"> ({{ 'social.opens_new_tab' | t }})</span>
+        </a>
+      </li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if social_items contains '<li>' -%}
+  <nav class="footer__social" aria-label="{{ 'social.label' | t }}">
+    <ul class="footer__social-list" role="list">
+      {{ social_items }}
+    </ul>
+  </nav>
+{%- endif -%}

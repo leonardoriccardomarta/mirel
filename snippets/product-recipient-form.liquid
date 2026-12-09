@@ -1,0 +1,82 @@
+{%- comment -%}
+  Gift card products: lets the buyer send the card to someone else, with a message and a delivery date.
+  Rendered inside the product form ({% form 'product' %}), so the fields travel with the add-to-cart request as line
+  item properties. theme.js (RecipientForm) shows the fields only while the box is checked, and disables them
+  otherwise so nothing is sent.
+
+  Accepts:
+  - form: {Object} The product form (form.email, form.name, form.message, form.send_on keep what the buyer typed)
+  - section_id: {String} Used to keep element ids unique
+
+  Usage:
+  {% render 'product-recipient-form', form: form, section_id: section.id %}
+{%- endcomment -%}
+
+{%- assign recipient_open = false -%}
+{%- if form.email != blank or form.name != blank or form.message != blank or form.send_on != blank -%}
+  {%- assign recipient_open = true -%}
+{%- endif -%}
+
+<div class="recipient" data-recipient>
+  <div class="recipient__toggle">
+    <input
+      class="recipient__checkbox"
+      type="checkbox"
+      id="Recipient-toggle-{{ section_id }}"
+      name="properties[__shopify_send_gift_card_to_recipient]"
+      value="on"
+      data-recipient-toggle
+      {% if recipient_open %}
+        checked
+      {% endif %}
+    >
+    <label for="Recipient-toggle-{{ section_id }}">{{ 'products.recipient.send_to_recipient' | t }}</label>
+  </div>
+
+  <div class="recipient__fields" data-recipient-fields>
+    <div class="recipient__field">
+      <label class="product-form__label" for="Recipient-email-{{ section_id }}">{{ 'products.recipient.email' | t }}</label>
+      <input
+        class="input"
+        type="email"
+        id="Recipient-email-{{ section_id }}"
+        name="properties[Recipient email]"
+        autocomplete="off"
+        value="{{ form.email | escape }}"
+      >
+    </div>
+    <div class="recipient__field">
+      <label class="product-form__label" for="Recipient-name-{{ section_id }}">{{ 'products.recipient.name' | t }}</label>
+      <input
+        class="input"
+        type="text"
+        id="Recipient-name-{{ section_id }}"
+        name="properties[Recipient name]"
+        autocomplete="off"
+        value="{{ form.name | escape }}"
+      >
+    </div>
+    <div class="recipient__field">
+      <label class="product-form__label" for="Recipient-message-{{ section_id }}">{{ 'products.recipient.message' | t }}</label>
+      <textarea
+        class="input"
+        id="Recipient-message-{{ section_id }}"
+        name="properties[Message]"
+        rows="3"
+        maxlength="200"
+      >{{ form.message | escape }}</textarea>
+      <p class="recipient__hint">{{ 'products.recipient.message_hint' | t }}</p>
+    </div>
+    <div class="recipient__field">
+      <label class="product-form__label" for="Recipient-send-on-{{ section_id }}">{{ 'products.recipient.send_on' | t }}</label>
+      <input
+        class="input"
+        type="date"
+        id="Recipient-send-on-{{ section_id }}"
+        name="properties[Send on]"
+        value="{{ form.send_on | escape }}"
+      >
+      <p class="recipient__hint">{{ 'products.recipient.send_on_hint' | t }}</p>
+    </div>
+  </div>
+</div>

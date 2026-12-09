@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main": {
+      "type": "contact-form",
+      "settings": {
+        "show_phone": true
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

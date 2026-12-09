@@ -1,0 +1,37 @@
+{%- comment -%}
+  Custom Liquid: a free-form section for app snippets and other Liquid code. Available on every template that
+  supports sections.
+{%- endcomment -%}
+
+<div class="custom-liquid custom-liquid--section page-width">
+  {{ section.settings.custom_liquid }}
+  {%- for block in section.blocks -%}
+    {% render block %}
+  {%- endfor -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.custom-liquid.name",
+  "tag": "section",
+  "class": "section-custom-liquid",
+  "settings": [
+    {
+      "type": "liquid",
+      "id": "custom_liquid",
+      "label": "t:shared.custom_liquid.label",
+      "info": "t:shared.custom_liquid.info"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.custom-liquid.presets.name"
+    }
+  ]
+}
+{% endschema %}

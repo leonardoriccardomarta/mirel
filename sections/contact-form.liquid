@@ -1,0 +1,111 @@
+<section class="contact page-width">
+  <header class="contact__header">
+    <h1 class="contact__title">{{ page.title }}</h1>
+    {%- if page.content != blank -%}
+      <div class="contact__intro rte">{{ page.content }}</div>
+    {%- endif -%}
+  </header>
+
+  {%- form 'contact', id: 'ContactForm', class: 'contact__form' -%}
+    {%- comment -%} Computed here: render arguments cannot contain filters like `| default`. {%- endcomment -%}
+    {%- liquid
+      assign contact_name = form.name | default: customer.name
+      assign contact_email = form.email | default: customer.email
+    -%}
+
+    {%- if form.posted_successfully? -%}
+      <p class="form-success" role="status">{{ 'contact.form.success' | t }}</p>
+    {%- elsif form.errors -%}
+      <div class="form-error" role="alert" id="ContactErrors">{{ form.errors | default_errors }}</div>
+    {%- endif -%}
+
+    <div class="contact__row">
+      {% render 'form-field',
+        id: 'ContactName',
+        name: 'contact[name]',
+        label_key: 'contact.form.name',
+        value: contact_name,
+        autocomplete: 'name',
+        required: true,
+        invalid: form.errors,
+        describedby: 'ContactErrors'
+      %}
+      {% render 'form-field',
+        id: 'ContactEmail',
+        name: 'contact[email]',
+        type: 'email',
+        label_key: 'contact.form.email',
+        value: contact_email,
+        autocomplete: 'email',
+        required: true,
+        invalid: form.errors,
+        describedby: 'ContactErrors'
+      %}
+    </div>
+
+    {%- if section.settings.show_phone -%}
+      {% render 'form-field',
+        id: 'ContactPhone',
+        name: 'contact[phone]',
+        type: 'tel',
+        label_key: 'contact.form.phone',
+        value: form.phone,
+        autocomplete: 'tel'
+      %}
+    {%- endif -%}
+
+    {% render 'form-field',
+      id: 'ContactMessage',
+      name: 'contact[body]',
+      type: 'textarea',
+      label_key: 'contact.form.message',
+      value: form.body,
+      required: true,
+      invalid: form.errors,
+      describedby: 'ContactErrors'
+    %}
+
+    <button class="button button--primary" type="submit">{{ 'contact.form.submit' | t }}</button>
+  {%- endform -%}
+
+  {%- for block in section.blocks -%}
+    {%- if block.type == '@app' -%}
+      {% render block %}
+    {%- else -%}
+      <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+    {%- endif -%}
+  {%- endfor -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.contact-form.name",
+  "tag": "div",
+  "class": "section-contact-form",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_phone",
+      "label": "t:sections.contact-form.settings.show_phone.label",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

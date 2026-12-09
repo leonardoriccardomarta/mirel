@@ -1,0 +1,163 @@
+{%- comment -%}
+  Body of the filters (Storefront Filtering API) for a collection or for search results. Renders every filter
+  configured in Shopify's Search and Discovery app: list / boolean filters (availability, skin type metafield, product type...)
+  as checkboxes and the price range as two number inputs. A "skin type" filter appears automatically once a
+  product metafield (or tag) filter with that name is added in Search & Discovery.
+
+  Without JavaScript the form submits with a plain GET ("Apply" button). theme.js (CollectionFilters) submits it
+  with fetch + the Section Rendering API instead, and re-renders this snippet so counts stay in sync.
+
+  Accepts:
+  - results: {Object} The collection, or the search object (anything with filters, sort_by)
+  - form_action: {String} Where the form submits (collection URL, or the search URL)
+  - clear_url: {String} Address with every filter cleared
+  - results_count: {Number} Number of matching items, for the "Show results" button
+  - search_terms: {String} (optional) The search terms, kept in the form when filtering search results
+  - section_id: {String} Id of the section (unique ids)
+  - active_count: {Number} Number of active filters
+
+  Usage:
+  {% render 'collection-filters',
+    results: collection,
+    form_action: collection.url,
+    clear_url: clear_url,
+    results_count: collection.products_count,
+    section_id: section.id,
+    active_count: active_count
+  %}
+{%- endcomment -%}
+
+<form class="filters__form" id="FiltersForm-{{ section_id }}" action="{{ form_action }}" method="get" data-filters-form>
+  {%- if search_terms != blank -%}
+    <input type="hidden" name="q" value="{{ search_terms | escape }}">
+    <input type="hidden" name="options[prefix]" value="last">
+  {%- endif -%}
+  {%- if results.sort_by != blank -%}
+    <input type="hidden" name="sort_by" value="{{ results.sort_by | escape }}">
+  {%- endif -%}
+
+  <div class="filters__scroll">
+    {%- for filter in results.filters -%}
+      {%- liquid
+        assign filter_open = false
+        if forloop.first or filter.active_values.size > 0
+          assign filter_open = true
+        endif
+        if filter.type == 'price_range'
+          if filter.min_value.value != blank or filter.max_value.value != blank
+            assign filter_open = true
+          endif
+        endif
+        assign filter_key = section_id | append: '-' | append: forloop.index
+      -%}
+
+      <details class="filter" data-filter-id="{{ filter.param_name | escape }}"{% if filter_open %} open{% endif %}>
+        <summary class="filter__summary">
+          <span class="filter__title">
+            {{- filter.label | escape -}}
+            {%- if filter.active_values.size > 0 %} ({{ filter.active_values.size }}){% endif -%}
+          </span>
+          {% render 'icon', name: 'chevron-down' %}
+        </summary>
+
+        <div class="filter__body">
+          {%- case filter.type -%}
+            {%- when 'price_range' -%}
+              {%- liquid
+                assign price_min = ''
+                assign price_max = ''
+                if filter.min_value.value != blank
+                  assign price_min = filter.min_value.value | money_without_currency | replace: ',', ''
+                endif
+                if filter.max_value.value != blank
+                  assign price_max = filter.max_value.value | money_without_currency | replace: ',', ''
+                endif
+                assign price_cap = filter.range_max | money_without_currency | replace: ',', ''
+              -%}
+              <div class="filter__price">
+                <div class="field">
+                  <label class="field__label" for="Filter-{{ filter_key }}-gte">
+                    {{- 'collections.filters.price_from' | t }} ({{ cart.currency.symbol }})
+                  </label>
+                  <input
+                    class="input"
+                    type="number"
+                    id="Filter-{{ filter_key }}-gte"
+                    name="{{ filter.min_value.param_name }}"
+                    value="{{ price_min }}"
+                    placeholder="0"
+                    min="0"
+                    max="{{ price_cap }}"
+                    inputmode="decimal"
+                    data-filter-price
+                  >
+                </div>
+                <div class="field">
+                  <label class="field__label" for="Filter-{{ filter_key }}-lte">
+                    {{- 'collections.filters.price_to' | t }} ({{ cart.currency.symbol }})
+                  </label>
+                  <input
+                    class="input"
+                    type="number"
+                    id="Filter-{{ filter_key }}-lte"
+                    name="{{ filter.max_value.param_name }}"
+                    value="{{ price_max }}"
+                    placeholder="{{ price_cap }}"
+                    min="0"
+                    max="{{ price_cap }}"
+                    inputmode="decimal"
+                    data-filter-price
+                  >
+                </div>
+              </div>
+
+            {%- else -%}
+              <ul class="filter__list" role="list">
+                {%- for value in filter.values -%}
+                  {%- assign unavailable = false -%}
+                  {%- if value.count == 0 and value.active == false -%}
+                    {%- assign unavailable = true -%}
+                  {%- endif -%}
+                  <li class="filter__item">
+                    <label class="filter__option{% if unavailable %} is-disabled{% endif %}">
+                      <input
+                        class="filter__input"
+                        type="checkbox"
+                        name="{{ value.param_name }}"
+                        value="{{ value.value | escape }}"
+                        {% if value.active %}
+                          checked
+                        {% endif %}
+                        {% if unavailable %}
+                          disabled
+                        {% endif %}
+                      >
+                      <span class="filter__box" aria-hidden="true">{% render 'icon', name: 'check' %}</span>
+                      <span class="filter__text">{{ value.label | escape }}</span>
+                      <span class="filter__count">({{ value.count }})</span>
+                    </label>
+                  </li>
+                {%- endfor -%}
+              </ul>
+          {%- endcase -%}
+        </div>
+      </details>
+    {%- endfor -%}
+
+    {%- if active_count > 0 -%}
+      <a class="link filters__clear" href="{{ clear_url }}" data-filter-link>
+        {{- 'collections.filters.clear_all' | t -}}
+      </a>
+    {%- endif -%}
+  </div>
+
+  <div class="filters__footer">
+    {%- comment -%} No JS: apply with a normal submit. With JS the form updates on change and this button is hidden. {%- endcomment -%}
+    <button class="button button--primary button--full filters__apply" type="submit">
+      {{- 'collections.filters.apply' | t -}}
+    </button>
+    <button class="button button--primary button--full filters__show" type="button" data-filters-close>
+      {{- 'collections.filters.show_results' | t: count: results_count -}}
+    </button>
+  </div>
+</form>

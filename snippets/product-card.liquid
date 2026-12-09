@@ -1,0 +1,152 @@
+{%- comment -%}
+  Reusable, accessible product card. The whole card is clickable through a stretched link on the title,
+  so there is exactly one tab stop and one link name per card.
+
+  Accepts:
+  - product: {Object} Product object
+  - loading: {String} (optional) 'lazy' (default) or 'eager' for above-the-fold cards
+  - sizes: {String} (optional) Responsive sizes attribute for the image
+  - show_quick_add: {Boolean} (optional) Adds an Ajax "Add to cart" button (or "Choose options" for multi-variant products)
+  - open_cart: {Boolean} (optional) With show_quick_add: open the cart drawer after a successful add
+  - heading_tag: {String} (optional) 'h2' or 'h3' (default). Use 'h2' when the cards follow the page's h1 directly,
+    so heading levels never skip (WCAG 1.3.1).
+
+  Usage:
+  {% render 'product-card', product: product, loading: 'eager' %}
+  {% render 'product-card', product: product, show_quick_add: true, open_cart: true %}
+{%- endcomment -%}
+
+{%- liquid
+  assign title_tag = heading_tag | default: 'h3'
+  assign image_loading = loading | default: 'lazy'
+  assign image_sizes = sizes | default: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw'
+  assign image_widths = '300, 450, 600, 800, 1000, 1200'
+  assign fetch_priority = 'auto'
+  if image_loading == 'eager'
+    assign fetch_priority = 'high'
+  endif
+-%}
+
+<article class="product-card">
+  <div class="product-card__media">
+    {%- if product.featured_image -%}
+      {{
+        product.featured_image
+        | image_url: width: 1200
+        | image_tag:
+          loading: image_loading,
+          fetchpriority: fetch_priority,
+          sizes: image_sizes,
+          widths: image_widths,
+          class: 'product-card__image'
+      }}
+      {%- if product.images.size > 1 -%}
+        {{
+          product.images[1]
+          | image_url: width: 1200
+          | image_tag:
+            loading: 'lazy',
+            sizes: image_sizes,
+            widths: image_widths,
+            alt: '',
+            class: 'product-card__image product-card__image--secondary'
+        }}
+      {%- endif -%}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'product-card__image product-card__placeholder' }}
+    {%- endif -%}
+
+    {%- if product.available == false -%}
+      <span class="badge badge--sold-out">{{ 'products.product.sold_out' | t }}</span>
+    {%- elsif product.compare_at_price > product.price -%}
+      <span class="badge badge--sale">{{ 'products.product.on_sale' | t }}</span>
+    {%- endif -%}
+  </div>
+
+  <div class="product-card__info{% if show_quick_add %} product-card__info--has-action{% endif %}">
+    {%- if product.vendor != blank and settings.show_card_vendor -%}
+      <p class="eyebrow product-card__vendor">{{ product.vendor }}</p>
+    {%- endif -%}
+    <{{ title_tag }} class="product-card__title">
+      <a class="product-card__link" href="{{ product.url }}">{{ product.title }}</a>
+    </{{ title_tag }}>
+    {% render 'price', product: product, unit_variant: product.selected_or_first_available_variant %}
+
+    {%- if show_quick_add -%}
+      {%- if product.available == false -%}
+        <button class="button button--small button--secondary product-card__quick-add" type="button" disabled>
+          {{- 'products.product.sold_out' | t -}}
+        </button>
+      {%- elsif product.variants.size == 1 and product.requires_selling_plan == false -%}
+        {%- comment -%}
+          One variant means nothing to choose, even when it carries an option such as "Size: 50 ml"
+          (has_only_default_variant is false for those). Add that variant directly.
+        {%- endcomment -%}
+        <button
+          class="button button--small button--primary product-card__quick-add"
+          type="button"
+          data-quick-add
+          data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+          {% if open_cart %}
+            data-open-cart
+          {% endif %}
+        >
+          <span class="button__label">{{ 'products.product.add_to_cart' | t }}</span>
+          <span class="visually-hidden">{{ product.title }}</span>
+        </button>
+      {%- elsif product.requires_selling_plan -%}
+        {%- comment -%} Subscription-only products need a plan chosen on the product page. {%- endcomment -%}
+        <a class="button button--small button--secondary product-card__quick-add" href="{{ product.url }}">
+          {{- 'products.product.choose_options' | t -}}
+          <span class="visually-hidden">{{ product.title }}</span>
+        </a>
+      {%- else -%}
+        {%- comment -%}
+          Several variants: "Choose options" reveals a compact variant select + Add button, so shoppers never leave
+          the grid. theme.js reads the selected variant at click time.
+        {%- endcomment -%}
+        {%- liquid
+          assign options_id = 'QuickAddOptions-' | append: product.id
+          assign first_variant = product.selected_or_first_available_variant
+        -%}
+        <div class="quick-add" data-quick-add-options>
+          <button
+            class="button button--small button--secondary product-card__quick-add"
+            type="button"
+            aria-expanded="false"
+            aria-controls="{{ options_id }}"
+            data-quick-add-toggle
+          >
+            {{- 'products.product.choose_options' | t -}}
+            <span class="visually-hidden">{{ product.title }}</span>
+          </button>
+          <div class="quick-add__panel" id="{{ options_id }}" hidden>
+            <label class="visually-hidden" for="{{ options_id }}-select">
+              {{- 'products.product.quick_add_variant' | t: title: product.title -}}
+            </label>
+            <select class="select" id="{{ options_id }}-select" data-quick-add-variant>
+              {%- for variant in product.variants -%}
+                <option value="{{ variant.id }}"{% unless variant.available %} disabled{% endunless %}{% if variant.id == first_variant.id %} selected{% endif %}>
+                  {{- variant.title | escape }} &ndash; {{ variant.price | money -}}
+                  {%- unless variant.available %} ({{ 'products.product.sold_out' | t }}){% endunless -%}
+                </option>
+              {%- endfor -%}
+            </select>
+            <button
+              class="button button--small button--primary"
+              type="button"
+              data-quick-add
+              data-variant-id="{{ first_variant.id }}"
+              {% if open_cart %}
+                data-open-cart
+              {% endif %}
+            >
+              <span class="button__label">{{ 'products.product.add_to_cart' | t }}</span>
+              <span class="visually-hidden">{{ product.title }}</span>
+            </button>
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</article>

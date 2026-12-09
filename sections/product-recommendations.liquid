@@ -1,0 +1,241 @@
+{%- comment -%}
+  Dynamic cross-sell using Shopify's Product Recommendations API.
+  - layout "bundle": "Frequently bought together" (complementary products with checkboxes, live total, one Add button)
+  - layout "grid": a regular product grid with quick add ("You may also like")
+
+  The container is rendered empty. theme.js (Recommendations) fetches `data-url` when it nears the viewport, which
+  re-renders THIS section with the `recommendations` object filled in, then swaps the result in. Nothing is shown (and
+  no heading is output) when Shopify has no recommendations for the product.
+{%- endcomment -%}
+
+{%- liquid
+  assign layout = section.settings.layout
+  assign limit = section.settings.products_count
+  if layout == 'bundle' and limit > 4
+    assign limit = 4
+  endif
+
+  assign heading = section.settings.heading
+  if heading == blank
+    if layout == 'bundle'
+      assign heading = 'products.recommendations.bundle_heading' | t
+    else
+      assign heading = 'products.recommendations.related_heading' | t
+    endif
+  endif
+
+  assign main_variant = product.selected_or_first_available_variant
+-%}
+
+<div
+  class="recommendations page-width section-recommendations {% render 'color-scheme', scheme: section.settings.color_scheme %}"
+  data-recommendations
+  data-layout="{{ layout }}"
+  data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&amp;product_id={{ product.id }}&amp;limit={{ limit }}&amp;intent={{ section.settings.intent }}"
+  data-main-variant-id="{{ main_variant.id }}"
+  data-main-price="{{ main_variant.price }}"
+  data-main-available="{{ main_variant.available }}"
+>
+  {%- if layout == 'bundle' and product != blank -%}
+    {%- comment -%} The current product row, cloned by theme.js into the bundle list once recommendations load. {%- endcomment -%}
+    <template data-bundle-main>
+      <li class="bundle__item bundle__item--main">
+        <span class="bundle__check-spacer" aria-hidden="true"></span>
+        <div class="bundle__media">
+          {%- if product.featured_image -%}
+            {{
+              product.featured_image
+              | image_url: width: 240
+              | image_tag:
+                loading: 'lazy',
+                sizes: '72px',
+                widths: '72, 144, 216',
+                alt: '',
+                class: 'bundle__image'
+            }}
+          {%- endif -%}
+        </div>
+        <div class="bundle__info">
+          <p class="eyebrow">{{ 'products.recommendations.this_item' | t }}</p>
+          <span class="bundle__title">{{ product.title }}</span>
+          {% render 'price', product: product, variant: main_variant %}
+        </div>
+      </li>
+    </template>
+  {%- endif -%}
+
+  {%- if recommendations.performed and recommendations.products_count > 0 -%}
+    <section class="recommendations__inner" aria-labelledby="Recommendations-{{ section.id }}">
+      <h2 class="recommendations__title" id="Recommendations-{{ section.id }}">{{ heading | escape }}</h2>
+
+      {%- if layout == 'bundle' -%}
+        <form class="bundle" data-bundle novalidate>
+          <ul class="bundle__list" role="list" data-bundle-list>
+            {%- for rec in recommendations.products limit: limit -%}
+              {%- if rec.available -%}
+                {%- assign rec_variant = rec.selected_or_first_available_variant -%}
+                <li class="bundle__item">
+                  <input
+                    class="bundle__check"
+                    type="checkbox"
+                    id="Bundle-{{ section.id }}-{{ rec.id }}"
+                    value="{{ rec_variant.id }}"
+                    data-price="{{ rec_variant.price }}"
+                    checked
+                  >
+                  <label class="visually-hidden" for="Bundle-{{ section.id }}-{{ rec.id }}">
+                    {{- 'products.recommendations.include' | t: title: rec.title -}}
+                  </label>
+                  <a class="bundle__media" href="{{ rec.url }}" tabindex="-1" aria-hidden="true">
+                    {%- if rec.featured_image -%}
+                      {{
+                        rec.featured_image
+                        | image_url: width: 240
+                        | image_tag:
+                          loading: 'lazy',
+                          sizes: '72px',
+                          widths: '72, 144, 216',
+                          alt: '',
+                          class: 'bundle__image'
+                      }}
+                    {%- endif -%}
+                  </a>
+                  <div class="bundle__info">
+                    <a class="bundle__title" href="{{ rec.url }}">{{ rec.title }}</a>
+                    {%- unless rec.has_only_default_variant -%}
+                      <span class="bundle__variant">{{ rec_variant.title }}</span>
+                    {%- endunless -%}
+                    {% render 'price', product: rec, variant: rec_variant %}
+                  </div>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+
+          <div class="bundle__summary">
+            <p class="bundle__total">
+              <span>{{ 'products.recommendations.total' | t }}</span>
+              <strong data-bundle-total></strong>
+            </p>
+            <button
+              class="button button--primary"
+              type="submit"
+              data-bundle-submit
+              data-label="{{ 'products.recommendations.add_selected' | t: count: '[count]' | escape }}"
+            >
+              <span class="button__label" data-bundle-label>{{ 'products.product.add_to_cart' | t }}</span>
+            </button>
+            <p class="form-error" role="alert" data-bundle-error hidden></p>
+          </div>
+        </form>
+      {%- else -%}
+        <ul class="product-grid" role="list">
+          {%- for rec in recommendations.products limit: limit -%}
+            <li class="product-grid__item">
+              {% render 'product-card',
+                product: rec,
+                heading_tag: 'h3',
+                show_quick_add: true,
+                open_cart: true
+              %}
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </section>
+  {%- endif -%}
+
+  {%- for block in section.blocks -%}
+    {%- if block.type == '@app' -%}
+      {% render block %}
+    {%- else -%}
+      <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+    {%- endif -%}
+  {%- endfor -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.product-recommendations.name",
+  "tag": "div",
+  "class": "section-product-recommendations",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.product-recommendations.settings.layout.label",
+      "options": [
+        {
+          "value": "bundle",
+          "label": "t:sections.product-recommendations.settings.layout.options__bundle"
+        },
+        {
+          "value": "grid",
+          "label": "t:sections.product-recommendations.settings.layout.options__grid"
+        }
+      ],
+      "default": "bundle"
+    },
+    {
+      "type": "select",
+      "id": "intent",
+      "label": "t:sections.product-recommendations.settings.intent.label",
+      "info": "t:sections.product-recommendations.settings.intent.info",
+      "options": [
+        {
+          "value": "complementary",
+          "label": "t:sections.product-recommendations.settings.intent.options__complementary"
+        },
+        {
+          "value": "related",
+          "label": "t:sections.product-recommendations.settings.intent.options__related"
+        }
+      ],
+      "default": "complementary"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.product-recommendations.settings.heading.label",
+      "info": "t:sections.product-recommendations.settings.heading.info"
+    },
+    {
+      "type": "range",
+      "id": "products_count",
+      "label": "t:sections.product-recommendations.settings.products_count.label",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 4
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.product-recommendations.presets.name"
+    }
+  ]
+}
+{% endschema %}

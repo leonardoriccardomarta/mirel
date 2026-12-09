@@ -1,0 +1,28 @@
+{%- comment -%}
+  Sample journal card: same look as article-card, but not a link. Used by the Journal section and the blog page to show
+  neutral example posts until the blog has real articles, so a fresh install never shows an empty journal.
+
+  Accepts:
+  - title: {String} Post title
+  - eyebrow: {String} (optional) Category label above the title
+  - excerpt: {String} (optional) Short teaser
+  - heading_tag: {String} (optional) 'h2' or 'h3' (default)
+
+  Usage:
+  {% render 'article-card-sample', title: block.settings.title, eyebrow: block.settings.eyebrow, excerpt: block.settings.excerpt %}
+{%- endcomment -%}
+
+{%- assign title_tag = heading_tag | default: 'h3' -%}
+
+<article class="article-card article-card--sample">
+  <div class="article-card__media">{{ 'image' | placeholder_svg_tag: 'article-card__image placeholder' }}</div>
+  <div class="article-card__info">
+    {%- if eyebrow != blank -%}
+      <p class="eyebrow article-card__date">{{ eyebrow | escape }}</p>
+    {%- endif -%}
+    <{{ title_tag }} class="article-card__title h3">{{ title | escape }}</{{ title_tag }}>
+    {%- if excerpt != blank -%}
+      <p class="article-card__excerpt">{{ excerpt | escape }}</p>
+    {%- endif -%}
+  </div>
+</article>

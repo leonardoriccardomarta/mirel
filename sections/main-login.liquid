@@ -1,0 +1,113 @@
+{%- liquid
+  assign recover_open = false
+-%}
+
+{%- comment -%}
+  The recover-password form is captured first so the <details> can start open after a submit
+  (posted successfully or with errors) without any JavaScript.
+{%- endcomment -%}
+{%- capture recover_form -%}
+  {%- form 'recover_customer_password', id: 'RecoverForm', class: 'auth__form' -%}
+    {%- if form.posted_successfully? -%}
+      {%- assign recover_open = true -%}
+      <p class="form-success" role="status">{{ 'customers.login.recover_success' | t }}</p>
+    {%- elsif form.errors -%}
+      {%- assign recover_open = true -%}
+      <div class="form-error" role="alert" id="RecoverErrors">{{ form.errors | default_errors }}</div>
+    {%- endif -%}
+    <p class="auth__text">{{ 'customers.login.recover_text' | t }}</p>
+    {% render 'form-field',
+      id: 'RecoverEmail',
+      name: 'email',
+      type: 'email',
+      label_key: 'customers.login.email',
+      autocomplete: 'email',
+      required: true,
+      invalid: form.errors,
+      describedby: 'RecoverErrors'
+    %}
+    <button class="button button--primary button--full" type="submit">
+      {{- 'customers.login.recover_submit' | t -}}
+    </button>
+  {%- endform -%}
+{%- endcapture -%}
+
+<section class="auth page-width">
+  <div class="auth__card">
+    <h1 class="auth__title">{{ 'customers.login.title' | t }}</h1>
+
+    {%- form 'customer_login', id: 'LoginForm', class: 'auth__form' -%}
+      {%- if form.errors -%}
+        <div class="form-error" role="alert" id="LoginErrors">{{ form.errors | default_errors }}</div>
+      {%- endif -%}
+
+      {% render 'form-field',
+        id: 'CustomerEmail',
+        name: 'customer[email]',
+        type: 'email',
+        label_key: 'customers.login.email',
+        autocomplete: 'email',
+        required: true,
+        invalid: form.errors,
+        describedby: 'LoginErrors'
+      %}
+      {% render 'form-field',
+        id: 'CustomerPassword',
+        name: 'customer[password]',
+        type: 'password',
+        label_key: 'customers.login.password',
+        autocomplete: 'current-password',
+        required: true,
+        invalid: form.errors,
+        describedby: 'LoginErrors'
+      %}
+
+      <button class="button button--primary button--full" type="submit">
+        {{- 'customers.login.submit' | t -}}
+      </button>
+    {%- endform -%}
+
+    <details class="auth__recover"{% if recover_open %} open{% endif %}>
+      <summary class="auth__recover-summary link">{{ 'customers.login.forgot_password' | t }}</summary>
+      {{ recover_form }}
+    </details>
+
+    <p class="auth__switch">
+      {{ 'customers.login.new_customer' | t }}
+      <a class="link" href="{{ routes.account_register_url }}">{{ 'customers.login.create_account' | t }}</a>
+    </p>
+  </div>
+
+  {%- for block in section.blocks -%}
+    {%- if block.type == '@app' -%}
+      {% render block %}
+    {%- else -%}
+      <div class="custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+    {%- endif -%}
+  {%- endfor -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.main-login.name",
+  "tag": "div",
+  "class": "section-main-login",
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:shared.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:shared.custom_liquid.label",
+          "info": "t:shared.custom_liquid.info"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

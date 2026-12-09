@@ -1,0 +1,118 @@
+<section
+  class="benefits page-width benefits--{{ section.settings.alignment }} {% render 'color-scheme', scheme: section.settings.color_scheme %}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="Benefits-{{ section.id }}"
+  {% endif %}
+>
+  {%- if section.settings.heading != blank -%}
+    <h2 class="section-heading" id="Benefits-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+  {%- endif -%}
+
+  <ul class="benefits__list" role="list">
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'benefit' -%}
+        <li class="benefit" {{ block.shopify_attributes }}>
+          <span class="benefit__icon">{% render 'icon', name: block.settings.icon %}</span>
+          {%- if block.settings.heading != blank -%}
+            <h3 class="benefit__heading">{{ block.settings.heading | escape }}</h3>
+          {%- endif -%}
+          {%- if block.settings.text != blank -%}
+            <p class="benefit__text">{{ block.settings.text | escape }}</p>
+          {%- endif -%}
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+
+  {%- for block in section.blocks -%}
+    {%- if block.type == '@app' -%}
+      {% render block %}
+    {%- endif -%}
+  {%- endfor -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.icon-benefits.name",
+  "tag": "div",
+  "class": "section-benefits",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.icon-benefits.settings.heading.label"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:sections.icon-benefits.settings.alignment.label",
+      "options": [
+        {
+          "value": "center",
+          "label": "t:sections.icon-benefits.settings.alignment.options__center"
+        },
+        {
+          "value": "start",
+          "label": "t:sections.icon-benefits.settings.alignment.options__start"
+        }
+      ],
+      "default": "center"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "t:sections.icon-benefits.blocks.benefit.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:sections.icon-benefits.blocks.benefit.settings.icon.label",
+          "options": [
+            { "value": "leaf", "label": "t:sections.icon-benefits.icons.leaf" },
+            { "value": "shield", "label": "t:sections.icon-benefits.icons.shield" },
+            { "value": "truck", "label": "t:sections.icon-benefits.icons.truck" },
+            { "value": "return", "label": "t:sections.icon-benefits.icons.return" },
+            { "value": "lock", "label": "t:sections.icon-benefits.icons.lock" },
+            { "value": "heart", "label": "t:sections.icon-benefits.icons.heart" },
+            { "value": "sparkle", "label": "t:sections.icon-benefits.icons.sparkle" },
+            { "value": "drop", "label": "t:sections.icon-benefits.icons.drop" }
+          ],
+          "default": "leaf"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.icon-benefits.blocks.benefit.settings.heading.label",
+          "default": "t:sections.icon-benefits.blocks.benefit.settings.heading.default"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:sections.icon-benefits.blocks.benefit.settings.text.label",
+          "default": "t:sections.icon-benefits.blocks.benefit.settings.text.default"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.icon-benefits.presets.name",
+      "blocks": [
+        { "type": "benefit" },
+        { "type": "benefit", "settings": { "icon": "drop" } },
+        { "type": "benefit", "settings": { "icon": "heart" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
