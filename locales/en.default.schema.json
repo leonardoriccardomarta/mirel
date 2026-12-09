@@ -1320,6 +1320,139 @@
       "presets": {
         "name": "Featured product"
       }
+    },
+    "routine-steps": {
+      "name": "Routine steps",
+      "settings": {
+        "eyebrow": {
+          "label": "Eyebrow",
+          "default": "Daily ritual"
+        },
+        "heading": {
+          "label": "Heading",
+          "default": "The four-step routine"
+        },
+        "subheading": {
+          "label": "Subheading",
+          "default": "An ordered sequence designed for morning and evening care. Introduce each step at your own pace."
+        },
+        "show_phase_filter": {
+          "label": "Show AM / PM filter"
+        },
+        "enable_quick_add": {
+          "label": "Enable quick add for linked products"
+        },
+        "cta_label": {
+          "label": "Link label"
+        },
+        "cta_link": {
+          "label": "Link URL"
+        }
+      },
+      "blocks": {
+        "step": {
+          "name": "Routine step",
+          "settings": {
+            "step_number": {
+              "label": "Step number",
+              "info": "Leave blank to number automatically (01, 02, 03...)."
+            },
+            "phase": {
+              "label": "Time of day",
+              "options__am_pm": "AM & PM",
+              "options__am": "AM",
+              "options__pm": "PM"
+            },
+            "title": {
+              "label": "Step title",
+              "default": "Cleanse"
+            },
+            "description": {
+              "label": "Application note",
+              "default": "Apply gently to damp skin, massage briefly, and rinse with lukewarm water."
+            },
+            "product": {
+              "label": "Linked product"
+            },
+            "fallback_label": {
+              "label": "Fallback link label",
+              "info": "Shown only when no product is linked."
+            },
+            "fallback_link": {
+              "label": "Fallback link URL"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Routine steps"
+      }
+    },
+    "ingredient-spotlight": {
+      "name": "Ingredient spotlight",
+      "settings": {
+        "eyebrow": {
+          "label": "Eyebrow",
+          "default": "Formulation glossary"
+        },
+        "heading": {
+          "label": "Heading",
+          "default": "Inside the formulas"
+        },
+        "subheading": {
+          "label": "Subheading",
+          "default": "Selected cosmetic ingredients paired for gentle daily compatibility and comfortable texture."
+        },
+        "enable_quick_add": {
+          "label": "Enable quick add for linked products"
+        }
+      },
+      "blocks": {
+        "ingredient": {
+          "name": "Ingredient",
+          "settings": {
+            "name": {
+              "label": "Ingredient name",
+              "default": "Niacinamide"
+            },
+            "inci_name": {
+              "label": "INCI or category",
+              "default": "Niacinamide · Vitamin B3"
+            },
+            "description": {
+              "label": "Description",
+              "default": "A water-soluble cosmetic ingredient commonly included in daily serums and lotions for a smooth skin feel."
+            },
+            "function": {
+              "label": "Cosmetic role",
+              "default": "Skin conditioning"
+            },
+            "skin_types": {
+              "label": "Suited for",
+              "default": "All skin types"
+            },
+            "pairing": {
+              "label": "Pairs well with"
+            },
+            "image": {
+              "label": "Texture or ingredient image"
+            },
+            "product": {
+              "label": "Featured product"
+            },
+            "cta_label": {
+              "label": "Fallback link label",
+              "info": "Shown only when no product is linked."
+            },
+            "cta_link": {
+              "label": "Fallback link URL"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Ingredient spotlight"
+      }
     }
   },
   "shared": {

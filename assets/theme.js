@@ -2295,6 +2295,103 @@
     return { init, scan };
   })();
 
+  /* ------------------------------------------------------------------ Routine phase filter */
+  const RoutineFilter = (() => {
+    const apply = (section, phase) => {
+      section.querySelectorAll('[data-phase-filter]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.dataset.phaseFilter === phase ? 'true' : 'false');
+      });
+      section.querySelectorAll('[data-routine-step]').forEach((step) => {
+        const stepPhase = step.dataset.routinePhase || 'am_pm';
+        const visible = phase === 'all' || stepPhase === 'am_pm' || stepPhase === phase;
+        step.hidden = !visible;
+      });
+    };
+
+    const init = () => {
+      document.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-phase-filter]');
+        if (!btn) return;
+        const section = btn.closest('[data-routine-section]');
+        if (!section) return;
+        apply(section, btn.dataset.phaseFilter || 'all');
+      });
+
+      // Theme editor: ensure a selected routine step is visible even if a phase filter hid it.
+      document.addEventListener('shopify:block:select', (event) => {
+        const step = event.target.closest('[data-routine-step]');
+        if (!step || !step.hidden) return;
+        const section = step.closest('[data-routine-section]');
+        if (section) apply(section, 'all');
+      });
+    };
+
+    return { init };
+  })();
+
+  /* ------------------------------------------------------------------ Ingredient spotlight tabs */
+  const IngredientTabs = (() => {
+    const activate = (section, index, moveFocus = false) => {
+      const tabs = Array.from(section.querySelectorAll('[data-ingredient-tab]'));
+      const panels = Array.from(section.querySelectorAll('[data-ingredient-panel]'));
+      if (!tabs.length) return;
+      const safeIndex = ((index % tabs.length) + tabs.length) % tabs.length;
+
+      tabs.forEach((tab, i) => {
+        const active = i === safeIndex;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.tabIndex = active ? 0 : -1;
+        if (active && moveFocus) tab.focus();
+      });
+
+      panels.forEach((panel, i) => {
+        panel.hidden = i !== safeIndex;
+      });
+    };
+
+    const init = () => {
+      document.addEventListener('click', (event) => {
+        const tab = event.target.closest('[data-ingredient-tab]');
+        if (!tab) return;
+        const section = tab.closest('[data-ingredient-spotlight]');
+        if (!section) return;
+        activate(section, Number(tab.dataset.ingredientTab), false);
+      });
+
+      document.addEventListener('keydown', (event) => {
+        const tab = event.target.closest('[data-ingredient-tab]');
+        if (!tab) return;
+        const section = tab.closest('[data-ingredient-spotlight]');
+        if (!section) return;
+        const tabs = Array.from(section.querySelectorAll('[data-ingredient-tab]'));
+        const current = tabs.indexOf(tab);
+        if (current < 0) return;
+
+        let next = null;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = current + 1;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = current - 1;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+
+        if (next !== null) {
+          event.preventDefault();
+          activate(section, next, true);
+        }
+      });
+
+      // Theme editor: selecting an ingredient block switches the spotlight to that monograph.
+      document.addEventListener('shopify:block:select', (event) => {
+        const panel = event.target.closest('[data-ingredient-panel]');
+        if (!panel) return;
+        const section = panel.closest('[data-ingredient-spotlight]');
+        if (!section) return;
+        activate(section, Number(panel.dataset.ingredientPanel), false);
+      });
+    };
+
+    return { init };
+  })();
+
   /* ------------------------------------------------------------------ Boot */
   const boot = () => {
     Panels.init();
@@ -2318,6 +2415,8 @@
     Countdown.scan();
     CartUpsell.init();
     CartExtras.init();
+    RoutineFilter.init();
+    IngredientTabs.init();
     FreeShipping.update();
   };
 

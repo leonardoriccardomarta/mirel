@@ -4462,6 +4462,8 @@ body:not(.has-bottom-nav) .sticky-atc__inner {
 }
 
 /* ---------- Section library ---------- */
+.section-routine-steps,
+.section-ingredient-spotlight,
 .section-testimonials,
 .section-logo-list,
 .section-image-text,
@@ -4511,6 +4513,7 @@ body:not(.has-bottom-nav) .sticky-atc__inner {
   gap: var(--space-4);
   padding: var(--space-5);
   background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius);
   scroll-snap-align: start;
 }
@@ -5552,5 +5555,546 @@ shopify-account {
     max-height: 340px;
     object-fit: contain;
     border-radius: var(--radius);
+  }
+}
+
+/* ---------- Routine steps (Step 4 skincare signature) ---------- */
+.routine-steps__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: var(--space-5);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.routine-steps__intro {
+  max-width: 38rem;
+}
+
+.routine-steps__eyebrow {
+  margin: 0 0 var(--space-2);
+}
+
+.routine-steps__title {
+  margin: 0;
+}
+
+.routine-steps__subheading {
+  margin: var(--space-3) 0 0;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.routine-steps__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.routine-steps__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.routine-steps__filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  min-width: 3rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: calc(var(--radius) - 1px);
+  background-color: transparent;
+  color: var(--color-muted);
+  font-family: var(--font-mono-family);
+  font-size: 0.75rem;
+  font-weight: var(--font-body-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.routine-steps__filter-btn:hover {
+  color: var(--color-foreground);
+}
+
+.routine-steps__filter-btn[aria-pressed='true'] {
+  background-color: var(--color-button-background);
+  color: var(--color-button-text);
+}
+
+.routine-steps__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.routine-step {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  transition: border-color var(--duration) var(--ease);
+}
+
+.routine-step:hover {
+  border-color: var(--color-muted);
+}
+
+.routine-step[hidden] {
+  display: none;
+}
+
+.routine-step__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  font-family: var(--font-mono-family);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.routine-step__index {
+  color: var(--color-foreground);
+  font-weight: var(--font-body-weight-bold);
+}
+
+.routine-step__phase {
+  color: var(--color-muted);
+}
+
+.routine-step__heading {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-heading-family);
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-weight: var(--font-heading-weight);
+  line-height: 1.2;
+}
+
+.routine-step__text {
+  margin: 0 0 var(--space-5);
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.routine-step__product {
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.routine-step__product-media {
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+}
+
+.routine-step__product-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.routine-step__product-info {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.routine-step__product-title {
+  color: var(--color-foreground);
+  font-family: var(--font-heading-family);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.routine-step__product-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.routine-step__product-action {
+  margin-top: var(--space-2);
+}
+
+.routine-step__fallback {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.routine-step__fallback-text {
+  font-family: var(--font-mono-family);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+@media (min-width: 750px) {
+  .routine-steps__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 990px) {
+  .routine-steps__header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .routine-steps__controls {
+    justify-content: flex-end;
+  }
+
+  .routine-steps__grid {
+    grid-template-columns: repeat(var(--routine-cols, 4), minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+/* ---------- Ingredient spotlight (Step 4 skincare signature) ---------- */
+.ingredient-spotlight__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.ingredient-spotlight__header {
+  margin-bottom: var(--space-5);
+}
+
+.ingredient-spotlight__eyebrow {
+  margin: 0 0 var(--space-2);
+}
+
+.ingredient-spotlight__title {
+  margin: 0;
+}
+
+.ingredient-spotlight__subheading {
+  margin: var(--space-3) 0 0;
+  max-width: 34rem;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.ingredient-spotlight__tabs {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+  scrollbar-width: none;
+}
+
+.ingredient-spotlight__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.ingredient-tab {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.ingredient-tab:hover {
+  border-color: var(--color-muted);
+}
+
+.ingredient-tab[aria-selected='true'] {
+  background-color: var(--color-button-background);
+  color: var(--color-button-text);
+  border-color: var(--color-button-background);
+}
+
+.ingredient-tab__index {
+  font-family: var(--font-mono-family);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+}
+
+.ingredient-tab[aria-selected='true'] .ingredient-tab__index {
+  color: currentColor;
+  opacity: 0.85;
+}
+
+.ingredient-tab__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ingredient-tab__name {
+  font-family: var(--font-heading-family);
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.ingredient-tab__inci,
+.ingredient-tab__arrow {
+  display: none;
+}
+
+.ingredient-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.ingredient-panel[hidden] {
+  display: none;
+}
+
+.ingredient-panel__media {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ingredient-panel__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ingredient-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.ingredient-panel__inci {
+  margin: 0;
+  font-family: var(--font-mono-family);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.ingredient-panel__name {
+  margin: 0;
+  font-family: var(--font-heading-family);
+  font-size: clamp(1.625rem, 2.5vw, 2.125rem);
+  font-weight: var(--font-heading-weight);
+  line-height: 1.15;
+}
+
+.ingredient-panel__description {
+  margin: 0;
+  max-width: 54ch;
+  color: var(--color-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.ingredient-panel__specs {
+  display: grid;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.ingredient-panel__spec {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 0.42fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ingredient-panel__spec-label {
+  font-family: var(--font-mono-family);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.ingredient-panel__spec-value {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--color-foreground);
+}
+
+.ingredient-panel__product {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: auto;
+  padding-top: var(--space-4);
+}
+
+.ingredient-panel__product-meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ingredient-panel__product-kicker {
+  font-family: var(--font-mono-family);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.ingredient-panel__product-title {
+  color: var(--color-foreground);
+  font-family: var(--font-heading-family);
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.ingredient-panel__product-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ingredient-panel__footer {
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+@media (min-width: 750px) {
+  .ingredient-panel:not(.ingredient-panel--text-only) {
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  }
+
+  .ingredient-panel__media {
+    aspect-ratio: auto;
+    height: 100%;
+    border-bottom: 0;
+    border-inline-end: 1px solid var(--color-border);
+  }
+
+  .ingredient-panel__body {
+    padding: var(--space-6);
+  }
+}
+
+@media (min-width: 990px) {
+  .ingredient-spotlight__layout {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: var(--space-7);
+  }
+
+  .ingredient-spotlight__tabs {
+    flex-direction: column;
+    gap: 0;
+    overflow: visible;
+    padding-bottom: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .ingredient-tab {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-4) var(--space-3);
+    background-color: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-border);
+    border-radius: 0;
+    color: var(--color-foreground);
+  }
+
+  .ingredient-tab:hover {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+  }
+
+  .ingredient-tab[aria-selected='true'] {
+    background-color: var(--color-surface);
+    color: var(--color-foreground);
+    border-color: var(--color-border);
+    box-shadow: inset 3px 0 0 var(--color-accent);
+  }
+
+  .ingredient-tab[aria-selected='true'] .ingredient-tab__index {
+    color: var(--color-foreground);
+    opacity: 1;
+  }
+
+  .ingredient-tab__name {
+    font-size: 1.1875rem;
+  }
+
+  .ingredient-tab__inci {
+    display: block;
+    font-family: var(--font-mono-family);
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    color: var(--color-muted);
+  }
+
+  .ingredient-tab__arrow {
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-muted);
+    transition: transform var(--duration) var(--ease), color var(--duration) var(--ease);
+  }
+
+  .ingredient-tab[aria-selected='true'] .ingredient-tab__arrow {
+    color: var(--color-foreground);
+    transform: translateX(3px);
   }
 }

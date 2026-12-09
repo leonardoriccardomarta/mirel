@@ -1,0 +1,368 @@
+{%- liquid
+  assign ingredient_blocks = section.blocks | where: 'type', 'ingredient'
+  assign ingredient_count = ingredient_blocks.size
+  if section.settings.heading != blank
+    assign tablist_label = section.settings.heading
+  else
+    assign tablist_label = 'sections.ingredient_spotlight.tablist_label' | t
+  endif
+-%}
+
+<section
+  class="ingredient-spotlight page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="IngredientSpotlight-{{ section.id }}"
+  {% endif %}
+  data-ingredient-spotlight
+>
+  <div class="ingredient-spotlight__layout">
+    <div class="ingredient-spotlight__sidebar">
+      <div class="ingredient-spotlight__header">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="eyebrow ingredient-spotlight__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="ingredient-spotlight__title" id="IngredientSpotlight-{{ section.id }}">
+            {{- section.settings.heading | escape -}}
+          </h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <p class="ingredient-spotlight__subheading">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- if ingredient_count > 0 -%}
+        <div
+          class="ingredient-spotlight__tabs"
+          role="tablist"
+          aria-label="{{ tablist_label | escape }}"
+          data-ingredient-tablist
+        >
+          {%- for block in ingredient_blocks -%}
+            {%- liquid
+              assign tab_index = forloop.index
+              if tab_index < 10
+                assign tab_num = '0' | append: tab_index
+              else
+                assign tab_num = tab_index
+              endif
+            -%}
+            <button
+              class="ingredient-tab"
+              type="button"
+              role="tab"
+              id="IngredientTab-{{ section.id }}-{{ tab_index }}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              aria-controls="IngredientPanel-{{ section.id }}-{{ tab_index }}"
+              tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+              data-ingredient-tab="{{ forloop.index0 }}"
+              data-block-id="{{ block.id }}"
+            >
+              <span class="ingredient-tab__index" aria-hidden="true">{{ tab_num }}</span>
+              <span class="ingredient-tab__text">
+                <span class="ingredient-tab__name">{{ block.settings.name | escape }}</span>
+                {%- if block.settings.inci_name != blank -%}
+                  <span class="ingredient-tab__inci">{{ block.settings.inci_name | escape }}</span>
+                {%- endif -%}
+              </span>
+              <span class="ingredient-tab__arrow" aria-hidden="true">{% render 'icon', name: 'arrow-right' %}</span>
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if ingredient_count > 0 -%}
+      <div class="ingredient-spotlight__panels">
+        {%- for block in ingredient_blocks -%}
+          {%- liquid
+            assign panel_index = forloop.index
+            assign active_product = block.settings.product
+            assign active_variant = active_product.selected_or_first_available_variant
+            assign panel_image = block.settings.image
+            if panel_image == blank and active_product != blank and active_product.featured_image != blank
+              assign panel_image = active_product.featured_image
+            endif
+
+            assign has_specs = false
+            if block.settings.function != blank or block.settings.skin_types != blank or block.settings.pairing != blank
+              assign has_specs = true
+            endif
+          -%}
+          <article
+            class="ingredient-panel{% if panel_image == blank %} ingredient-panel--text-only{% endif %}"
+            role="tabpanel"
+            id="IngredientPanel-{{ section.id }}-{{ panel_index }}"
+            aria-labelledby="IngredientTab-{{ section.id }}-{{ panel_index }}"
+            data-ingredient-panel="{{ forloop.index0 }}"
+            data-block-id="{{ block.id }}"
+            {% unless forloop.first %}
+              hidden
+            {% endunless %}
+            {{ block.shopify_attributes }}
+          >
+            {%- if panel_image != blank -%}
+              <div class="ingredient-panel__media">
+                {{
+                  panel_image
+                  | image_url: width: 1000
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '400, 600, 800, 1000',
+                    sizes: '(min-width: 990px) 22vw, 100vw',
+                    class: 'ingredient-panel__image'
+                }}
+              </div>
+            {%- endif -%}
+
+            <div class="ingredient-panel__body">
+              {%- if block.settings.inci_name != blank -%}
+                <p class="ingredient-panel__inci">{{ block.settings.inci_name | escape }}</p>
+              {%- endif -%}
+
+              {%- if block.settings.name != blank -%}
+                <h3 class="ingredient-panel__name">{{ block.settings.name | escape }}</h3>
+              {%- endif -%}
+
+              {%- if block.settings.description != blank -%}
+                <p class="ingredient-panel__description">{{ block.settings.description | escape }}</p>
+              {%- endif -%}
+
+              {%- if has_specs -%}
+                <dl class="ingredient-panel__specs">
+                  {%- if block.settings.function != blank -%}
+                    <div class="ingredient-panel__spec">
+                      <dt class="ingredient-panel__spec-label">{{ 'sections.ingredient_spotlight.role_label' | t }}</dt>
+                      <dd class="ingredient-panel__spec-value">{{ block.settings.function | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+                  {%- if block.settings.skin_types != blank -%}
+                    <div class="ingredient-panel__spec">
+                      <dt class="ingredient-panel__spec-label">{{ 'sections.ingredient_spotlight.skin_types_label' | t }}</dt>
+                      <dd class="ingredient-panel__spec-value">{{ block.settings.skin_types | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+                  {%- if block.settings.pairing != blank -%}
+                    <div class="ingredient-panel__spec">
+                      <dt class="ingredient-panel__spec-label">{{ 'sections.ingredient_spotlight.pairing_label' | t }}</dt>
+                      <dd class="ingredient-panel__spec-value">{{ block.settings.pairing | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+                </dl>
+              {%- endif -%}
+
+              {%- if active_product != blank -%}
+                <div class="ingredient-panel__product">
+                  <div class="ingredient-panel__product-meta">
+                    <span class="ingredient-panel__product-kicker">{{ 'sections.ingredient_spotlight.featured_in' | t }}</span>
+                    <a class="ingredient-panel__product-title" href="{{ active_product.url }}">
+                      {{- active_product.title | escape -}}
+                    </a>
+                    {% render 'price', product: active_product, unit_variant: active_variant %}
+                  </div>
+
+                  <div class="ingredient-panel__product-action">
+                    {%- if section.settings.enable_quick_add -%}
+                      {%- if active_product.available == false -%}
+                        <button class="button button--small button--secondary" type="button" disabled>
+                          {{- 'products.product.sold_out' | t -}}
+                        </button>
+                      {%- elsif active_product.variants.size == 1 and active_product.requires_selling_plan == false -%}
+                        <button
+                          class="button button--small button--primary"
+                          type="button"
+                          data-quick-add
+                          data-variant-id="{{ active_variant.id }}"
+                          data-open-cart
+                        >
+                          <span class="button__label">
+                            <span aria-hidden="true">+ </span>
+                            {{- 'products.product.quick_add_short' | t -}}
+                          </span>
+                          <span class="visually-hidden">{{ 'products.product.add_to_cart' | t }} {{ active_product.title | escape }}</span>
+                        </button>
+                      {%- else -%}
+                        <a class="button button--small button--secondary" href="{{ active_product.url }}">
+                          {{- 'sections.ingredient_spotlight.view_product' | t -}}
+                          <span class="visually-hidden"> {{ active_product.title | escape }}</span>
+                        </a>
+                      {%- endif -%}
+                    {%- else -%}
+                      <a class="button button--small button--secondary" href="{{ active_product.url }}">
+                        {{- 'sections.ingredient_spotlight.view_product' | t -}}
+                        <span class="visually-hidden"> {{ active_product.title | escape }}</span>
+                      </a>
+                    {%- endif -%}
+                  </div>
+                </div>
+              {%- elsif block.settings.cta_label != blank and block.settings.cta_link != blank -%}
+                <div class="ingredient-panel__footer">
+                  <a class="link link--action" href="{{ block.settings.cta_link }}">
+                    {{- block.settings.cta_label | escape -}}
+                    {% render 'icon', name: 'arrow-right' %}
+                  </a>
+                </div>
+              {%- endif -%}
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.ingredient-spotlight.name",
+  "tag": "div",
+  "class": "section-ingredient-spotlight",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-3"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.ingredient-spotlight.settings.eyebrow.label",
+      "default": "t:sections.ingredient-spotlight.settings.eyebrow.default"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.ingredient-spotlight.settings.heading.label",
+      "default": "t:sections.ingredient-spotlight.settings.heading.default"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "t:sections.ingredient-spotlight.settings.subheading.label",
+      "default": "t:sections.ingredient-spotlight.settings.subheading.default"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_add",
+      "label": "t:sections.ingredient-spotlight.settings.enable_quick_add.label",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "ingredient",
+      "name": "t:sections.ingredient-spotlight.blocks.ingredient.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "t:sections.ingredient-spotlight.blocks.ingredient.settings.name.label",
+          "default": "t:sections.ingredient-spotlight.blocks.ingredient.settings.name.default"
+        },
+        {
+          "type": "text",
+          "id": "inci_name",
+          "label": "t:sections.ingredient-spotlight.blocks.ingredient.settings.inci_name.label",
+          "default": "t:sections.ingredient-spotlight.blocks.ingredient.settings.inci_name.default"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "t:sections.ingredient-spotlight.blocks.ingredient.settings.description.label",
+          "default": "t:sections.ingredient-spotlight.blocks.ingredient.settings.description.default"
+        },
+        {
+          "type": "text",
+          "id": "function",
+          "label": "t:sections.ingredient-spotlight.blocks.ingredient.settings.function.label",
+          "default": "t:sections.ingredient-spotlight.blocks.ingredient.settings.function.default"
+        },
+        {
+          "type": "text",
+          "id": "skin_types",
+          "label": "t:sections.ingredient-spotlight.blocks.ingredient.settings.skin_types.label",
+          "default": "t:sections.ingredient-spotlight.blocks.ingredient.settings.skin_types.default"
+        },
+        {
+          "type": "text",
+          "id": "pairing",
+          "label": "t:sections.ingredient-spotlight.blocks.ingredient.settings.pairing.label"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.ingredient-spotlight.blocks.ingredient.settings.image.label"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:sections.ingredient-spotlight.blocks.ingredient.settings.product.label"
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "t:sections.ingredient-spotlight.blocks.ingredient.settings.cta_label.label",
+          "info": "t:sections.ingredient-spotlight.blocks.ingredient.settings.cta_label.info"
+        },
+        {
+          "type": "url",
+          "id": "cta_link",
+          "label": "t:sections.ingredient-spotlight.blocks.ingredient.settings.cta_link.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.ingredient-spotlight.presets.name",
+      "blocks": [
+        {
+          "type": "ingredient",
+          "settings": {
+            "name": "Niacinamide",
+            "inci_name": "Niacinamide · Vitamin B3",
+            "description": "A water-soluble form of vitamin B3 widely used in lightweight serums and daily emulsions for a smooth, balanced skin feel.",
+            "function": "Skin conditioning & balance",
+            "skin_types": "Combination, oily & normal skin",
+            "pairing": "Hyaluronic acid, glycerin"
+          }
+        },
+        {
+          "type": "ingredient",
+          "settings": {
+            "name": "Squalane",
+            "inci_name": "Squalane · Plant-derived emollient",
+            "description": "A light, non-greasy emollient that absorbs evenly to leave skin feeling supple and comfortable without heavy residue.",
+            "function": "Weightless softening & comfort",
+            "skin_types": "Dry, normal & sensitive skin",
+            "pairing": "Ceramides, gentle cleansers"
+          }
+        },
+        {
+          "type": "ingredient",
+          "settings": {
+            "name": "Ceramide NP",
+            "inci_name": "Ceramide NP · Lipid complex",
+            "description": "A skin-compatible lipid included in rich creams and barrier balms to support a soft, cushioned finish.",
+            "function": "Barrier-comfort conditioning",
+            "skin_types": "Dry, dehydrated & sensitive skin",
+            "pairing": "Squalane, panthenol"
+          }
+        },
+        {
+          "type": "ingredient",
+          "settings": {
+            "name": "Glycerin",
+            "inci_name": "Glycerin · Botanical humectant",
+            "description": "A classic, dependable humectant that draws moisture into the skin surface and layers effortlessly under every routine step.",
+            "function": "Surface hydration & humectancy",
+            "skin_types": "All skin types",
+            "pairing": "All daily actives"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

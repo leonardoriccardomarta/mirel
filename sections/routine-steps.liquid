@@ -1,0 +1,357 @@
+{%- liquid
+  assign step_blocks = section.blocks | where: 'type', 'step'
+  assign step_count = step_blocks.size
+  assign desktop_cols = step_count | at_least: 2 | at_most: 4
+  assign has_mixed_phases = false
+  assign has_am_only = false
+  assign has_pm_only = false
+  assign show_cta = false
+
+  if section.settings.cta_label != blank and section.settings.cta_link != blank
+    assign show_cta = true
+  endif
+
+  for block in step_blocks
+    if block.settings.phase == 'am'
+      assign has_am_only = true
+    elsif block.settings.phase == 'pm'
+      assign has_pm_only = true
+    endif
+  endfor
+
+  if section.settings.show_phase_filter and step_count > 1
+    if has_am_only or has_pm_only
+      assign has_mixed_phases = true
+    endif
+  endif
+-%}
+
+<section
+  class="routine-steps page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="RoutineSteps-{{ section.id }}"
+  {% endif %}
+  data-routine-section
+>
+  <div class="routine-steps__header">
+    <div class="routine-steps__intro">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="eyebrow routine-steps__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="routine-steps__title" id="RoutineSteps-{{ section.id }}">
+          {{- section.settings.heading | escape -}}
+        </h2>
+      {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="routine-steps__subheading">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if has_mixed_phases or show_cta -%}
+      <div class="routine-steps__controls">
+        {%- if has_mixed_phases -%}
+          <div
+            class="routine-steps__filter"
+            role="group"
+            aria-label="{{ 'sections.routine_steps.filter_label' | t }}"
+            data-routine-filter
+          >
+            <button class="routine-steps__filter-btn" type="button" aria-pressed="true" data-phase-filter="all">
+              {{- 'sections.routine_steps.phase_all' | t -}}
+            </button>
+            <button class="routine-steps__filter-btn" type="button" aria-pressed="false" data-phase-filter="am">
+              {{- 'sections.routine_steps.phase_am' | t -}}
+            </button>
+            <button class="routine-steps__filter-btn" type="button" aria-pressed="false" data-phase-filter="pm">
+              {{- 'sections.routine_steps.phase_pm' | t -}}
+            </button>
+          </div>
+        {%- endif -%}
+
+        {%- if show_cta -%}
+          <a class="link link--action routine-steps__cta" href="{{ section.settings.cta_link }}">
+            {{- section.settings.cta_label | escape -}}
+            {% render 'icon', name: 'arrow-right' %}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- if step_count > 0 -%}
+    <ol class="routine-steps__grid" role="list" style="--routine-cols: {{ desktop_cols }};">
+      {%- for block in step_blocks -%}
+        {%- liquid
+          assign step_num = block.settings.step_number | strip
+          if step_num == blank
+            if forloop.index < 10
+              assign step_num = '0' | append: forloop.index
+            else
+              assign step_num = forloop.index
+            endif
+          endif
+
+          case block.settings.phase
+            when 'am'
+              assign phase_label = 'sections.routine_steps.phase_am' | t
+            when 'pm'
+              assign phase_label = 'sections.routine_steps.phase_pm' | t
+            else
+              assign phase_label = 'sections.routine_steps.phase_am_pm' | t
+          endcase
+
+          assign step_product = block.settings.product
+          assign step_variant = step_product.selected_or_first_available_variant
+        -%}
+        <li
+          class="routine-step"
+          data-routine-step
+          data-routine-phase="{{ block.settings.phase }}"
+          {{ block.shopify_attributes }}
+        >
+          <div class="routine-step__top">
+            <span class="routine-step__index">
+              {{- 'sections.routine_steps.step_prefix' | t }} {{ step_num | escape -}}
+            </span>
+            <span class="routine-step__phase">{{ phase_label }}</span>
+          </div>
+
+          {%- if block.settings.title != blank -%}
+            <h3 class="routine-step__heading">{{ block.settings.title | escape }}</h3>
+          {%- endif -%}
+
+          {%- if block.settings.description != blank -%}
+            <p class="routine-step__text">{{ block.settings.description | escape }}</p>
+          {%- endif -%}
+
+          {%- if step_product != blank -%}
+            <div class="routine-step__product">
+              <a class="routine-step__product-media" href="{{ step_product.url }}" tabindex="-1" aria-hidden="true">
+                {%- if step_product.featured_image -%}
+                  {{
+                    step_product.featured_image
+                    | image_url: width: 240
+                    | image_tag:
+                      loading: 'lazy',
+                      widths: '120, 240',
+                      sizes: '64px',
+                      alt: '',
+                      class: 'routine-step__product-image'
+                  }}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'routine-step__product-image placeholder' }}
+                {%- endif -%}
+              </a>
+
+              <div class="routine-step__product-info">
+                <a class="routine-step__product-title" href="{{ step_product.url }}">
+                  {{- step_product.title | escape -}}
+                </a>
+                {% render 'price', product: step_product, unit_variant: step_variant %}
+
+                <div class="routine-step__product-action">
+                  {%- if section.settings.enable_quick_add -%}
+                    {%- if step_product.available == false -%}
+                      <button class="button button--small button--secondary" type="button" disabled>
+                        {{- 'products.product.sold_out' | t -}}
+                      </button>
+                    {%- elsif step_product.variants.size == 1 and step_product.requires_selling_plan == false -%}
+                      <button
+                        class="button button--small button--secondary"
+                        type="button"
+                        data-quick-add
+                        data-variant-id="{{ step_variant.id }}"
+                        data-open-cart
+                      >
+                        <span class="button__label">
+                          <span aria-hidden="true">+ </span>
+                          {{- 'products.product.quick_add_short' | t -}}
+                        </span>
+                        <span class="visually-hidden">{{ 'products.product.add_to_cart' | t }} {{ step_product.title | escape }}</span>
+                      </button>
+                    {%- else -%}
+                      <a class="link link--action" href="{{ step_product.url }}">
+                        {{- 'sections.routine_steps.view_product' | t -}}
+                        <span class="visually-hidden"> {{ step_product.title | escape }}</span>
+                      </a>
+                    {%- endif -%}
+                  {%- else -%}
+                    <a class="link link--action" href="{{ step_product.url }}">
+                      {{- 'sections.routine_steps.view_product' | t -}}
+                      <span class="visually-hidden"> {{ step_product.title | escape }}</span>
+                    </a>
+                  {%- endif -%}
+                </div>
+              </div>
+            </div>
+          {%- elsif block.settings.fallback_label != blank -%}
+            <div class="routine-step__fallback">
+              {%- if block.settings.fallback_link != blank -%}
+                <a class="link link--action" href="{{ block.settings.fallback_link }}">
+                  {{- block.settings.fallback_label | escape -}}
+                  {% render 'icon', name: 'arrow-right' %}
+                </a>
+              {%- else -%}
+                <span class="routine-step__fallback-text">{{ block.settings.fallback_label | escape }}</span>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ol>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.routine-steps.name",
+  "tag": "div",
+  "class": "section-routine-steps",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-2"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.routine-steps.settings.eyebrow.label",
+      "default": "t:sections.routine-steps.settings.eyebrow.default"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.routine-steps.settings.heading.label",
+      "default": "t:sections.routine-steps.settings.heading.default"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "t:sections.routine-steps.settings.subheading.label",
+      "default": "t:sections.routine-steps.settings.subheading.default"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_phase_filter",
+      "label": "t:sections.routine-steps.settings.show_phase_filter.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_add",
+      "label": "t:sections.routine-steps.settings.enable_quick_add.label",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "t:sections.routine-steps.settings.cta_label.label"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "t:sections.routine-steps.settings.cta_link.label"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "t:sections.routine-steps.blocks.step.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "step_number",
+          "label": "t:sections.routine-steps.blocks.step.settings.step_number.label",
+          "info": "t:sections.routine-steps.blocks.step.settings.step_number.info"
+        },
+        {
+          "type": "select",
+          "id": "phase",
+          "label": "t:sections.routine-steps.blocks.step.settings.phase.label",
+          "default": "am_pm",
+          "options": [
+            { "value": "am_pm", "label": "t:sections.routine-steps.blocks.step.settings.phase.options__am_pm" },
+            { "value": "am", "label": "t:sections.routine-steps.blocks.step.settings.phase.options__am" },
+            { "value": "pm", "label": "t:sections.routine-steps.blocks.step.settings.phase.options__pm" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.routine-steps.blocks.step.settings.title.label",
+          "default": "t:sections.routine-steps.blocks.step.settings.title.default"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "t:sections.routine-steps.blocks.step.settings.description.label",
+          "default": "t:sections.routine-steps.blocks.step.settings.description.default"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:sections.routine-steps.blocks.step.settings.product.label"
+        },
+        {
+          "type": "text",
+          "id": "fallback_label",
+          "label": "t:sections.routine-steps.blocks.step.settings.fallback_label.label",
+          "info": "t:sections.routine-steps.blocks.step.settings.fallback_label.info"
+        },
+        {
+          "type": "url",
+          "id": "fallback_link",
+          "label": "t:sections.routine-steps.blocks.step.settings.fallback_link.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.routine-steps.presets.name",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "phase": "am_pm",
+            "title": "Cleanse",
+            "description": "Massage gently onto damp skin for thirty seconds, then rinse with lukewarm water.",
+            "fallback_label": "Explore cleansers"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "phase": "pm",
+            "title": "Treat",
+            "description": "Press two to three drops onto clean, slightly damp skin before heavier layers.",
+            "fallback_label": "Explore serums"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "phase": "am_pm",
+            "title": "Moisturize",
+            "description": "Smooth a pearl-sized amount over face and neck to seal in comfort and hydration.",
+            "fallback_label": "Explore moisturizers"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "phase": "am",
+            "title": "Protect",
+            "description": "Finish your morning routine with a broad-spectrum daily sunscreen as the final step.",
+            "fallback_label": "Explore daily care"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

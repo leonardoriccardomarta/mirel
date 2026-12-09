@@ -420,6 +420,23 @@
     },
     "featured_product": {
       "empty": "Choose a product to feature in this section."
+    },
+    "routine_steps": {
+      "filter_label": "Filter routine by time of day",
+      "phase_all": "All",
+      "phase_am": "AM",
+      "phase_pm": "PM",
+      "phase_am_pm": "AM & PM",
+      "step_prefix": "Step",
+      "view_product": "View product"
+    },
+    "ingredient_spotlight": {
+      "tablist_label": "Key ingredients",
+      "role_label": "Cosmetic role",
+      "skin_types_label": "Suited for",
+      "pairing_label": "Pairs well with",
+      "featured_in": "Featured in",
+      "view_product": "View product"
     }
   },
   "localization": {
