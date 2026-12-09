@@ -1,9 +1,18 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "video": {
       "type": "video-banner",
       "settings": {
-        "video": "",
+        "video": "shopify://files/videos/6666369-uhd_4096_1974_30fps.mp4",
         "height": "large",
         "overlay_opacity": 25,
         "heading": "Skincare that explains itself",
@@ -35,6 +44,9 @@
             "skin_types": "Dry, dehydrated & sensitive skin",
             "key_active": "Ceramide NP, Squalane, Glycerin",
             "cadence": "AM & PM daily layering",
+            "product_1": "",
+            "product_2": "",
+            "product_3": "",
             "cta_label": "Explore hydrating formulas",
             "cta_link": "/collections/all"
           }
@@ -48,6 +60,9 @@
             "skin_types": "Normal, dull & combination skin",
             "key_active": "Niacinamide, Panthenol",
             "cadence": "AM & PM",
+            "product_1": "",
+            "product_2": "",
+            "product_3": "",
             "cta_label": "Explore radiance formulas",
             "cta_link": "/collections/all"
           }
@@ -61,6 +76,9 @@
             "skin_types": "Combination & oily skin",
             "key_active": "Niacinamide, Botanical Humectants",
             "cadence": "PM focus, light AM layer",
+            "product_1": "",
+            "product_2": "",
+            "product_3": "",
             "cta_label": "Explore balancing formulas",
             "cta_link": "/collections/all"
           }
@@ -74,6 +92,9 @@
             "skin_types": "All skin types",
             "key_active": "Daily UV filters, Lightweight Emollients",
             "cadence": "AM final step",
+            "product_1": "",
+            "product_2": "",
+            "product_3": "",
             "cta_label": "Explore daily protection",
             "cta_link": "/collections/all"
           }
@@ -97,14 +118,14 @@
       "type": "image-with-text",
       "settings": {
         "color_scheme": "scheme-1",
-        "image": "",
+        "image": "shopify://shop_images/lumea-lab-editorial-skincare-still-life_591c919e-2305-484c-b9dd-328139873974.png",
         "layout": "image-left",
         "image_ratio": "portrait",
         "eyebrow": "Formulation philosophy",
         "heading": "Made with intention",
         "text": "<p>Every product starts with a simple question: does it earn its place on the shelf? We keep formulas concise, textures considered, and usage notes clear from the very first step.</p>",
-        "button_label": "Explore the range",
-        "button_link": "/collections/all"
+        "button_label": "Discover more",
+        "button_link": "shopify://pages/about"
       }
     },
     "ingredients": {
@@ -119,6 +140,7 @@
             "function": "Skin conditioning & balance",
             "skin_types": "Combination, oily & normal skin",
             "pairing": "Hyaluronic acid, glycerin",
+            "product": "",
             "cta_label": "Browse formulas",
             "cta_link": "/collections/all"
           }
@@ -132,6 +154,7 @@
             "function": "Weightless softening & comfort",
             "skin_types": "Dry, normal & sensitive skin",
             "pairing": "Ceramides, gentle cleansers",
+            "product": "",
             "cta_label": "Browse formulas",
             "cta_link": "/collections/all"
           }
@@ -145,6 +168,7 @@
             "function": "Barrier-comfort conditioning",
             "skin_types": "Dry, dehydrated & sensitive skin",
             "pairing": "Squalane, panthenol",
+            "product": "",
             "cta_label": "Browse formulas",
             "cta_link": "/collections/all"
           }
@@ -158,6 +182,7 @@
             "function": "Surface hydration & humectancy",
             "skin_types": "All skin types",
             "pairing": "All daily actives",
+            "product": "",
             "cta_label": "Browse formulas",
             "cta_link": "/collections/all"
           }
@@ -190,6 +215,7 @@
             "weight_level": 1,
             "finish": "Weightless, dewy",
             "description": "Press gently onto freshly cleansed skin to add an immediate, featherlight veil of surface moisture.",
+            "product": "",
             "fallback_label": "Explore essences",
             "fallback_link": "/collections/all"
           }
@@ -204,6 +230,7 @@
             "weight_level": 2,
             "finish": "Silky, fast-absorbing",
             "description": "Smooth two to three drops across face and neck while skin is still slightly damp from your first layer.",
+            "product": "",
             "fallback_label": "Explore serums",
             "fallback_link": "/collections/all"
           }
@@ -218,6 +245,7 @@
             "weight_level": 3,
             "finish": "Cushioned, satin",
             "description": "Seal in lighter hydration with a balanced lipid emulsion that leaves skin feeling supple and comfortable.",
+            "product": "",
             "fallback_label": "Explore moisturizers",
             "fallback_link": "/collections/all"
           }
@@ -232,6 +260,7 @@
             "weight_level": 4,
             "finish": "Soft-matte, breathable",
             "description": "Finish your morning sequence with an even layer of daily broad-spectrum protection once earlier steps settle.",
+            "product": "",
             "fallback_label": "Explore daily care",
             "fallback_link": "/collections/all"
           }
@@ -250,6 +279,16 @@
         "subheading": "Apply formulas in order of texture weight so every layer absorbs comfortably, morning or evening.",
         "show_phase_toggle": true,
         "enable_quick_add": true
+      }
+    },
+    "before_after_slider_C7Yiaz": {
+      "type": "before-after-slider",
+      "name": "t:sections.before-after-slider.presets.name",
+      "settings": {
+        "color_scheme": "scheme-3",
+        "heading": "",
+        "before_image": "shopify://shop_images/macro-clinical-skincare-sensitive-skin.png",
+        "after_image": "shopify://shop_images/macro-clinical-skincare-hydrated-healthy-skin.png"
       }
     },
     "voices": {
@@ -289,9 +328,9 @@
         "voice-3"
       ],
       "settings": {
+        "color_scheme": "scheme-1",
         "heading": "Customer notes",
-        "columns": 3,
-        "color_scheme": "scheme-4"
+        "columns": 3
       }
     },
     "journal": {
@@ -328,9 +367,9 @@
         "sample-3"
       ],
       "settings": {
-        "color_scheme": "scheme-1",
+        "color_scheme": "scheme-2",
         "heading": "From the journal",
-        "blog": "",
+        "blog": "journal",
         "posts_count": 3,
         "show_date": true,
         "show_excerpt": true,
@@ -382,6 +421,40 @@
         "exclusive": true,
         "enable_schema": true
       }
+    },
+    "collection_list_GEQp9f": {
+      "type": "collection-list",
+      "blocks": {
+        "collection_NX4kcR": {
+          "type": "collection",
+          "settings": {
+            "collection": "cleansers"
+          }
+        },
+        "collection_XXRhpJ": {
+          "type": "collection",
+          "settings": {
+            "collection": "serums-and-treatments"
+          }
+        },
+        "collection_nRqBQM": {
+          "type": "collection",
+          "settings": {
+            "collection": "moisturisers-and-spf"
+          }
+        }
+      },
+      "block_order": [
+        "collection_NX4kcR",
+        "collection_XXRhpJ",
+        "collection_nRqBQM"
+      ],
+      "name": "t:sections.collection-list.presets.name",
+      "settings": {
+        "color_scheme": "",
+        "heading": "Shop by category",
+        "show_count": true
+      }
     }
   },
   "order": [
@@ -391,8 +464,10 @@
     "story",
     "ingredients",
     "texture_ritual",
+    "before_after_slider_C7Yiaz",
     "voices",
     "journal",
-    "faq"
+    "faq",
+    "collection_list_GEQp9f"
   ]
 }
