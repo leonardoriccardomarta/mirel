@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "name": "t:sections.footer.name",
   "type": "footer",
@@ -19,30 +28,28 @@
             "menu": "footer"
           }
         },
-        "link_list_YiXJ4E": {
-          "type": "links",
+        "link_list_wFcFeB": {
+          "type": "link_list",
           "settings": {
             "heading": "Company",
-            "link_1_label": "My account",
-            "link_1_url": "/account",
-            "link_2_label": "Cart",
-            "link_2_url": "/cart"
+            "menu": "customer-account-main-menu"
           }
         }
       },
       "block_order": [
         "brand",
         "link_list_RK8TFz",
-        "link_list_YiXJ4E"
+        "link_list_wFcFeB"
       ],
       "settings": {
+        "color_scheme": "scheme-4",
         "show_newsletter": true,
         "newsletter_heading": "",
         "newsletter_text": "",
+        "show_follow_on_shop": true,
         "show_policies": true,
         "show_payment_icons": true,
-        "show_localization": true,
-        "color_scheme": "scheme-4"
+        "show_localization": true
       }
     }
   },
