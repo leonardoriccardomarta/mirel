@@ -401,7 +401,7 @@
         "sample-3"
       ],
       "settings": {
-        "color_scheme": "scheme-1",
+        "color_scheme": "scheme-2",
         "heading": "From the journal",
         "blog": "journal",
         "posts_count": 3,
@@ -450,7 +450,7 @@
         "q-4"
       ],
       "settings": {
-        "color_scheme": "scheme-2",
+        "color_scheme": "scheme-1",
         "heading": "Frequently asked questions",
         "exclusive": true,
         "enable_schema": true
