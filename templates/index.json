@@ -24,7 +24,7 @@
     "bestsellers": {
       "type": "featured-collection",
       "settings": {
-        "color_scheme": "scheme-2",
+        "color_scheme": "scheme-1",
         "heading": "Bestsellers",
         "collection": "all",
         "products_count": 4,
@@ -44,9 +44,9 @@
             "skin_types": "Dry, dehydrated & sensitive skin",
             "key_active": "Ceramide NP, Squalane, Glycerin",
             "cadence": "AM & PM daily layering",
-            "product_1": "",
-            "product_2": "",
-            "product_3": "",
+            "product_1": "barrier-repair-cream",
+            "product_2": "hyaluronic-hydration-serum",
+            "product_3": "soothing-gel-mask",
             "cta_label": "Explore hydrating formulas",
             "cta_link": "/collections/all"
           }
@@ -60,9 +60,9 @@
             "skin_types": "Normal, dull & combination skin",
             "key_active": "Niacinamide, Panthenol",
             "cadence": "AM & PM",
-            "product_1": "",
-            "product_2": "",
-            "product_3": "",
+            "product_1": "renewing-night-serum-retinal",
+            "product_2": "exfoliating-toner-pha",
+            "product_3": "daily-mineral-spf-50",
             "cta_label": "Explore radiance formulas",
             "cta_link": "/collections/all"
           }
@@ -76,9 +76,9 @@
             "skin_types": "Combination & oily skin",
             "key_active": "Niacinamide, Botanical Humectants",
             "cadence": "PM focus, light AM layer",
-            "product_1": "",
-            "product_2": "",
-            "product_3": "",
+            "product_1": "pore-balance-serum-niacinamide-5",
+            "product_2": "exfoliating-toner-pha",
+            "product_3": "gentle-foaming-cleanser",
             "cta_label": "Explore balancing formulas",
             "cta_link": "/collections/all"
           }
@@ -92,9 +92,9 @@
             "skin_types": "All skin types",
             "key_active": "Daily UV filters, Lightweight Emollients",
             "cadence": "AM final step",
-            "product_1": "",
-            "product_2": "",
-            "product_3": "",
+            "product_1": "daily-mineral-spf-50",
+            "product_2": "barrier-repair-cream",
+            "product_3": "clinical-starter-routine",
             "cta_label": "Explore daily protection",
             "cta_link": "/collections/all"
           }
@@ -117,7 +117,7 @@
     "story": {
       "type": "image-with-text",
       "settings": {
-        "color_scheme": "scheme-2",
+        "color_scheme": "scheme-1",
         "image": "shopify://shop_images/lumea-lab-editorial-skincare-still-life_591c919e-2305-484c-b9dd-328139873974.png",
         "layout": "image-left",
         "image_ratio": "portrait",
@@ -126,6 +126,40 @@
         "text": "<p>Every product starts with a simple question: does it earn its place on the shelf? We keep formulas concise, textures considered, and usage notes clear from the very first step.</p>",
         "button_label": "Discover more",
         "button_link": "shopify://pages/about"
+      }
+    },
+    "collection_list_GEQp9f": {
+      "type": "collection-list",
+      "blocks": {
+        "collection_NX4kcR": {
+          "type": "collection",
+          "settings": {
+            "collection": "cleansers"
+          }
+        },
+        "collection_XXRhpJ": {
+          "type": "collection",
+          "settings": {
+            "collection": "serums-and-treatments"
+          }
+        },
+        "collection_nRqBQM": {
+          "type": "collection",
+          "settings": {
+            "collection": "moisturisers-and-spf"
+          }
+        }
+      },
+      "block_order": [
+        "collection_NX4kcR",
+        "collection_XXRhpJ",
+        "collection_nRqBQM"
+      ],
+      "name": "t:sections.collection-list.presets.name",
+      "settings": {
+        "color_scheme": "scheme-2",
+        "heading": "Shop by category",
+        "show_count": true
       }
     },
     "ingredients": {
@@ -195,7 +229,7 @@
         "ing-4"
       ],
       "settings": {
-        "color_scheme": "scheme-2",
+        "color_scheme": "scheme-3",
         "eyebrow": "Formulation glossary",
         "heading": "Inside the formulas",
         "subheading": "A closer look at four foundational cosmetic ingredients and how they layer across daily routines.",
@@ -273,7 +307,7 @@
         "layer-4"
       ],
       "settings": {
-        "color_scheme": "scheme-2",
+        "color_scheme": "scheme-1",
         "eyebrow": "Texture & layering ritual",
         "heading": "Layer from light to rich",
         "subheading": "Apply formulas in order of texture weight so every layer absorbs comfortably, morning or evening.",
@@ -329,7 +363,7 @@
       ],
       "settings": {
         "color_scheme": "scheme-1",
-        "heading": "Customer notes",
+        "heading": "What our customers say",
         "columns": 3
       }
     },
@@ -416,44 +450,10 @@
         "q-4"
       ],
       "settings": {
-        "color_scheme": "scheme-2",
+        "color_scheme": "scheme-1",
         "heading": "Frequently asked questions",
         "exclusive": true,
         "enable_schema": true
-      }
-    },
-    "collection_list_GEQp9f": {
-      "type": "collection-list",
-      "blocks": {
-        "collection_NX4kcR": {
-          "type": "collection",
-          "settings": {
-            "collection": "cleansers"
-          }
-        },
-        "collection_XXRhpJ": {
-          "type": "collection",
-          "settings": {
-            "collection": "serums-and-treatments"
-          }
-        },
-        "collection_nRqBQM": {
-          "type": "collection",
-          "settings": {
-            "collection": "moisturisers-and-spf"
-          }
-        }
-      },
-      "block_order": [
-        "collection_NX4kcR",
-        "collection_XXRhpJ",
-        "collection_nRqBQM"
-      ],
-      "name": "t:sections.collection-list.presets.name",
-      "settings": {
-        "color_scheme": "",
-        "heading": "Shop by category",
-        "show_count": true
       }
     }
   },
