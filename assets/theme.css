@@ -7767,6 +7767,15 @@ shopify-account {
   .image-text {
     gap: var(--space-5);
   }
+
+  /* Disable product image lightbox/zoom affordances on mobile where gallery is already full-width */
+  .product__zoom-trigger {
+    display: none;
+  }
+
+  .product__gallery-item:has([data-lightbox-open]) .product__image {
+    cursor: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -911,6 +911,7 @@
     };
 
     const openLightboxForButton = (zoomBtn) => {
+      if (window.matchMedia('(max-width: 749.98px)').matches) return;
       const section = zoomBtn.closest('[data-product-section]');
       const dialog = section?.querySelector('[data-product-lightbox]');
       if (!dialog || typeof dialog.showModal !== 'function') return;
