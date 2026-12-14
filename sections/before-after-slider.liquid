@@ -1,78 +1,159 @@
+{%- comment -%}
+  04 / Before & After Split Screen — asymmetric monograph layout pairing an interactive comparison slider
+  inside a 1px laboratory frame alongside an editorial clinical notes dossier column.
+  The slider is driven by BeforeAfterSlider in theme.js (drag, click, keyboard arrows).
+  Degrades gracefully to a full-width framed comparison when notes/specs are left blank.
+{%- endcomment -%}
+
 {%- liquid
   assign before_image = section.settings.before_image
   assign after_image = section.settings.after_image
-  assign before_label = 'sections.before_after.before' | t
-  assign after_label = 'sections.before_after.after' | t
+  assign before_label = section.settings.before_label | strip
+  if before_label == blank
+    assign before_label = 'sections.before_after.before' | t
+  endif
+  assign after_label = section.settings.after_label | strip
+  if after_label == blank
+    assign after_label = 'sections.before_after.after' | t
+  endif
   assign before_alt = before_image.alt | default: before_label
   assign after_alt = after_image.alt | default: after_label
-  assign aspect_ratio = before_image.aspect_ratio | default: after_image.aspect_ratio | default: 1.25
-  assign image_sizes = '(min-width: 990px) 56rem, 100vw'
-  assign image_widths = '375, 750, 1100, 1500, 2000'
+  assign image_widths = '600, 900, 1200, 1600, 2000'
+
+  assign has_spec_1 = false
+  if section.settings.spec_1_label != blank and section.settings.spec_1_value != blank
+    assign has_spec_1 = true
+  endif
+  assign has_spec_2 = false
+  if section.settings.spec_2_label != blank and section.settings.spec_2_value != blank
+    assign has_spec_2 = true
+  endif
+  assign has_dossier = false
+  if section.settings.notes != blank or has_spec_1 or has_spec_2 or section.settings.button_label != blank or section.settings.eyebrow != blank
+    assign has_dossier = true
+  endif
+
+  if has_dossier
+    assign image_sizes = '(min-width: 990px) 58vw, 100vw'
+  else
+    assign image_sizes = '(min-width: 1400px) 1320px, 100vw'
+  endif
 -%}
 
-<section
-  class="before-after-section page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}"
-  {% if section.settings.heading != blank %}
-    aria-labelledby="BeforeAfter-{{ section.id }}"
-  {% endif %}
->
-  {%- if section.settings.heading != blank -%}
-    <h2 class="before-after-section__heading" id="BeforeAfter-{{ section.id }}">
-      {{- section.settings.heading | escape -}}
-    </h2>
-  {%- endif -%}
+<section class="before-after page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}">
+  <div class="before-after__split{% unless has_dossier %} before-after__split--full{% endunless %}">
+    {%- if has_dossier -%}
+      <div class="before-after__dossier">
+        {%- if section.settings.index_code != blank or section.settings.eyebrow != blank -%}
+          <p class="monograph-index">
+            {%- if section.settings.index_code != blank -%}
+              <span class="monograph-index__num">{{ section.settings.index_code | escape }}</span>
+            {%- endif -%}
+            {%- if section.settings.index_code != blank and section.settings.eyebrow != blank -%}
+              <span class="monograph-index__sep" aria-hidden="true">/</span>
+            {%- endif -%}
+            {%- if section.settings.eyebrow != blank -%}
+              <span>{{ section.settings.eyebrow | escape }}</span>
+            {%- endif -%}
+          </p>
+        {%- endif -%}
 
-  <div class="before-after" data-before-after style="--aspect-ratio: {{ aspect_ratio }};">
-    <div class="before-after__layer before-after__layer--after">
-      {%- if after_image != blank -%}
-        {{
-          after_image
-          | image_url: width: 2000
-          | image_tag:
-            loading: 'lazy',
-            sizes: image_sizes,
-            widths: image_widths,
-            alt: after_alt,
-            draggable: 'false',
-            class: 'before-after__image'
-        }}
-      {%- else -%}
-        {{ 'image' | placeholder_svg_tag: 'before-after__image placeholder' }}
-      {%- endif -%}
-      <span class="before-after__label before-after__label--after" aria-hidden="true">{{ after_label }}</span>
-    </div>
+        {%- if section.settings.heading != blank -%}
+          <h2 class="before-after__heading">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
 
-    <div class="before-after__layer before-after__layer--before">
-      {%- if before_image != blank -%}
-        {{
-          before_image
-          | image_url: width: 2000
-          | image_tag:
-            loading: 'lazy',
-            sizes: image_sizes,
-            widths: image_widths,
-            alt: before_alt,
-            draggable: 'false',
-            class: 'before-after__image'
-        }}
-      {%- else -%}
-        {{ 'image' | placeholder_svg_tag: 'before-after__image placeholder' }}
-      {%- endif -%}
-      <span class="before-after__label before-after__label--before" aria-hidden="true">{{ before_label }}</span>
-    </div>
+        {%- if section.settings.notes != blank -%}
+          <p class="before-after__notes">{{ section.settings.notes | escape }}</p>
+        {%- endif -%}
 
-    <div
-      class="before-after__handle"
-      role="slider"
-      tabindex="0"
-      aria-orientation="horizontal"
-      aria-label="{{ 'sections.before_after.slider_label' | t }}"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      aria-valuenow="50"
-      data-before-after-handle
-    >
-      <span class="before-after__grip">{% render 'icon', name: 'chevrons-horizontal' %}</span>
+        {%- if has_spec_1 or has_spec_2 -%}
+          <dl class="before-after__specs">
+            {%- if has_spec_1 -%}
+              <div class="before-after__spec">
+                <dt class="before-after__spec-label mono">{{ section.settings.spec_1_label | escape }}</dt>
+                <dd class="before-after__spec-value">{{ section.settings.spec_1_value | escape }}</dd>
+              </div>
+            {%- endif -%}
+            {%- if has_spec_2 -%}
+              <div class="before-after__spec">
+                <dt class="before-after__spec-label mono">{{ section.settings.spec_2_label | escape }}</dt>
+                <dd class="before-after__spec-value">{{ section.settings.spec_2_value | escape }}</dd>
+              </div>
+            {%- endif -%}
+          </dl>
+        {%- endif -%}
+
+        {%- if section.settings.button_label != blank -%}
+          <div class="before-after__cta-wrap">
+            <a class="button button--primary" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">
+              <span>{{ section.settings.button_label | escape }}</span>
+            </a>
+          </div>
+        {%- endif -%}
+      </div>
+    {%- elsif section.settings.heading != blank -%}
+      <h2 class="before-after__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+
+    <div class="before-after__specimen">
+      <div class="before-after__specimen-bar">
+        <span class="mono">{{ before_label | escape }}</span>
+        <span class="mono before-after__specimen-hint">{{ 'sections.before_after.drag_hint' | t }}</span>
+        <span class="mono">{{ after_label | escape }}</span>
+      </div>
+      <div class="before-after__frame" data-before-after style="--position: 50%;">
+        <div class="before-after__layer before-after__layer--after">
+          {%- if after_image != blank -%}
+            {{
+              after_image
+              | image_url: width: 2000
+              | image_tag:
+                loading: 'lazy',
+                sizes: image_sizes,
+                widths: image_widths,
+                alt: after_alt,
+                draggable: 'false',
+                class: 'before-after__image'
+            }}
+          {%- else -%}
+            {{ 'lifestyle-1' | placeholder_svg_tag: 'before-after__image placeholder' }}
+          {%- endif -%}
+          <span class="before-after__label before-after__label--after" aria-hidden="true">{{ after_label | escape }}</span>
+        </div>
+
+        <div class="before-after__layer before-after__layer--before">
+          {%- if before_image != blank -%}
+            {{
+              before_image
+              | image_url: width: 2000
+              | image_tag:
+                loading: 'lazy',
+                sizes: image_sizes,
+                widths: image_widths,
+                alt: before_alt,
+                draggable: 'false',
+                class: 'before-after__image'
+            }}
+          {%- else -%}
+            {{ 'lifestyle-2' | placeholder_svg_tag: 'before-after__image placeholder' }}
+          {%- endif -%}
+          <span class="before-after__label before-after__label--before" aria-hidden="true">{{ before_label | escape }}</span>
+        </div>
+
+        <div
+          class="before-after__handle"
+          role="slider"
+          tabindex="0"
+          aria-orientation="horizontal"
+          aria-label="{{ 'sections.before_after.slider_label' | t }}"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="50"
+          data-before-after-handle
+        >
+          <span class="before-after__grip">{% render 'icon', name: 'chevrons-horizontal' %}</span>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -95,12 +176,67 @@
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:shared.color_scheme.label",
-      "default": "scheme-1"
+      "default": "scheme-4"
+    },
+    {
+      "type": "text",
+      "id": "index_code",
+      "label": "t:sections.before-after-slider.settings.index_code.label",
+      "default": "04"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.before-after-slider.settings.eyebrow.label",
+      "default": "TEXTURE & SURFACE STUDY"
     },
     {
       "type": "text",
       "id": "heading",
-      "label": "t:sections.before-after-slider.settings.heading.label"
+      "label": "t:sections.before-after-slider.settings.heading.label",
+      "default": "Surface finish, side by side"
+    },
+    {
+      "type": "textarea",
+      "id": "notes",
+      "label": "t:sections.before-after-slider.settings.notes.label",
+      "default": "Compare a formula texture directly on skin or contrast morning sheer emulsions against evening barrier balms."
+    },
+    {
+      "type": "text",
+      "id": "spec_1_label",
+      "label": "t:sections.before-after-slider.settings.spec_1_label.label",
+      "default": "Protocol"
+    },
+    {
+      "type": "text",
+      "id": "spec_1_value",
+      "label": "t:sections.before-after-slider.settings.spec_1_value.label",
+      "default": "Step 01 Toner + Step 03 Ceramide Emulsion"
+    },
+    {
+      "type": "text",
+      "id": "spec_2_label",
+      "label": "t:sections.before-after-slider.settings.spec_2_label.label",
+      "default": "Finish profile"
+    },
+    {
+      "type": "text",
+      "id": "spec_2_value",
+      "label": "t:sections.before-after-slider.settings.spec_2_value.label",
+      "default": "Non-greasy · Satin breathable layer"
+    },
+    {
+      "type": "text",
+      "id": "before_label",
+      "label": "t:sections.before-after-slider.settings.before_label.label",
+      "default": "STATE A · BARE"
+    },
+    {
+      "type": "text",
+      "id": "after_label",
+      "label": "t:sections.before-after-slider.settings.after_label.label",
+      "default": "STATE B · LAYERED"
     },
     {
       "type": "image_picker",
@@ -112,6 +248,17 @@
       "id": "after_image",
       "label": "t:sections.before-after-slider.settings.after_image.label",
       "info": "t:sections.before-after-slider.settings.after_image.info"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.before-after-slider.settings.button_label.label",
+      "default": "Explore texture notes"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.before-after-slider.settings.button_link.label"
     }
   ],
   "blocks": [

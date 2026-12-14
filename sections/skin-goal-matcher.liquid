@@ -19,7 +19,11 @@
   <div class="skin-goal-matcher__header">
     <div class="skin-goal-matcher__intro">
       {%- if section.settings.eyebrow != blank -%}
-        <p class="eyebrow skin-goal-matcher__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        <p class="monograph-index skin-goal-matcher__eyebrow">
+          <span class="monograph-index__num">01</span>
+          <span class="monograph-index__sep" aria-hidden="true">/</span>
+          <span>{{ section.settings.eyebrow | escape }}</span>
+        </p>
       {%- endif -%}
       {%- if section.settings.heading != blank -%}
         <h2 class="skin-goal-matcher__title" id="SkinGoalMatcher-{{ section.id }}">
@@ -151,6 +155,7 @@
 
           {%- if linked_count > 0 -%}
             <div class="goal-panel__products">
+              <div class="goal-panel__regimen-head"><span class="monograph-stamp monograph-stamp--accent">{{ 'sections.skin_goal_matcher.regimen_label' | t }}</span><span class="mono goal-panel__regimen-count">0{{ linked_count }} {{ 'sections.skin_goal_matcher.formulas_label' | t }}</span></div>
               <p class="eyebrow goal-panel__products-heading">
                 {{- 'sections.skin_goal_matcher.recommended_label' | t -}}
               </p>

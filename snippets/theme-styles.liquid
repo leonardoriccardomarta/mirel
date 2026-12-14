@@ -12,11 +12,12 @@
   assign body_font_bold = body_font | font_modify: 'weight', 'bold'
   assign body_font_italic = body_font | font_modify: 'style', 'italic'
   assign body_font_bold_italic = body_font_bold | font_modify: 'style', 'italic'
-
   assign heading_font = settings.type_heading_font
   assign heading_font_bold = heading_font | font_modify: 'weight', 'bold'
   assign heading_font_italic = heading_font | font_modify: 'style', 'italic'
   assign heading_font_bold_italic = heading_font_bold | font_modify: 'style', 'italic'
+  assign mono_font = settings.type_mono_font
+  assign mono_font_bold = mono_font | font_modify: 'weight', '500'
 
   case settings.type_body_line_height
     when 'tight'
@@ -46,23 +47,25 @@
   endcase
 
   assign sale_brightness = settings.color_sale | color_brightness
-  assign sale_badge_text = '#FAF9F5'
+  assign sale_badge_text = '#FAF8F5'
   if sale_brightness >= 145
-    assign sale_badge_text = '#161615'
+    assign sale_badge_text = '#171A17'
   endif
+
+  assign note_color = settings.color_note | default: '#A14524'
 -%}
 
 {%- comment -%}
-  Critical assets: the two stylesheets are preloaded via stylesheet_tag (HTTP Link header + <link>)
-  and the primary web fonts are preloaded so text paints with the right face on first render.
+  Critical assets: primary web fonts are preloaded so serif headings, UI copy, and monographic technical
+  indices paint cleanly on first render.
 {%- endcomment -%}
 {{ body_font | font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: '' }}
 {{ heading_font | font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: '' }}
+{%- if mono_font != blank -%}
+  {{ mono_font | font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: '' }}
+{%- endif -%}
 
 {%- style -%}
-  {%- comment -%}
-    Regular, bold, italic and bold italic of both fonts. The browser downloads a face only when text uses it.
-  {%- endcomment -%}
   {{ body_font | font_face: font_display: 'swap' }}
   {{ body_font_bold | font_face: font_display: 'swap' }}
   {{ body_font_italic | font_face: font_display: 'swap' }}
@@ -71,6 +74,10 @@
   {{ heading_font_bold | font_face: font_display: 'swap' }}
   {{ heading_font_italic | font_face: font_display: 'swap' }}
   {{ heading_font_bold_italic | font_face: font_display: 'swap' }}
+  {%- if mono_font != blank -%}
+    {{ mono_font | font_face: font_display: 'swap' }}
+    {{ mono_font_bold | font_face: font_display: 'swap' }}
+  {%- endif -%}
 
   :root {
     /* Typography (linked to settings_schema.json) */
@@ -81,67 +88,59 @@
     --font-heading-family: {{ heading_font.family }}, {{ heading_font.fallback_families }};
     --font-heading-style: {{ heading_font.style }};
     --font-heading-weight: {{ heading_font.weight }};
+    {%- if mono_font != blank -%}
+      --font-mono-family: {{ mono_font.family }}, {{ mono_font.fallback_families }}, ui-monospace, SFMono-Regular, Menlo, monospace;
+    {%- else -%}
+      --font-mono-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    {%- endif -%}
     --font-size-base: {{ settings.type_base_size | divided_by: 16.0 }}rem;
     --heading-scale: {{ settings.type_heading_scale | divided_by: 100.0 }};
     --heading-letter-spacing: {{ settings.type_heading_letter_spacing | divided_by: 100.0 }}em;
     --heading-transform: {{ settings.type_heading_case }};
     --body-line-height: {{ body_line_height }};
-    /* Technical data (percentages, steps, sizes, badges): a monospace that every device already has, so it costs no request */
-    --font-mono-family: ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
-    /* Colors that do not change with the color scheme (linked to settings_schema.json) */
+    /* Layout and geometry */
+    --page-width: {{ settings.page_width }}px;
+    --radius: {{ settings.corner_radius }}px;
+    --radius-button: {{ settings.button_radius }}px;
+    --section-spacing-scale: {{ section_spacing_scale }};
+    --card-image-ratio: {{ card_ratio }};
+    --button-text-case: {{ settings.button_text_case }};
+    --button-letter-spacing: {{ settings.button_letter_spacing | divided_by: 100.0 }}em;
+
+    /* Global colors shared across schemes */
     --color-sale: {{ settings.color_sale }};
-    --color-sale-badge-text: {{ sale_badge_text }};
+    --color-sale-text: {{ sale_badge_text }};
+    --color-note: {{ note_color }};
     --color-badge-bg: {{ settings.color_badge_background }};
     --color-badge-text: {{ settings.color_badge_text }};
-
-    /* Layout */
-    --page-width: {{ settings.page_width | divided_by: 16.0 }}rem;
-    --radius: {{ settings.corner_radius }}px;
-    --section-spacing-scale: {{ section_spacing_scale }};
-    --card-ratio: {{ card_ratio }};
-
-    /* Buttons */
-    --button-radius: {{ settings.button_radius }}px;
-    --button-letter-spacing: {{ settings.button_letter_spacing | divided_by: 100.0 }}em;
-    --button-text-transform: {{ settings.button_text_case }};
   }
 
   {%- comment -%}
-    Color schemes. The first scheme is the store's base (the page, the header, the cart drawer); every scheme can also be
-    chosen per section. Each rule is written twice because a selector list with :has() is dropped whole by a browser
-    without :has(), which would take the plain class with it: the band wrapper (see base.css) is its own rule.
-    Dark schemes (brightness < 128) receive WCAG AA compensated sale text and inverted accent badge tokens automatically.
+    Color schemes: scheme-1 drives :root so every page starts on Ivory Monograph.
+    Dark schemes automatically lift --color-note to a WCAG AA light terracotta so clinical alerts
+    and pH callouts keep >= 4.5:1 contrast on Obsidian Clinical.
   {%- endcomment -%}
   {%- for scheme in settings.color_schemes -%}
     {%- liquid
-      assign scheme_bg_brightness = scheme.settings.background | color_brightness
-      if scheme_bg_brightness < 128
-        assign scheme_sale_text = settings.color_sale | color_mix: '#FAF9F5', 15
-        assign scheme_badge_accent_bg = scheme.settings.accent
-        assign scheme_badge_accent_text = scheme.settings.on_accent
-      else
-        assign scheme_sale_text = settings.color_sale
-        assign scheme_badge_accent_bg = settings.color_badge_background
-        assign scheme_badge_accent_text = settings.color_badge_text
+      assign bg_brightness = scheme.settings.background | color_brightness
+      assign scheme_note = note_color
+      if bg_brightness < 110
+        assign scheme_note = '#E59573'
       endif
     -%}
     {%- capture scheme_variables -%}
       --color-background: {{ scheme.settings.background }};
-      --color-background-rgb: {{ scheme.settings.background.red }} {{ scheme.settings.background.green }} {{ scheme.settings.background.blue }};
       --color-surface: {{ scheme.settings.surface }};
-      --color-surface-rgb: {{ scheme.settings.surface.red }} {{ scheme.settings.surface.green }} {{ scheme.settings.surface.blue }};
       --color-foreground: {{ scheme.settings.text }};
-      --color-foreground-rgb: {{ scheme.settings.text.red }} {{ scheme.settings.text.green }} {{ scheme.settings.text.blue }};
       --color-muted: {{ scheme.settings.muted }};
       --color-border: {{ scheme.settings.border }};
       --color-accent: {{ scheme.settings.accent }};
       --color-accent-hover: {{ scheme.settings.accent_hover }};
+      --color-on-accent: {{ scheme.settings.on_accent }};
+      --color-note: {{ scheme_note }};
       --color-button-background: {{ scheme.settings.accent }};
       --color-button-text: {{ scheme.settings.on_accent }};
-      --color-sale-text: {{ scheme_sale_text }};
-      --color-badge-accent-bg: {{ scheme_badge_accent_bg }};
-      --color-badge-accent-text: {{ scheme_badge_accent_text }};
     {%- endcapture -%}
     {% if forloop.first %}:root,
     {% endif %}.color-{{ scheme.id }} {
@@ -153,7 +152,6 @@
   {%- endfor -%}
 {%- endstyle -%}
 
-{%- comment -%} The browser chrome follows the base scheme. {%- endcomment -%}
 {%- for scheme in settings.color_schemes -%}
   {%- if forloop.first -%}
     <meta name="theme-color" content="{{ scheme.settings.background }}">

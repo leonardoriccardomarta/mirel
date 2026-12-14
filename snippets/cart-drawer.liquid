@@ -2,12 +2,17 @@
   Off-canvas cart drawer. Bottom sheet on mobile (thumb zone), right-hand panel from 750px.
   Opened/closed by theme.js (data-panel-*). Re-rendered with the Section Rendering API: only the
   [data-cart-refresh] region is swapped, so the open state and focus trap survive updates.
+
   Accepts:
   - section_id: {String} Id of the cart-drawer section (needed for the Section Rendering API)
   - routine_collection: {Object} (optional) Collection used by the "Complete your routine" cross-sell
+  - show_routine_progress: {Boolean} Show 01-03 routine completion tracker
+  - show_packaging_option: {Boolean} Show eco-refill / minimal packaging attribute checkbox
+
   Usage:
-  {% render 'cart-drawer', section_id: section.id, routine_collection: section.settings.routine_collection %}
+  {% render 'cart-drawer', section_id: section.id, routine_collection: section.settings.routine_collection, show_routine_progress: section.settings.show_routine_progress, show_packaging_option: section.settings.show_packaging_option %}
 {%- endcomment -%}
+
 <div
   id="CartDrawer"
   class="cart-drawer"
@@ -16,6 +21,7 @@
   inert
 >
   <div class="cart-drawer__overlay" data-panel-close></div>
+
   <div
     class="cart-drawer__panel"
     role="dialog"
@@ -27,7 +33,7 @@
     <div class="cart-drawer__header">
       <h2 class="cart-drawer__title h3" id="CartDrawerHeading">
         <span>{{ 'cart.general.title' | t }}</span>
-        <span class="cart-drawer__count" data-cart-count>{{ cart.item_count }}</span>
+        <span class="cart-drawer__count mono" data-cart-count>{{ cart.item_count }}</span>
       </h2>
       <button class="icon-button" type="button" data-panel-close data-autofocus>
         <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
@@ -44,6 +50,7 @@
     >
       {%- if cart.item_count == 0 -%}
         <div class="cart-drawer__empty">
+          <p class="monograph-stamp">{{ 'cart.routine.empty_stamp' | t }}</p>
           <p class="h3">{{ 'cart.general.empty' | t }}</p>
           <a class="button button--primary" href="{{ routes.all_products_collection_url }}">
             {{- 'cart.general.continue_shopping' | t -}}
@@ -63,7 +70,10 @@
           elsif shipping_threshold > 0
             assign shipping_progress = cart.total_price | times: 1.0 | divided_by: shipping_threshold | round: 4
           endif
+
+          assign routine_steps_filled = cart.items.size | at_most: 3
         -%}
+
         {%- if shipping_threshold > 0 -%}
           <div
             class="free-shipping{% if shipping_unlocked %} is-unlocked{% endif %}"
@@ -93,6 +103,40 @@
           </div>
         {%- endif -%}
 
+        {%- if show_routine_progress != false -%}
+          <div class="cart-routine-tracker" aria-label="{{ 'cart.routine.label' | t }}">
+            <div class="cart-routine-tracker__head">
+              <span class="cart-routine-tracker__title mono">{{ 'cart.routine.label' | t }}</span>
+              <span class="monograph-stamp{% if routine_steps_filled >= 3 %} monograph-stamp--accent{% endif %}">
+                0{{ routine_steps_filled }}/03
+              </span>
+            </div>
+            <ol class="cart-routine-tracker__steps" role="list">
+              <li class="cart-routine-tracker__step{% if routine_steps_filled >= 1 %} is-complete{% endif %}">
+                <span class="mono">01</span>
+                <span>{{ 'cart.routine.step_1' | t }}</span>
+              </li>
+              <li class="cart-routine-tracker__step{% if routine_steps_filled >= 2 %} is-complete{% elsif routine_steps_filled == 1 %} is-next{% endif %}">
+                <span class="mono">02</span>
+                <span>{{ 'cart.routine.step_2' | t }}</span>
+              </li>
+              <li class="cart-routine-tracker__step{% if routine_steps_filled >= 3 %} is-complete{% elsif routine_steps_filled == 2 %} is-next{% endif %}">
+                <span class="mono">03</span>
+                <span>{{ 'cart.routine.step_3' | t }}</span>
+              </li>
+            </ol>
+            <p class="cart-routine-tracker__hint">
+              {%- if routine_steps_filled == 1 -%}
+                {{- 'cart.routine.suggest_step_2' | t -}}
+              {%- elsif routine_steps_filled == 2 -%}
+                {{- 'cart.routine.suggest_step_3' | t -}}
+              {%- else -%}
+                {{- 'cart.routine.complete' | t -}}
+              {%- endif -%}
+            </p>
+          </div>
+        {%- endif -%}
+
         <div class="cart-drawer__body">
           <p class="form-error" role="alert" data-cart-error hidden></p>
           {% render 'cart-items', cart: cart %}
@@ -103,11 +147,33 @@
           {% render 'cart-discounts', cart: cart %}
           <div class="cart-drawer__subtotal">
             <span>{{ 'cart.general.subtotal' | t }}</span>
-            <span class="cart-drawer__subtotal-value">{{ cart.total_price | money }}</span>
+            <span class="cart-drawer__subtotal-value mono">{{ cart.total_price | money }}</span>
           </div>
           {% render 'cart-tax-note' %}
 
           <form action="{{ routes.cart_url }}" method="post" novalidate data-cart-checkout-form>
+            {%- if show_packaging_option != false -%}
+              {%- assign eco_packaging_checked = false -%}
+              {%- if cart.attributes['Minimal packaging'] == 'Yes' -%}
+                {%- assign eco_packaging_checked = true -%}
+              {%- endif -%}
+              <label class="cart-packaging">
+                <input
+                  class="cart-packaging__input"
+                  type="checkbox"
+                  name="attributes[Minimal packaging]"
+                  value="Yes"
+                  data-cart-attribute="Minimal packaging"
+                  {% if eco_packaging_checked %}checked{% endif %}
+                >
+                <span class="cart-packaging__box" aria-hidden="true">{% render 'icon', name: 'check' %}</span>
+                <span class="cart-packaging__copy">
+                  <span class="cart-packaging__label">{{ 'cart.general.eco_packaging_label' | t }}</span>
+                  <span class="cart-packaging__note">{{ 'cart.general.eco_packaging_note' | t }}</span>
+                </span>
+              </label>
+            {%- endif -%}
+
             {%- if settings.enable_order_note -%}
               <details class="cart-extra" data-cart-extra="note"{% if cart.note != blank %} open{% endif %}>
                 <summary class="cart-extra__summary">
@@ -126,6 +192,7 @@
                 >{{ cart.note | escape }}</textarea>
               </details>
             {%- endif -%}
+
             <button
               class="button button--primary button--full"
               type="submit"

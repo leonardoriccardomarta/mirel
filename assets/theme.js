@@ -2273,12 +2273,25 @@
       // The note autosaves when the field loses focus, silently (no re-render, so typing is never interrupted).
       document.addEventListener('change', async (event) => {
         const note = event.target.closest('[data-cart-note]');
-        if (!note) return;
-        try {
-          await Cart.update({ note: note.value }, { renderSections: false });
-          announce(strings.note_saved);
-        } catch (error) {
-          announce(strings.error);
+        if (note) {
+          try {
+            await Cart.update({ note: note.value }, { renderSections: false });
+            announce(strings.note_saved);
+          } catch (error) {
+            announce(strings.error);
+          }
+          return;
+        }
+        const attr = event.target.closest('[data-cart-attribute]');
+        if (attr) {
+          const key = attr.dataset.cartAttribute;
+          const val = attr.type === 'checkbox' ? (attr.checked ? attr.value || 'Yes' : '') : attr.value;
+          try {
+            await Cart.update({ attributes: { [key]: val } }, { renderSections: false });
+            announce(strings.cart_updated);
+          } catch (error) {
+            announce(strings.error);
+          }
         }
       });
     };
@@ -2639,6 +2652,143 @@
     return { init, scan };
   })();
 
+
+  /* ------------------------------------------------------------------ Formulation Matrix (filter & sort) */
+  const FormulationMatrix = (() => {
+    const apply = (section) => {
+      const body = section.querySelector('[data-matrix-body]');
+      if (!body) return;
+      const activeBtn = section.querySelector('[data-matrix-filter].is-active');
+      const filter = activeBtn ? activeBtn.dataset.matrixFilter : 'all';
+      const sortEl = section.querySelector('[data-matrix-sort]');
+      const sortBy = sortEl ? sortEl.value : 'index';
+      const rows = [...body.querySelectorAll('[data-matrix-row]')];
+
+      rows.sort((a, b) => {
+        if (sortBy === 'ph') {
+          return (parseFloat(a.dataset.ph) || 99) - (parseFloat(b.dataset.ph) || 99);
+        }
+        if (sortBy === 'weight') {
+          return (Number(a.dataset.weightRank) || 0) - (Number(b.dataset.weightRank) || 0);
+        }
+        return (Number(a.dataset.index) || 0) - (Number(b.dataset.index) || 0);
+      });
+
+      rows.forEach((row) => {
+        const visible = filter === 'all' || row.dataset.weight === filter;
+        row.hidden = !visible;
+        body.appendChild(row);
+      });
+    };
+
+    const init = () => {
+      document.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-matrix-filter]');
+        if (!btn) return;
+        const section = btn.closest('[data-formulation-matrix]');
+        if (!section) return;
+        section.querySelectorAll('[data-matrix-filter]').forEach((el) => {
+          const on = el === btn;
+          el.classList.toggle('is-active', on);
+          el.setAttribute('aria-pressed', String(on));
+        });
+        apply(section);
+      });
+
+      document.addEventListener('change', (event) => {
+        const select = event.target.closest('[data-matrix-sort]');
+        if (!select) return;
+        const section = select.closest('[data-formulation-matrix]');
+        if (section) apply(section);
+      });
+    };
+
+    return { init };
+  })();
+
+  /* ------------------------------------------------------------------ Collection View Switcher (Grid / Matrix) */
+  const CollectionViewSwitcher = (() => {
+    const STORAGE_KEY = 'mirel_collection_view';
+
+    const setView = (section, mode, persist = true) => {
+      if (!section || (mode !== 'grid' && mode !== 'matrix')) return;
+      section.dataset.collectionView = mode;
+      section.querySelectorAll('[data-view-mode]').forEach((btn) => {
+        const active = btn.dataset.viewMode === mode;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      if (persist) {
+        try {
+          window.sessionStorage.setItem(STORAGE_KEY, mode);
+        } catch (e) {
+          /* ignore storage restrictions */
+        }
+      }
+    };
+
+    const sync = () => {
+      let saved = null;
+      try {
+        saved = window.sessionStorage.getItem(STORAGE_KEY);
+      } catch (e) {
+        saved = null;
+      }
+      document.querySelectorAll('[data-collection]').forEach((section) => {
+        const mode = saved || section.dataset.collectionView || 'grid';
+        setView(section, mode, false);
+      });
+    };
+
+    const init = () => {
+      sync();
+      document.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-view-mode]');
+        if (!btn) return;
+        const section = btn.closest('[data-collection]');
+        if (!section) return;
+        setView(section, btn.dataset.viewMode, true);
+      });
+    };
+
+    return { init, sync };
+  })();
+
+  /* ------------------------------------------------------------------ Sticky Mobile Variant Selector Sync */
+  const StickyVariantSync = (() => {
+    const init = () => {
+      document.addEventListener('change', (event) => {
+        const select = event.target.closest('[data-sticky-variant-select]');
+        if (!select) return;
+        const section = select.closest('[data-product-section]');
+        const picker = section?.querySelector('[data-variant-picker]');
+        if (!picker) return;
+        const variantsJson = picker.querySelector('[data-variants-json]');
+        if (!variantsJson) return;
+        let variants = [];
+        try {
+          variants = JSON.parse(variantsJson.textContent);
+        } catch (e) {
+          return;
+        }
+        const target = variants.find((v) => String(v.id) === String(select.value));
+        if (!target || !Array.isArray(target.options)) return;
+        const groups = [...picker.querySelectorAll('fieldset')];
+        target.options.forEach((optVal, idx) => {
+          const group = groups[idx];
+          if (!group) return;
+          const radio = [...group.querySelectorAll('input[type="radio"]')].find((r) => r.value === optVal);
+          if (radio && !radio.checked) {
+            radio.checked = true;
+          }
+        });
+        picker.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    };
+
+    return { init };
+  })();
+
   /* ------------------------------------------------------------------ Boot */
   const boot = () => {
     Panels.init();
@@ -2668,6 +2818,9 @@
     GoalMatcher.init();
     TextureLayering.init();
     EditorialReveal.init();
+    FormulationMatrix.init();
+    CollectionViewSwitcher.init();
+    StickyVariantSync.init();
     FreeShipping.update();
   };
 
@@ -2682,6 +2835,7 @@
     RecipientForm.scan();
     SellingPlans.scan();
     CollectionFilters.sync();
+    CollectionViewSwitcher.sync();
     Recommendations.scan();
     AutoplayVideo.scan();
     Countdown.scan();

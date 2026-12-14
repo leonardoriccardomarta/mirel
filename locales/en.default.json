@@ -40,7 +40,9 @@
       "one": "{{ count }} item in cart",
       "other": "{{ count }} items in cart"
     },
-    "view_all": "All {{ title }}"
+    "view_all": "All {{ title }}",
+    "mega_dossier_label": "EDITION / DOSSIER",
+    "routine_index_label": "ROUTINE INDEX"
   },
   "footer": {
     "navigation": "Footer navigation",
@@ -82,16 +84,24 @@
       "full_inci": "Full ingredients (INCI)",
       "routine_time": "Routine",
       "routine_step": "Step",
-      "routine_am": "AM · Morning",
-      "routine_pm": "PM · Evening",
-      "routine_am_pm": "AM & PM · Daily",
+      "routine_am": "AM \u00b7 Morning",
+      "routine_pm": "PM \u00b7 Evening",
+      "routine_am_pm": "AM & PM \u00b7 Daily",
       "formula_specs_label": "Formula highlights",
       "zoom_image": "Zoom image {{ index }} of {{ total }}",
       "zoom_dialog_label": "Product image gallery",
       "previous_image": "Previous image",
       "next_image": "Next image",
       "select_media": "View media {{ index }} of {{ total }}",
-      "thumbnails_label": "Product gallery thumbnails"
+      "thumbnails_label": "Product gallery thumbnails",
+      "formulation_certificate": "Formulation certificate",
+      "step_apply": "Apply",
+      "step_massage": "Massage",
+      "step_frequency": "Frequency",
+      "routine_compatibility": "Routine compatibility",
+      "pairs_with": "Pairs with",
+      "avoid_with": "Avoid combining with",
+      "select_variant": "Select size or variant"
     },
     "recommendations": {
       "bundle_heading": "Frequently bought together",
@@ -132,7 +142,8 @@
       "products_count": {
         "one": "{{ count }} product",
         "other": "{{ count }} products"
-      }
+      },
+      "index_code": "ARCHIVE"
     },
     "sorting": {
       "label": "Sort by"
@@ -153,6 +164,19 @@
       },
       "price_from": "From",
       "price_to": "To"
+    },
+    "view": {
+      "label": "Catalogue display mode",
+      "grid": "Editorial",
+      "matrix": "Matrix"
+    },
+    "matrix": {
+      "col_formula": "Formula",
+      "col_ph": "pH",
+      "col_actives": "Key actives",
+      "col_texture": "Texture",
+      "col_volume": "Volume",
+      "col_price": "Price / Add"
     }
   },
   "password_page": {
@@ -202,7 +226,9 @@
       "note_placeholder": "Gift message or delivery instructions",
       "note_saved": "Order note saved.",
       "taxes_included_shipping_at_checkout": "Tax included. Shipping calculated at checkout.",
-      "discounts": "Discounts applied"
+      "discounts": "Discounts applied",
+      "eco_packaging_label": "Minimal eco-refill packaging",
+      "eco_packaging_note": "Ship without outer gift sleeves where available."
     },
     "free_shipping": {
       "remaining": "You are {{ amount }} away from free shipping.",
@@ -212,7 +238,15 @@
       "heading": "Complete your routine",
       "placeholder": "Recommended products will appear here once a collection is selected in the cart drawer settings.",
       "add": "Add",
-      "choose": "Choose options"
+      "choose": "Choose options",
+      "empty_stamp": "REGIMEN \u00b7 00/03",
+      "label": "Routine completion",
+      "step_1": "Prep",
+      "step_2": "Treat",
+      "step_3": "Hydrate",
+      "suggest_step_2": "Add a Step 02 treatment serum to complete your core regimen.",
+      "suggest_step_3": "One step away \u2014 add Step 03 lipid hydration to seal your routine.",
+      "complete": "Complete 03-step formulation regimen ready."
     }
   },
   "search": {
@@ -228,8 +262,8 @@
     "predictive": {
       "suggestions": "Search suggestions",
       "results_available": "Suggestions are available. Use the up and down arrow keys to review them.",
-      "no_results": "No suggestions for “{{ terms }}”.",
-      "view_all": "View all results for “{{ terms }}”",
+      "no_results": "No suggestions for \u201c{{ terms }}\u201d.",
+      "view_all": "View all results for \u201c{{ terms }}\u201d",
       "type_collection": "Collection",
       "type_page": "Page",
       "type_article": "Article",
@@ -389,7 +423,8 @@
     "before_after": {
       "before": "Before",
       "after": "After",
-      "slider_label": "Comparison slider: drag, or use the arrow keys, to reveal the before and after images"
+      "slider_label": "Comparison slider: drag, or use the arrow keys, to reveal the before and after images",
+      "drag_hint": "DRAG SLIDER"
     },
     "shoppable_image": {
       "view_product": "View {{ title }}"
@@ -449,7 +484,9 @@
       "cadence_label": "Cadence",
       "recommended_label": "Paired formulas",
       "view_product": "View product",
-      "editor_placeholder": "Select up to three products in this goal block to display quick-add recommendations here."
+      "editor_placeholder": "Select up to three products in this goal block to display quick-add recommendations here.",
+      "regimen_label": "RECOMMENDED REGIMEN",
+      "formulas_label": "FORMULAS"
     },
     "texture_layering": {
       "filter_label": "Filter texture layers by routine",
@@ -463,6 +500,24 @@
       "weight_aria": "Texture weight {{ level }} of {{ max }}",
       "finish_label": "Finish",
       "view_product": "View product"
+    },
+    "formulation_matrix": {
+      "filter_label": "Filter formulas by texture weight",
+      "filter_all": "All formulas",
+      "weight_light": "Light",
+      "weight_medium": "Medium",
+      "weight_rich": "Rich",
+      "sort_label": "Sort",
+      "sort_index": "Default index",
+      "sort_ph": "pH (Low to High)",
+      "sort_weight": "Weight (Light to Rich)",
+      "col_code": "Code",
+      "col_formula": "Formula",
+      "col_active": "Active molecule",
+      "col_ph": "pH",
+      "col_weight": "Weight",
+      "col_action": "Price / Action",
+      "inspect_formula": "Inspect"
     }
   },
   "localization": {

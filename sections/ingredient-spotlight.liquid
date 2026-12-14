@@ -20,7 +20,11 @@
     <div class="ingredient-spotlight__sidebar">
       <div class="ingredient-spotlight__header">
         {%- if section.settings.eyebrow != blank -%}
-          <p class="eyebrow ingredient-spotlight__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          <p class="monograph-index ingredient-spotlight__eyebrow">
+            <span class="monograph-index__num">05</span>
+            <span class="monograph-index__sep" aria-hidden="true">/</span>
+            <span>{{ section.settings.eyebrow | escape }}</span>
+          </p>
         {%- endif -%}
         {%- if section.settings.heading != blank -%}
           <h2 class="ingredient-spotlight__title" id="IngredientSpotlight-{{ section.id }}">

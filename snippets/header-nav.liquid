@@ -1,21 +1,23 @@
 {%- comment -%}
-  Desktop header navigation.
-  - Top-level items whose children have children of their own (3 levels) open a full-width, multi-column MEGA MENU:
-    second-level links are the column headings, third-level links the lists. Promo blocks (image + heading + link)
-    attached to the item by its name are shown as an extra column.
-  - Top-level items with one level of children open a simple dropdown.
-  Both use <details>, so they work with click, keyboard and (on devices with a mouse) hover; see HeaderMenu in theme.js.
+  Desktop header navigation with Clinical Apothecary monograph mega menu.
+  - 3-level menus open a rigid 1px-divided multi-column mega menu with serial column indices (01, 02, 03),
+    technical micro-icons, optional routine steps 01-04 footer bar, and a framed laboratory editorial promo card.
+  - 2-level menus open a crisp 1px-bordered monograph dropdown.
+  Uses native <details>, controlled cleanly by HeaderMenu in theme.js.
 
   Accepts:
   - menu: {Object} Linklist object
-  - blocks: {Array} The header section's blocks (mega_promo)
+  - blocks: {Array} Header section blocks (mega_promo)
   - enable_mega: {Boolean} Turn mega menus on
+  - show_routine_strip: {Boolean} Show 01-04 routine strip in mega menu footer
+  - routine_steps_text: {String} Optional pipe-separated routine steps (e.g. "01 Prep|02 Treat|03 Hydrate|04 Protect")
 
   Usage:
-  {% render 'header-nav', menu: menu, blocks: section.blocks, enable_mega: section.settings.enable_mega_menu %}
+  {% render 'header-nav', menu: menu, blocks: section.blocks, enable_mega: section.settings.enable_mega_menu, show_routine_strip: section.settings.show_mega_routine_strip, routine_steps_text: section.settings.mega_routine_steps %}
 {%- endcomment -%}
 
 {%- if menu != blank and menu.links.size > 0 -%}
+  {%- assign routine_steps = routine_steps_text | default: '01 Prep|02 Treat|03 Hydrate|04 Protect' | split: '|' -%}
   <ul class="menu-list menu-list--inline" role="list">
     {%- for link in menu.links -%}
       {%- liquid
@@ -29,7 +31,6 @@
         endif
         assign link_key = link.title | downcase | strip
       -%}
-
       <li class="menu-list__item{% if has_mega %} menu-list__item--mega{% endif %}">
         {%- if has_mega -%}
           <details class="menu-list__details mega" data-menu-details>
@@ -37,21 +38,43 @@
               <span>{{ link.title }}</span>
               {% render 'icon', name: 'chevron-down' %}
             </summary>
-
             <div class="mega__panel">
               <div class="mega__inner page-width">
                 <ul class="mega__columns" role="list">
                   {%- for child in link.links -%}
+                    {%- liquid
+                      assign col_num = forloop.index
+                      if col_num < 10
+                        assign col_code = '0' | append: col_num
+                      else
+                        assign col_code = col_num
+                      endif
+                      assign child_down = child.title | downcase
+                      assign col_icon = 'grid'
+                      if child_down contains 'concern' or child_down contains 'goal' or child_down contains 'skin'
+                        assign col_icon = 'drop'
+                      elsif child_down contains 'routine' or child_down contains 'step' or child_down contains 'ritual'
+                        assign col_icon = 'layers'
+                      elsif child_down contains 'active' or child_down contains 'ingredient' or child_down contains 'formula' or child_down contains 'serum'
+                        assign col_icon = 'flask'
+                      elsif child_down contains 'botanical' or child_down contains 'clean' or child_down contains 'vegan'
+                        assign col_icon = 'leaf'
+                      endif
+                    -%}
                     <li class="mega__column">
-                      <a
-                        class="mega__heading"
-                        href="{{ child.url }}"
-                        {% if child.current %}
-                          aria-current="page"
-                        {% endif %}
-                      >
-                        {{- child.title -}}
-                      </a>
+                      <div class="mega__column-head">
+                        <span class="mega__column-code" aria-hidden="true">{{ col_code }}</span>
+                        <span class="mega__column-icon" aria-hidden="true">{% render 'icon', name: col_icon %}</span>
+                        <a
+                          class="mega__heading"
+                          href="{{ child.url }}"
+                          {% if child.current %}
+                            aria-current="page"
+                          {% endif %}
+                        >
+                          {{- child.title -}}
+                        </a>
+                      </div>
                       {%- if child.links.size > 0 -%}
                         <ul class="mega__links" role="list">
                           {%- for grandchild in child.links -%}
@@ -63,7 +86,8 @@
                                   aria-current="page"
                                 {% endif %}
                               >
-                                {{- grandchild.title -}}
+                                <span class="mega__link-label">{{ grandchild.title }}</span>
+                                <span class="mega__link-arrow" aria-hidden="true">&rarr;</span>
                               </a>
                             </li>
                           {%- endfor -%}
@@ -88,6 +112,9 @@
                         {% endif %}
                         {{ block.shopify_attributes }}
                       >
+                        <span class="mega__promo-header">
+                          <span class="monograph-stamp">{{ 'header.mega_dossier_label' | t }}</span>
+                        </span>
                         <span class="mega__promo-media">
                           {%- if block.settings.image != blank -%}
                             {{
@@ -105,7 +132,10 @@
                           {%- endif -%}
                         </span>
                         {%- if block.settings.heading != blank -%}
-                          <span class="mega__promo-heading">{{ block.settings.heading | escape }}</span>
+                          <span class="mega__promo-footer">
+                            <span class="mega__promo-heading">{{ block.settings.heading | escape }}</span>
+                            <span class="mega__promo-arrow" aria-hidden="true">&rarr;</span>
+                          </span>
                         {%- endif -%}
                       </{{ promo_tag }}>
                     {%- endif -%}
@@ -114,11 +144,31 @@
               </div>
 
               <div class="mega__footer page-width">
-                <a class="link" href="{{ link.url }}">{{ 'header.view_all' | t: title: link.title }}</a>
+                {%- if show_routine_strip and routine_steps.size > 0 -%}
+                  <div class="mega__routine" aria-label="{{ 'header.routine_index_label' | t }}">
+                    <span class="mega__routine-label">{{ 'header.routine_index_label' | t }}</span>
+                    <ol class="mega__routine-steps" role="list">
+                      {%- for step in routine_steps -%}
+                        {%- assign clean_step = step | strip -%}
+                        {%- if clean_step != blank -%}
+                          <li class="mega__routine-step">
+                            <span>{{ clean_step | escape }}</span>
+                            {%- unless forloop.last -%}
+                              <span class="mega__routine-sep" aria-hidden="true">&rarr;</span>
+                            {%- endunless -%}
+                          </li>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </ol>
+                  </div>
+                {%- endif -%}
+                <a class="mega__view-all" href="{{ link.url }}">
+                  <span>{{ 'header.view_all' | t: title: link.title }}</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
               </div>
             </div>
           </details>
-
         {%- elsif link.links.size > 0 -%}
           <details class="menu-list__details" data-menu-details>
             <summary class="menu-list__link menu-list__summary">
@@ -128,13 +178,14 @@
             <ul class="menu-list__submenu" role="list">
               <li>
                 <a
-                  class="menu-list__sublink"
+                  class="menu-list__sublink menu-list__sublink--all"
                   href="{{ link.url }}"
                   {% if link.current %}
                     aria-current="page"
                   {% endif %}
                 >
-                  {{- 'header.view_all' | t: title: link.title -}}
+                  <span>{{ 'header.view_all' | t: title: link.title }}</span>
+                  <span aria-hidden="true">&rarr;</span>
                 </a>
               </li>
               {%- for child in link.links -%}
@@ -146,13 +197,12 @@
                       aria-current="page"
                     {% endif %}
                   >
-                    {{- child.title -}}
+                    <span>{{ child.title }}</span>
                   </a>
                 </li>
               {%- endfor -%}
             </ul>
           </details>
-
         {%- else -%}
           <a
             class="menu-list__link"

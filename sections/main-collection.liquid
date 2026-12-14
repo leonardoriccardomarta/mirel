@@ -19,6 +19,8 @@
   if collection.sort_by != blank
     assign clear_url = collection.url | append: '?sort_by=' | append: collection.sort_by
   endif
+
+  assign default_view = section.settings.default_view | default: 'grid'
 -%}
 
 {%- paginate collection.products by section.settings.products_per_page -%}
@@ -26,6 +28,7 @@
     class="collection page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}"
     data-collection
     data-section-id="{{ section.id }}"
+    data-collection-view="{{ default_view }}"
   >
     {%- assign show_image = false -%}
     {%- if section.settings.show_collection_image and collection.image -%}
@@ -34,6 +37,11 @@
 
     <div class="collection__intro{% if show_image %} collection__intro--with-image{% endif %}">
       <header class="collection__header">
+        <p class="monograph-index collection__index">
+          <span class="monograph-index__num">{{ 'collections.general.index_code' | t }}</span>
+          <span class="monograph-index__sep" aria-hidden="true">/</span>
+          <span>{{ 'collections.general.products_count' | t: count: collection.products_count }}</span>
+        </p>
         <h1 class="collection__title">{{ collection.title }}</h1>
         {%- if collection.description != blank -%}
           <div class="collection__description rte">{{ collection.description }}</div>
@@ -71,40 +79,75 @@
 
       <div class="collection__main" data-collection-results aria-busy="false">
         <div class="collection__toolbar">
-          {%- if filters_enabled -%}
-            <button
-              class="button button--secondary button--small collection__filter-toggle"
-              type="button"
-              aria-expanded="false"
-              aria-controls="Filters-{{ section.id }}"
-              data-filters-toggle
-            >
-              {{- 'collections.filters.title' | t -}}
-              {%- if active_count > 0 %} ({{ active_count }}){% endif -%}
-            </button>
-          {%- endif -%}
-          <p class="collection__count" role="status" data-collection-count>
-            {{- 'collections.general.products_count' | t: count: collection.products_count -}}
-          </p>
-          {%- if section.settings.enable_sort and collection.products_count > 1 -%}
-            <div class="collection__sort">
-              <label class="collection__sort-label" for="SortBy-{{ section.id }}">{{ 'collections.sorting.label' | t }}</label>
-              <select class="select" id="SortBy-{{ section.id }}" data-sort-select>
-                {%- for option in collection.sort_options -%}
-                  <option value="{{ option.value | escape }}" {% if option.value == sort_by %}selected{% endif %}>
-                    {{- option.name | escape -}}
-                  </option>
-                {%- endfor -%}
-              </select>
-            </div>
-          {%- endif -%}
+          <div class="collection__toolbar-left">
+            {%- if filters_enabled -%}
+              <button
+                class="button button--secondary button--small collection__filter-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="Filters-{{ section.id }}"
+                data-filters-toggle
+              >
+                {{- 'collections.filters.title' | t -}}
+                {%- if active_count > 0 %} ({{ active_count }}){% endif -%}
+              </button>
+            {%- endif -%}
+
+            <p class="collection__count mono" role="status" data-collection-count>
+              {{- 'collections.general.products_count' | t: count: collection.products_count -}}
+            </p>
+          </div>
+
+          <div class="collection__toolbar-right">
+            {%- if section.settings.enable_view_switcher and collection.products_count > 0 -%}
+              <div
+                class="collection__view-switch"
+                role="group"
+                aria-label="{{ 'collections.view.label' | t }}"
+                data-collection-view-switcher
+              >
+                <button
+                  class="collection__view-btn{% if default_view == 'grid' %} is-active{% endif %}"
+                  type="button"
+                  data-view-mode="grid"
+                  aria-pressed="{% if default_view == 'grid' %}true{% else %}false{% endif %}"
+                >
+                  {% render 'icon', name: 'grid' %}
+                  <span>{{ 'collections.view.grid' | t }}</span>
+                </button>
+                <button
+                  class="collection__view-btn{% if default_view == 'matrix' %} is-active{% endif %}"
+                  type="button"
+                  data-view-mode="matrix"
+                  aria-pressed="{% if default_view == 'matrix' %}true{% else %}false{% endif %}"
+                >
+                  {% render 'icon', name: 'table' %}
+                  <span>{{ 'collections.view.matrix' | t }}</span>
+                </button>
+              </div>
+            {%- endif -%}
+
+            {%- if section.settings.enable_sort and collection.products_count > 1 -%}
+              <div class="collection__sort">
+                <label class="collection__sort-label mono" for="SortBy-{{ section.id }}">{{ 'collections.sorting.label' | t }}</label>
+                <select class="select" id="SortBy-{{ section.id }}" data-sort-select>
+                  {%- for option in collection.sort_options -%}
+                    <option value="{{ option.value | escape }}" {% if option.value == sort_by %}selected{% endif %}>
+                      {{- option.name | escape -}}
+                    </option>
+                  {%- endfor -%}
+                </select>
+              </div>
+            {%- endif -%}
+          </div>
         </div>
 
         {%- if filters_enabled and active_count > 0 -%}
           {% render 'active-filters', results: collection, clear_url: clear_url %}
         {%- endif -%}
 
-        <ul class="product-grid" role="list">
+        {%- comment -%} Classic Editorial Grid View {%- endcomment -%}
+        <ul class="product-grid" role="list" data-collection-grid>
           {%- for product in collection.products -%}
             <li class="product-grid__item">
               {% render 'product-card',
@@ -129,6 +172,166 @@
           {%- endfor -%}
         </ul>
 
+        {%- comment -%} Technical Matrix View — archival specification rows toggled via CollectionViewSwitcher {%- endcomment -%}
+        {%- if section.settings.enable_view_switcher and collection.products_count > 0 -%}
+          <div class="collection-matrix" data-collection-matrix>
+            <div class="collection-matrix__head" aria-hidden="true">
+              <span>{{ 'collections.matrix.col_formula' | t }}</span>
+              <span>{{ 'collections.matrix.col_ph' | t }}</span>
+              <span>{{ 'collections.matrix.col_actives' | t }}</span>
+              <span>{{ 'collections.matrix.col_texture' | t }}</span>
+              <span>{{ 'collections.matrix.col_volume' | t }}</span>
+              <span>{{ 'collections.matrix.col_price' | t }}</span>
+            </div>
+            <ul class="collection-matrix__body" role="list">
+              {%- for product in collection.products -%}
+                {%- liquid
+                  assign row_idx = forloop.index | plus: paginate.current_offset
+                  if row_idx < 10
+                    assign row_code = '0' | append: row_idx
+                  else
+                    assign row_code = row_idx
+                  endif
+
+                  assign first_variant = product.selected_or_first_available_variant
+
+                  assign ph_text = ''
+                  assign mf_ph = product.metafields.custom.ph | default: product.metafields.custom.ph_range
+                  if mf_ph != blank and mf_ph.value != blank
+                    assign ph_raw = mf_ph.value | strip
+                    assign ph_down = ph_raw | downcase
+                    if ph_down contains 'ph'
+                      assign ph_text = ph_raw
+                    else
+                      assign ph_text = 'pH ' | append: ph_raw
+                    endif
+                  endif
+
+                  assign actives_text = ''
+                  assign mf_act = product.metafields.custom.key_actives | default: product.metafields.custom.active_concentration | default: product.metafields.custom.skin_type
+                  if mf_act != blank and mf_act.value != blank
+                    if mf_act.type contains 'list'
+                      assign actives_text = mf_act.value | join: ', '
+                    else
+                      assign actives_text = mf_act.value | strip
+                    endif
+                  endif
+
+                  assign texture_text = ''
+                  assign mf_tex = product.metafields.custom.texture_weight | default: product.metafields.custom.texture
+                  if mf_tex != blank and mf_tex.value != blank
+                    if mf_tex.type contains 'list'
+                      assign texture_text = mf_tex.value | join: ', '
+                    else
+                      assign texture_text = mf_tex.value | strip
+                    endif
+                  elsif product.type != blank
+                    assign texture_text = product.type
+                  endif
+
+                  assign volume_text = ''
+                  assign mf_vol = product.metafields.custom.volume | default: product.metafields.custom.size
+                  if mf_vol != blank and mf_vol.value != blank
+                    assign volume_text = mf_vol.value | strip
+                  else
+                    for opt in product.options_with_values
+                      assign opt_down = opt.name | downcase
+                      if opt_down contains 'size' or opt_down contains 'volume' or opt_down contains 'format' or opt_down contains 'ml'
+                        assign volume_text = opt.values | join: ' / '
+                        break
+                      endif
+                    endfor
+                  endif
+                -%}
+                <li class="collection-matrix__row">
+                  <div class="collection-matrix__formula">
+                    <span class="collection-matrix__index mono">{{ row_code }}</span>
+                    <a class="collection-matrix__thumb" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+                      {%- if product.featured_image -%}
+                        {{
+                          product.featured_image
+                          | image_url: width: 160
+                          | image_tag:
+                            loading: 'lazy',
+                            sizes: '48px',
+                            widths: '64, 128',
+                            alt: '',
+                            class: 'collection-matrix__img'
+                        }}
+                      {%- else -%}
+                        {{ 'product-1' | placeholder_svg_tag: 'collection-matrix__img placeholder' }}
+                      {%- endif -%}
+                    </a>
+                    <div class="collection-matrix__title-wrap">
+                      <a class="collection-matrix__title" href="{{ product.url }}">{{ product.title | escape }}</a>
+                      {%- if settings.show_card_vendor and product.vendor != blank -%}
+                        <span class="collection-matrix__vendor mono">{{ product.vendor | escape }}</span>
+                      {%- endif -%}
+                    </div>
+                  </div>
+
+                  <div class="collection-matrix__cell" data-col-label="{{ 'collections.matrix.col_ph' | t }}">
+                    {%- if ph_text != blank -%}
+                      <span class="monograph-stamp monograph-stamp--note">{{ ph_text | escape }}</span>
+                    {%- else -%}
+                      <span class="mono collection-matrix__dash">—</span>
+                    {%- endif -%}
+                  </div>
+
+                  <div class="collection-matrix__cell" data-col-label="{{ 'collections.matrix.col_actives' | t }}">
+                    {%- if actives_text != blank -%}
+                      <span class="collection-matrix__value">{{ actives_text | truncate: 52 | escape }}</span>
+                    {%- else -%}
+                      <span class="mono collection-matrix__dash">—</span>
+                    {%- endif -%}
+                  </div>
+
+                  <div class="collection-matrix__cell" data-col-label="{{ 'collections.matrix.col_texture' | t }}">
+                    {%- if texture_text != blank -%}
+                      <span class="collection-matrix__value">{{ texture_text | escape }}</span>
+                    {%- else -%}
+                      <span class="mono collection-matrix__dash">—</span>
+                    {%- endif -%}
+                  </div>
+
+                  <div class="collection-matrix__cell" data-col-label="{{ 'collections.matrix.col_volume' | t }}">
+                    {%- if volume_text != blank -%}
+                      <span class="mono collection-matrix__value">{{ volume_text | escape }}</span>
+                    {%- else -%}
+                      <span class="mono collection-matrix__dash">—</span>
+                    {%- endif -%}
+                  </div>
+
+                  <div class="collection-matrix__action">
+                    {% render 'price', product: product, unit_variant: first_variant %}
+                    {%- if section.settings.enable_quick_add -%}
+                      {%- if product.available == false -%}
+                        <button class="button button--small button--subtle" type="button" disabled>
+                          {{- 'products.product.sold_out' | t -}}
+                        </button>
+                      {%- elsif product.variants.size == 1 and product.requires_selling_plan == false -%}
+                        <button
+                          class="button button--small button--primary"
+                          type="button"
+                          data-quick-add
+                          data-variant-id="{{ first_variant.id }}"
+                        >
+                          <span class="button__label">+ {{ 'products.product.quick_add_short' | t }}</span>
+                          <span class="visually-hidden">{{ 'products.product.add_to_cart' | t }} {{ product.title | escape }}</span>
+                        </button>
+                      {%- else -%}
+                        <a class="button button--small button--secondary" href="{{ product.url }}">
+                          {{- 'products.product.options_short' | t -}}
+                        </a>
+                      {%- endif -%}
+                    {%- endif -%}
+                  </div>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
         {%- for block in section.blocks -%}
           {%- if block.type == '@app' -%}
             {% render block %}
@@ -148,8 +351,6 @@
 {% schema %}
 {
   "name": "t:sections.main-collection.name",
-  "tag": "div",
-  "class": "section-main-collection",
   "settings": [
     {
       "type": "color_scheme",
@@ -162,7 +363,7 @@
       "id": "products_per_page",
       "label": "t:sections.main-collection.settings.products_per_page.label",
       "min": 8,
-      "max": 24,
+      "max": 36,
       "step": 4,
       "default": 12
     },
@@ -171,6 +372,22 @@
       "id": "show_collection_image",
       "label": "t:sections.main-collection.settings.show_collection_image.label",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_view_switcher",
+      "label": "t:sections.main-collection.settings.enable_view_switcher.label",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "default_view",
+      "label": "t:sections.main-collection.settings.default_view.label",
+      "options": [
+        { "value": "grid", "label": "t:sections.main-collection.settings.default_view.options.grid" },
+        { "value": "matrix", "label": "t:sections.main-collection.settings.default_view.options.matrix" }
+      ],
+      "default": "grid"
     },
     {
       "type": "checkbox",

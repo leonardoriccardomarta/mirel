@@ -1,0 +1,433 @@
+{%- comment -%}
+  02 / The Formulation Matrix — interactive technical specification index comparing skincare formulas by
+  active molecule, pH calibration, and texture weight. Filterable by texture weight (All / Light / Medium / Rich)
+  and sortable by default index, pH value, or layering weight (client-side in theme.js; readable without JS).
+{%- endcomment -%}
+
+{%- assign rows = section.blocks | where: 'type', 'formula' -%}
+
+<section
+  class="formulation-matrix page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}"
+  data-formulation-matrix
+>
+  <div class="formulation-matrix__header">
+    <div class="formulation-matrix__intro">
+      {%- if section.settings.index_code != blank or section.settings.eyebrow != blank -%}
+        <p class="monograph-index">
+          {%- if section.settings.index_code != blank -%}
+            <span class="monograph-index__num">{{ section.settings.index_code | escape }}</span>
+          {%- endif -%}
+          {%- if section.settings.index_code != blank and section.settings.eyebrow != blank -%}
+            <span class="monograph-index__sep" aria-hidden="true">/</span>
+          {%- endif -%}
+          {%- if section.settings.eyebrow != blank -%}
+            <span>{{ section.settings.eyebrow | escape }}</span>
+          {%- endif -%}
+        </p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="formulation-matrix__heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="formulation-matrix__subheading">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if rows.size > 0 -%}
+      <div class="formulation-matrix__controls">
+        <div class="matrix-filter" role="group" aria-label="{{ 'sections.formulation_matrix.filter_label' | t }}">
+          <button class="matrix-filter__btn is-active" type="button" data-matrix-filter="all" aria-pressed="true">
+            {{- 'sections.formulation_matrix.filter_all' | t -}}
+          </button>
+          <button class="matrix-filter__btn" type="button" data-matrix-filter="light" aria-pressed="false">
+            {{- 'sections.formulation_matrix.weight_light' | t -}}
+          </button>
+          <button class="matrix-filter__btn" type="button" data-matrix-filter="medium" aria-pressed="false">
+            {{- 'sections.formulation_matrix.weight_medium' | t -}}
+          </button>
+          <button class="matrix-filter__btn" type="button" data-matrix-filter="rich" aria-pressed="false">
+            {{- 'sections.formulation_matrix.weight_rich' | t -}}
+          </button>
+        </div>
+
+        <div class="matrix-sort">
+          <label class="matrix-sort__label mono" for="MatrixSort-{{ section.id }}">
+            {{- 'sections.formulation_matrix.sort_label' | t -}}
+          </label>
+          <select class="select matrix-sort__select" id="MatrixSort-{{ section.id }}" data-matrix-sort>
+            <option value="index">{{ 'sections.formulation_matrix.sort_index' | t }}</option>
+            <option value="ph">{{ 'sections.formulation_matrix.sort_ph' | t }}</option>
+            <option value="weight">{{ 'sections.formulation_matrix.sort_weight' | t }}</option>
+          </select>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- if rows.size > 0 -%}
+    <div class="matrix-table" role="region" aria-label="{{ section.settings.heading | default: 'The Formulation Matrix' | escape }}">
+      <div class="matrix-table__head" aria-hidden="true">
+        <span>{{ 'sections.formulation_matrix.col_code' | t }}</span>
+        <span>{{ 'sections.formulation_matrix.col_formula' | t }}</span>
+        <span>{{ 'sections.formulation_matrix.col_active' | t }}</span>
+        <span>{{ 'sections.formulation_matrix.col_ph' | t }}</span>
+        <span>{{ 'sections.formulation_matrix.col_weight' | t }}</span>
+        <span>{{ 'sections.formulation_matrix.col_action' | t }}</span>
+      </div>
+
+      <ul class="matrix-table__body" role="list" data-matrix-body>
+        {%- for block in rows -%}
+          {%- liquid
+            assign prod = block.settings.product
+            assign row_num = forloop.index
+            if row_num < 10
+              assign fallback_code = 'F-0' | append: row_num
+            else
+              assign fallback_code = 'F-' | append: row_num
+            endif
+            assign code_val = block.settings.code | strip | default: fallback_code
+
+            assign title_val = block.settings.title | strip
+            if title_val == blank and prod != blank
+              assign title_val = prod.title
+            endif
+
+            assign active_val = block.settings.active_molecule | strip
+            if active_val == blank and prod != blank
+              assign mf_act = prod.metafields.custom.key_actives | default: prod.metafields.custom.active_concentration
+              if mf_act != blank and mf_act.value != blank
+                if mf_act.type contains 'list'
+                  assign active_val = mf_act.value | join: ', '
+                else
+                  assign active_val = mf_act.value | strip
+                endif
+              endif
+            endif
+
+            assign ph_val = block.settings.ph_value | strip
+            if ph_val == blank and prod != blank
+              assign mf_ph = prod.metafields.custom.ph | default: prod.metafields.custom.ph_range
+              if mf_ph != blank and mf_ph.value != blank
+                assign ph_val = mf_ph.value | strip
+              endif
+            endif
+            assign ph_num = ph_val | remove: 'pH' | remove: 'PH' | strip | split: '-' | first | split: '–' | first | strip | plus: 0.0
+            if ph_num == 0
+              assign ph_num = 99
+            endif
+
+            assign weight_key = block.settings.weight | default: 'light'
+            case weight_key
+              when 'light'
+                assign weight_rank = 1
+                assign weight_label = 'sections.formulation_matrix.weight_light' | t
+              when 'medium'
+                assign weight_rank = 2
+                assign weight_label = 'sections.formulation_matrix.weight_medium' | t
+              else
+                assign weight_rank = 3
+                assign weight_label = 'sections.formulation_matrix.weight_rich' | t
+            endcase
+
+            assign step_tag = block.settings.routine_step | strip
+            assign variant = nil
+            if prod != blank
+              assign variant = prod.selected_or_first_available_variant
+            endif
+          -%}
+          <li
+            class="matrix-row"
+            data-matrix-row
+            data-index="{{ forloop.index }}"
+            data-weight="{{ weight_key }}"
+            data-weight-rank="{{ weight_rank }}"
+            data-ph="{{ ph_num }}"
+            {{ block.shopify_attributes }}
+          >
+            <div class="matrix-row__code">
+              <span class="monograph-stamp">{{ code_val | escape }}</span>
+              {%- if step_tag != blank -%}
+                <span class="matrix-row__step mono">{{ step_tag | escape }}</span>
+              {%- endif -%}
+            </div>
+
+            <div class="matrix-row__formula">
+              {%- if prod != blank -%}
+                <a class="matrix-row__media" href="{{ prod.url }}" tabindex="-1" aria-hidden="true">
+                  {%- if prod.featured_image -%}
+                    {{
+                      prod.featured_image
+                      | image_url: width: 160
+                      | image_tag:
+                        loading: 'lazy',
+                        sizes: '48px',
+                        widths: '64, 128',
+                        alt: '',
+                        class: 'matrix-row__img'
+                    }}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag: 'matrix-row__img placeholder' }}
+                  {%- endif -%}
+                </a>
+                <div class="matrix-row__name-wrap">
+                  <a class="matrix-row__name" href="{{ prod.url }}">{{ title_val | escape }}</a>
+                  {%- if block.settings.skin_goal != blank -%}
+                    <span class="matrix-row__goal mono">{{ block.settings.skin_goal | escape }}</span>
+                  {%- endif -%}
+                </div>
+              {%- else -%}
+                <div class="matrix-row__media matrix-row__media--placeholder" aria-hidden="true">
+                  {% render 'icon', name: 'flask' %}
+                </div>
+                <div class="matrix-row__name-wrap">
+                  <span class="matrix-row__name">{{ title_val | escape }}</span>
+                  {%- if block.settings.skin_goal != blank -%}
+                    <span class="matrix-row__goal mono">{{ block.settings.skin_goal | escape }}</span>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            </div>
+
+            <div class="matrix-row__cell" data-col-label="{{ 'sections.formulation_matrix.col_active' | t }}">
+              <span class="matrix-row__active">{{ active_val | default: '—' | escape }}</span>
+            </div>
+
+            <div class="matrix-row__cell" data-col-label="{{ 'sections.formulation_matrix.col_ph' | t }}">
+              {%- if ph_val != blank -%}
+                <span class="monograph-stamp monograph-stamp--note">pH {{ ph_val | remove: 'pH' | remove: 'PH' | strip | escape }}</span>
+              {%- else -%}
+                <span class="mono matrix-row__empty">—</span>
+              {%- endif -%}
+            </div>
+
+            <div class="matrix-row__cell" data-col-label="{{ 'sections.formulation_matrix.col_weight' | t }}">
+              <div class="matrix-weight" aria-label="{{ weight_label | escape }}">
+                <span class="matrix-weight__bars" aria-hidden="true">
+                  <span class="matrix-weight__bar is-filled"></span>
+                  <span class="matrix-weight__bar{% if weight_rank >= 2 %} is-filled{% endif %}"></span>
+                  <span class="matrix-weight__bar{% if weight_rank >= 3 %} is-filled{% endif %}"></span>
+                </span>
+                <span class="matrix-weight__label mono">{{ weight_label | escape }}</span>
+              </div>
+            </div>
+
+            <div class="matrix-row__action">
+              {%- if prod != blank -%}
+                <span class="matrix-row__price">{% render 'price', product: prod %}</span>
+                {%- if section.settings.enable_quick_add and prod.available and prod.variants.size == 1 and prod.requires_selling_plan == false -%}
+                  <button
+                    class="button button--small button--primary"
+                    type="button"
+                    data-quick-add
+                    data-variant-id="{{ variant.id }}"
+                  >
+                    <span class="button__label">+ {{ 'products.product.quick_add_short' | t }}</span>
+                  </button>
+                {%- else -%}
+                  <a class="button button--small button--secondary" href="{{ prod.url }}">
+                    {{- 'sections.formulation_matrix.inspect_formula' | t -}}
+                  </a>
+                {%- endif -%}
+              {%- else -%}
+                <a class="button button--small button--secondary" href="{{ routes.all_products_collection_url }}">
+                  {{- 'sections.formulation_matrix.inspect_formula' | t -}}
+                </a>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+
+  {%- if section.settings.footer_note != blank or section.settings.button_label != blank -%}
+    <div class="formulation-matrix__footer">
+      {%- if section.settings.footer_note != blank -%}
+        <p class="formulation-matrix__note mono">{{ section.settings.footer_note | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.button_label != blank -%}
+        <a class="link formulation-matrix__cta mono" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">
+          <span>{{ section.settings.button_label | escape }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.formulation-matrix.name",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "index_code",
+      "label": "t:sections.formulation-matrix.settings.index_code.label",
+      "default": "02"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.formulation-matrix.settings.eyebrow.label",
+      "default": "THE FORMULATION MATRIX"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.formulation-matrix.settings.heading.label",
+      "default": "Compare by molecule, pH, and weight"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "t:sections.formulation-matrix.settings.subheading.label",
+      "default": "Filter and sort active formulas by pH calibration and texture density to pair compatible layers."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_add",
+      "label": "t:sections.formulation-matrix.settings.enable_quick_add.label",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "footer_note",
+      "label": "t:sections.formulation-matrix.settings.footer_note.label",
+      "default": "SPECIFICATION NOTE · APPLY LOWEST TEXTURE WEIGHT FIRST"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.formulation-matrix.settings.button_label.label",
+      "default": "Open full technical catalogue"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.formulation-matrix.settings.button_link.label"
+    }
+  ],
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "formula",
+      "name": "t:sections.formulation-matrix.blocks.formula.name",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:sections.formulation-matrix.blocks.formula.settings.product.label"
+        },
+        {
+          "type": "text",
+          "id": "code",
+          "label": "t:sections.formulation-matrix.blocks.formula.settings.code.label",
+          "default": "F-01"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.formulation-matrix.blocks.formula.settings.title.label",
+          "default": "PHA Refining Toner"
+        },
+        {
+          "type": "text",
+          "id": "routine_step",
+          "label": "t:sections.formulation-matrix.blocks.formula.settings.routine_step.label",
+          "default": "STEP 01 · PM"
+        },
+        {
+          "type": "text",
+          "id": "skin_goal",
+          "label": "t:sections.formulation-matrix.blocks.formula.settings.skin_goal.label",
+          "default": "Surface clarity"
+        },
+        {
+          "type": "text",
+          "id": "active_molecule",
+          "label": "t:sections.formulation-matrix.blocks.formula.settings.active_molecule.label",
+          "default": "Gluconolactone (PHA) 5%"
+        },
+        {
+          "type": "text",
+          "id": "ph_value",
+          "label": "t:sections.formulation-matrix.blocks.formula.settings.ph_value.label",
+          "default": "4.2"
+        },
+        {
+          "type": "select",
+          "id": "weight",
+          "label": "t:sections.formulation-matrix.blocks.formula.settings.weight.label",
+          "options": [
+            { "value": "light", "label": "t:sections.formulation-matrix.blocks.formula.settings.weight.options.light" },
+            { "value": "medium", "label": "t:sections.formulation-matrix.blocks.formula.settings.weight.options.medium" },
+            { "value": "rich", "label": "t:sections.formulation-matrix.blocks.formula.settings.weight.options.rich" }
+          ],
+          "default": "light"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.formulation-matrix.presets.name",
+      "blocks": [
+        {
+          "type": "formula",
+          "settings": {
+            "code": "F-01",
+            "title": "PHA Refining Toner",
+            "routine_step": "STEP 01 · PM",
+            "skin_goal": "Texture refinement",
+            "active_molecule": "Gluconolactone (PHA) 5%",
+            "ph_value": "4.2",
+            "weight": "light"
+          }
+        },
+        {
+          "type": "formula",
+          "settings": {
+            "code": "F-02",
+            "title": "Niacinamide Balancing Serum",
+            "routine_step": "STEP 02 · AM/PM",
+            "skin_goal": "Tone & sebum balance",
+            "active_molecule": "Niacinamide 10% + Zinc PCA 1%",
+            "ph_value": "5.5",
+            "weight": "light"
+          }
+        },
+        {
+          "type": "formula",
+          "settings": {
+            "code": "F-03",
+            "title": "Multi-Weight Hydration Serum",
+            "routine_step": "STEP 03 · AM/PM",
+            "skin_goal": "Deep water binding",
+            "active_molecule": "Hyaluronic Acid 2% + Panthenol 5%",
+            "ph_value": "5.3",
+            "weight": "medium"
+          }
+        },
+        {
+          "type": "formula",
+          "settings": {
+            "code": "F-04",
+            "title": "Ceramide Lipid Barrier Cream",
+            "routine_step": "STEP 04 · AM/PM",
+            "skin_goal": "Lipid seal & comfort",
+            "active_molecule": "Ceramide NP 3% + Squalane 5%",
+            "ph_value": "5.4",
+            "weight": "rich"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

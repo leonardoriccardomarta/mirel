@@ -1,10 +1,82 @@
-{%- if section.settings.text != blank -%}
+{%- liquid
+  assign has_primary = false
+  if section.settings.text != blank
+    assign has_primary = true
+  endif
+  assign has_secondary = false
+  if section.settings.secondary_text != blank
+    assign has_secondary = true
+  endif
+  assign has_left = false
+  if section.settings.edition_label != blank
+    assign has_left = true
+  endif
+  assign has_right = false
+  if section.settings.lab_badge != blank or section.settings.show_currency
+    assign has_right = true
+  endif
+  assign show_bar = false
+  if has_primary or has_secondary or has_left or has_right
+    assign show_bar = true
+  endif
+-%}
+
+{%- if show_bar -%}
   <div class="announcement-bar {% render 'color-scheme', scheme: section.settings.color_scheme, band: false %}">
-    <div class="announcement-bar__inner page-width">
-      {%- if section.settings.link != blank -%}
-        <a class="announcement-bar__text" href="{{ section.settings.link }}">{{ section.settings.text | escape }}</a>
-      {%- else -%}
-        <p class="announcement-bar__text">{{ section.settings.text | escape }}</p>
+    <div class="announcement-bar__grid page-width">
+      {%- if has_left -%}
+        <div class="announcement-bar__cell announcement-bar__cell--left">
+          <span class="announcement-bar__dot" aria-hidden="true"></span>
+          <span class="announcement-bar__meta">{{ section.settings.edition_label | escape }}</span>
+        </div>
+      {%- endif -%}
+
+      <div class="announcement-bar__cell announcement-bar__cell--center">
+        {%- if section.settings.enable_marquee and has_primary -%}
+          <div class="announcement-bar__ticker" aria-label="{{ section.settings.text | escape }}">
+            <div class="announcement-bar__track">
+              {%- for i in (1..4) -%}
+                <span class="announcement-bar__ticker-item"{% if i > 1 %} aria-hidden="true"{% endif %}>
+                  {%- if section.settings.link != blank -%}
+                    <a class="announcement-bar__text" href="{{ section.settings.link }}"{% if i > 1 %} tabindex="-1"{% endif %}>
+                      {{- section.settings.text | escape -}}
+                    </a>
+                  {%- else -%}
+                    <span class="announcement-bar__text">{{ section.settings.text | escape }}</span>
+                  {%- endif -%}
+                  {%- if has_secondary -%}
+                    <span class="announcement-bar__sep" aria-hidden="true">/</span>
+                    <span class="announcement-bar__text">{{ section.settings.secondary_text | escape }}</span>
+                  {%- endif -%}
+                  <span class="announcement-bar__sep" aria-hidden="true">&middot;</span>
+                </span>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- elsif has_primary -%}
+          {%- if section.settings.link != blank -%}
+            <a class="announcement-bar__text" href="{{ section.settings.link }}">{{ section.settings.text | escape }}</a>
+          {%- else -%}
+            <p class="announcement-bar__text">{{ section.settings.text | escape }}</p>
+          {%- endif -%}
+          {%- if has_secondary -%}
+            <span class="announcement-bar__sep announcement-bar__sep--desktop" aria-hidden="true">/</span>
+            <p class="announcement-bar__text announcement-bar__text--secondary">{{ section.settings.secondary_text | escape }}</p>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+
+      {%- if has_right -%}
+        <div class="announcement-bar__cell announcement-bar__cell--right">
+          {%- if section.settings.show_currency -%}
+            <span class="announcement-bar__currency">
+              {{- localization.country.iso_code }} &middot; {{ localization.country.currency.iso_code }} {{ localization.country.currency.symbol -}}
+            </span>
+          {%- endif -%}
+          {%- if section.settings.lab_badge != blank -%}
+            <span class="announcement-bar__badge">{{ section.settings.lab_badge | escape }}</span>
+          {%- endif -%}
+        </div>
       {%- endif -%}
     </div>
   </div>
@@ -18,17 +90,48 @@
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:shared.color_scheme.label",
-      "default": "scheme-1"
+      "default": "scheme-4"
+    },
+    {
+      "type": "text",
+      "id": "edition_label",
+      "label": "t:sections.announcement-bar.settings.edition_label.label",
+      "default": "INDEX 01 · FORMULATION ARCHIVE"
     },
     {
       "type": "text",
       "id": "text",
-      "label": "t:sections.announcement-bar.settings.text.label"
+      "label": "t:sections.announcement-bar.settings.text.label",
+      "default": "Complimentary shipping on orders over $60"
+    },
+    {
+      "type": "text",
+      "id": "secondary_text",
+      "label": "t:sections.announcement-bar.settings.secondary_text.label",
+      "default": "Full INCI transparency on every formula"
     },
     {
       "type": "url",
       "id": "link",
       "label": "t:sections.announcement-bar.settings.link.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_marquee",
+      "label": "t:sections.announcement-bar.settings.enable_marquee.label",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_currency",
+      "label": "t:sections.announcement-bar.settings.show_currency.label",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "lab_badge",
+      "label": "t:sections.announcement-bar.settings.lab_badge.label",
+      "default": "MIREL LABS · OS-2.0"
     }
   ]
 }

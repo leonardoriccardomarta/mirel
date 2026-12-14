@@ -300,6 +300,19 @@
   {%- endif -%}
 {%- endif -%}
 
+{%- liquid
+  assign card_ph_text = ''
+  assign card_ph_mf = product.metafields.custom.ph | default: product.metafields.custom.ph_range
+  if card_ph_mf != blank and card_ph_mf.value != blank
+    assign card_ph_raw = card_ph_mf.value | strip
+    assign card_ph_down = card_ph_raw | downcase
+    if card_ph_down contains 'ph'
+      assign card_ph_text = card_ph_raw
+    else
+      assign card_ph_text = 'pH ' | append: card_ph_raw
+    endif
+  endif
+-%}
 <article class="product-card{% if show_secondary %} product-card--has-secondary{% endif %}" data-product-card>
   <div class="product-card__media">
     {%- if product.featured_image -%}
@@ -346,14 +359,19 @@
   </div>
 
   <div class="product-card__info">
-    {%- if has_kicker -%}
+    {%- if has_kicker or card_ph_text != blank -%}
       <div class="product-card__kicker">
         {%- if show_vendor -%}
           <span class="product-card__vendor">{{ product.vendor | escape }}</span>
         {%- endif -%}
-        {%- if card_volume != blank -%}
-          <span class="product-card__volume">{{ card_volume | escape }}</span>
-        {%- endif -%}
+        <span class="product-card__kicker-right">
+          {%- if card_ph_text != blank -%}
+            <span class="product-card__ph mono">{{ card_ph_text | escape }}</span>
+          {%- endif -%}
+          {%- if card_volume != blank -%}
+            <span class="product-card__volume mono">{{ card_volume | escape }}</span>
+          {%- endif -%}
+        </span>
       </div>
     {%- endif -%}
 

@@ -40,6 +40,10 @@
         },
         "color_badge_text": {
           "label": "Badge text"
+        },
+        "color_note": {
+          "label": "Clinical note / pH accent",
+          "info": "Used for pH badges, monograph separators, and compatibility alerts."
         }
       }
     },
@@ -73,6 +77,10 @@
           "options__tight": "Tight",
           "options__normal": "Normal",
           "options__relaxed": "Relaxed"
+        },
+        "type_mono_font": {
+          "label": "Monograph / technical font",
+          "info": "Used for section indices, pH labels, INCI codes, and tabular prices."
         }
       }
     },
@@ -237,6 +245,13 @@
         },
         "customer_account_menu": {
           "label": "Customer account menu"
+        },
+        "show_mega_routine_strip": {
+          "label": "Show routine steps 01\u201304 strip in mega menu"
+        },
+        "mega_routine_steps": {
+          "label": "Mega menu routine steps",
+          "info": "Separate steps with | (for example: 01 Prep|02 Treat|03 Hydrate|04 Protect)."
         }
       },
       "blocks": {
@@ -276,6 +291,21 @@
         },
         "link": {
           "label": "Link"
+        },
+        "edition_label": {
+          "label": "Left archive label"
+        },
+        "secondary_text": {
+          "label": "Secondary announcement"
+        },
+        "enable_marquee": {
+          "label": "Scroll announcement text"
+        },
+        "show_currency": {
+          "label": "Show country & currency code"
+        },
+        "lab_badge": {
+          "label": "Right laboratory badge"
         }
       }
     },
@@ -386,6 +416,12 @@
         "routine_collection": {
           "label": "\"Complete your routine\" collection",
           "info": "Products from this collection are suggested in the cart drawer."
+        },
+        "show_routine_progress": {
+          "label": "Show 03-step routine completion progress"
+        },
+        "show_packaging_option": {
+          "label": "Show minimal eco-refill packaging toggle"
         }
       }
     },
@@ -406,6 +442,54 @@
         },
         "button_link": {
           "label": "Button link"
+        },
+        "index_code": {
+          "label": "Serial index code"
+        },
+        "eyebrow": {
+          "label": "Monograph eyebrow"
+        },
+        "stamp_1": {
+          "label": "Clinical stamp 1"
+        },
+        "stamp_2": {
+          "label": "Clinical stamp 2"
+        },
+        "stamp_3": {
+          "label": "Clinical stamp 3"
+        },
+        "secondary_button_label": {
+          "label": "Secondary button label"
+        },
+        "secondary_button_link": {
+          "label": "Secondary button link"
+        },
+        "figure_caption": {
+          "label": "Specimen figure caption"
+        },
+        "dossier_heading": {
+          "label": "Batch dossier heading"
+        },
+        "ph_stamp": {
+          "label": "pH range stamp"
+        },
+        "spec_1_label": {
+          "label": "Specification 1 label"
+        },
+        "spec_1_value": {
+          "label": "Specification 1 value"
+        },
+        "spec_2_label": {
+          "label": "Specification 2 label"
+        },
+        "spec_2_value": {
+          "label": "Specification 2 value"
+        },
+        "spec_3_label": {
+          "label": "Specification 3 label"
+        },
+        "spec_3_value": {
+          "label": "Specification 3 value"
         }
       },
       "presets": {
@@ -467,6 +551,39 @@
         "after_image": {
           "label": "After image",
           "info": "Use the same aspect ratio as the before image for a seamless comparison."
+        },
+        "index_code": {
+          "label": "Serial index code"
+        },
+        "eyebrow": {
+          "label": "Eyebrow"
+        },
+        "notes": {
+          "label": "Observation notes"
+        },
+        "spec_1_label": {
+          "label": "Note 1 label"
+        },
+        "spec_1_value": {
+          "label": "Note 1 value"
+        },
+        "spec_2_label": {
+          "label": "Note 2 label"
+        },
+        "spec_2_value": {
+          "label": "Note 2 value"
+        },
+        "before_label": {
+          "label": "Before label"
+        },
+        "after_label": {
+          "label": "After label"
+        },
+        "button_label": {
+          "label": "Button label"
+        },
+        "button_link": {
+          "label": "Button link"
         }
       },
       "presets": {
@@ -595,13 +712,22 @@
               "label": "Routine timing",
               "info": "Leave on Auto to read product metafield custom.routine_time.",
               "options__auto": "Auto (metafield)",
-              "options__am": "AM · Morning",
-              "options__pm": "PM · Evening",
-              "options__am_pm": "AM & PM · Daily"
+              "options__am": "AM \u00b7 Morning",
+              "options__pm": "PM \u00b7 Evening",
+              "options__am_pm": "AM & PM \u00b7 Daily"
             },
             "routine_step": {
               "label": "Routine step",
-              "info": "Optional (e.g. Step 02 · Treat). Leave empty to read product metafield custom.routine_step."
+              "info": "Optional (e.g. Step 02 \u00b7 Treat). Leave empty to read product metafield custom.routine_step."
+            },
+            "step_apply": {
+              "label": "Step 01 \u00b7 Apply note"
+            },
+            "step_massage": {
+              "label": "Step 02 \u00b7 Massage note"
+            },
+            "step_frequency": {
+              "label": "Step 03 \u00b7 Frequency note"
             }
           }
         },
@@ -709,6 +835,9 @@
             "item_4_value": {
               "label": "Spec 4 value",
               "info": "Leave empty to use product metafield custom.origin or custom.fragrance."
+            },
+            "batch_code": {
+              "label": "Certificate / batch label"
             }
           }
         },
@@ -728,6 +857,19 @@
             },
             "open": {
               "label": "Open by default"
+            }
+          }
+        },
+        "routine_compatibility": {
+          "name": "Routine compatibility",
+          "settings": {
+            "pairs_with": {
+              "label": "Pairs with",
+              "info": "Leave blank to read product.metafields.custom.pairs_with."
+            },
+            "avoid_with": {
+              "label": "Avoid combining with",
+              "info": "Leave blank to read product.metafields.custom.avoid_with."
             }
           }
         }
@@ -751,6 +893,16 @@
         },
         "show_collection_image": {
           "label": "Show collection image"
+        },
+        "enable_view_switcher": {
+          "label": "Enable Editorial / Technical Matrix view toggle"
+        },
+        "default_view": {
+          "label": "Default catalogue view",
+          "options": {
+            "grid": "Classic editorial grid",
+            "matrix": "Technical matrix view"
+          }
         }
       }
     },
@@ -1415,7 +1567,7 @@
             },
             "inci_name": {
               "label": "INCI or category",
-              "default": "Niacinamide · Vitamin B3"
+              "default": "Niacinamide \u00b7 Vitamin B3"
             },
             "description": {
               "label": "Description",
@@ -1481,7 +1633,7 @@
             },
             "kicker": {
               "label": "Subtitle / focus",
-              "default": "Lipid comfort · Humectants"
+              "default": "Lipid comfort \u00b7 Humectants"
             },
             "description": {
               "label": "Cosmetic approach",
@@ -1560,7 +1712,7 @@
             },
             "texture_type": {
               "label": "Texture category",
-              "default": "Watery · Essence"
+              "default": "Watery \u00b7 Essence"
             },
             "title": {
               "label": "Layer title",
@@ -1592,6 +1744,74 @@
       },
       "presets": {
         "name": "Texture & layering ritual"
+      }
+    },
+    "formulation-matrix": {
+      "name": "Formulation matrix",
+      "settings": {
+        "index_code": {
+          "label": "Serial index code"
+        },
+        "eyebrow": {
+          "label": "Eyebrow"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "subheading": {
+          "label": "Subheading"
+        },
+        "enable_quick_add": {
+          "label": "Enable quick add"
+        },
+        "footer_note": {
+          "label": "Footer specification note"
+        },
+        "button_label": {
+          "label": "Footer link label"
+        },
+        "button_link": {
+          "label": "Footer link URL"
+        }
+      },
+      "blocks": {
+        "formula": {
+          "name": "Formula row",
+          "settings": {
+            "product": {
+              "label": "Product"
+            },
+            "code": {
+              "label": "Formula code"
+            },
+            "title": {
+              "label": "Formula name"
+            },
+            "routine_step": {
+              "label": "Routine step tag"
+            },
+            "skin_goal": {
+              "label": "Skin focus"
+            },
+            "active_molecule": {
+              "label": "Active molecule"
+            },
+            "ph_value": {
+              "label": "pH value"
+            },
+            "weight": {
+              "label": "Texture weight",
+              "options": {
+                "light": "Light",
+                "medium": "Medium",
+                "rich": "Rich"
+              }
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Formulation matrix"
       }
     }
   },

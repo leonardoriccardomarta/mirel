@@ -31,7 +31,11 @@
   <div class="texture-layering__header">
     <div class="texture-layering__intro">
       {%- if section.settings.eyebrow != blank -%}
-        <p class="eyebrow texture-layering__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        <p class="monograph-index texture-layering__eyebrow">
+          <span class="monograph-index__num">03</span>
+          <span class="monograph-index__sep" aria-hidden="true">/</span>
+          <span>{{ section.settings.eyebrow | escape }}</span>
+        </p>
       {%- endif -%}
       {%- if section.settings.heading != blank -%}
         <h2 class="texture-layering__title" id="TextureLayering-{{ section.id }}">
@@ -95,9 +99,20 @@
           data-layer-phase="{{ block.settings.phase }}"
           {{ block.shopify_attributes }}
         >
+          {%- liquid
+            if weight <= 1
+              assign weight_tier = 'sections.formulation_matrix.weight_light' | t
+            elsif weight <= 2
+              assign weight_tier = 'sections.formulation_matrix.weight_light' | t
+            elsif weight == 3
+              assign weight_tier = 'sections.formulation_matrix.weight_medium' | t
+            else
+              assign weight_tier = 'sections.formulation_matrix.weight_rich' | t
+            endif
+          -%}
           <div class="texture-card__top">
-            <span class="texture-card__index">{{ step_num | escape }}</span>
-            <span class="texture-card__phase">{{ phase_label }}</span>
+            <span class="monograph-stamp">[STEP {{ step_num | escape }} / {{ phase_label }}]</span>
+            <span class="monograph-stamp monograph-stamp--note">{{ weight_tier }}</span>
           </div>
 
           {%- if block.settings.texture_type != blank -%}

@@ -52,10 +52,20 @@
       -%}
 
       <details class="filter" data-filter-id="{{ filter.param_name | escape }}"{% if filter_open %} open{% endif %}>
+        {%- liquid
+          if forloop.index < 10
+            assign filter_code = '0' | append: forloop.index
+          else
+            assign filter_code = forloop.index
+          endif
+        -%}
         <summary class="filter__summary">
           <span class="filter__title">
-            {{- filter.label | escape -}}
-            {%- if filter.active_values.size > 0 %} ({{ filter.active_values.size }}){% endif -%}
+            <span class="filter__code mono" aria-hidden="true">{{ filter_code }} /</span>
+            <span>{{ filter.label | escape }}</span>
+            {%- if filter.active_values.size > 0 -%}
+              <span class="monograph-stamp monograph-stamp--accent filter__active-pill">{{ filter.active_values.size }}</span>
+            {%- endif -%}
           </span>
           {% render 'icon', name: 'chevron-down' %}
         </summary>

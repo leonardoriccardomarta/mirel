@@ -37,7 +37,7 @@
     </a>
 
     <nav class="header__nav" aria-label="{{ 'header.main_navigation' | t }}" data-header-nav>
-      {% render 'header-nav', menu: menu, blocks: section.blocks, enable_mega: section.settings.enable_mega_menu %}
+      {% render 'header-nav', menu: menu, blocks: section.blocks, enable_mega: section.settings.enable_mega_menu, show_routine_strip: section.settings.show_mega_routine_strip, routine_steps_text: section.settings.mega_routine_steps %}
     </nav>
 
     <div class="header__actions">
@@ -124,6 +124,19 @@
       "label": "t:sections.header.settings.enable_mega_menu.label",
       "info": "t:sections.header.settings.enable_mega_menu.info",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mega_routine_strip",
+      "label": "t:sections.header.settings.show_mega_routine_strip.label",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "mega_routine_steps",
+      "label": "t:sections.header.settings.mega_routine_steps.label",
+      "info": "t:sections.header.settings.mega_routine_steps.info",
+      "default": "01 Prep|02 Treat|03 Hydrate|04 Protect"
     },
     {
       "type": "checkbox",

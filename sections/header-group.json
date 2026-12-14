@@ -5,9 +5,14 @@
     "announcement-bar": {
       "type": "announcement-bar",
       "settings": {
-        "color_scheme": "scheme-3",
+        "color_scheme": "scheme-4",
+        "edition_label": "INDEX 01 \u00b7 FORMULATION ARCHIVE",
         "text": "Complimentary shipping on orders over $60",
-        "link": ""
+        "secondary_text": "Full INCI transparency on every formula",
+        "link": "",
+        "enable_marquee": false,
+        "show_currency": true,
+        "lab_badge": "MIREL LABS \u00b7 OS-2.0"
       }
     },
     "header": {
@@ -17,6 +22,8 @@
         "menu": "main-menu",
         "customer_account_menu": "customer-account-main-menu",
         "enable_mega_menu": true,
+        "show_mega_routine_strip": true,
+        "mega_routine_steps": "01 Prep|02 Treat|03 Hydrate|04 Protect",
         "show_localization": true
       }
     }

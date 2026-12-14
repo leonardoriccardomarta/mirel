@@ -81,12 +81,20 @@
           "settings": {
             "item_1_label": "Skin type",
             "item_1_value": "",
-            "item_2_label": "Key actives",
+            "item_2_label": "Active molecule",
             "item_2_value": "",
-            "item_3_label": "Texture & pH",
+            "item_3_label": "pH & texture",
             "item_3_value": "",
-            "item_4_label": "Notes",
-            "item_4_value": ""
+            "item_4_label": "Weight",
+            "item_4_value": "",
+            "batch_code": "DOSSIER / 01"
+          }
+        },
+        "routine_compatibility": {
+          "type": "routine_compatibility",
+          "settings": {
+            "pairs_with": "",
+            "avoid_with": ""
           }
         }
       },
@@ -101,7 +109,8 @@
         "trust_badges",
         "description",
         "ingredients_accordion",
-        "usage_accordion"
+        "usage_accordion",
+        "routine_compatibility"
       ],
       "settings": {
         "color_scheme": "scheme-1",

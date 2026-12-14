@@ -18,49 +18,49 @@
             "type": "color",
             "id": "background",
             "label": "t:settings_schema.color_schemes.settings.background.label",
-            "default": "#FAF9F5"
+            "default": "#FAF8F5"
           },
           {
             "type": "color",
             "id": "surface",
             "label": "t:settings_schema.color_schemes.settings.surface.label",
-            "default": "#F2EFE9"
+            "default": "#F2EDE6"
           },
           {
             "type": "color",
             "id": "text",
             "label": "t:settings_schema.color_schemes.settings.text.label",
-            "default": "#161615"
+            "default": "#171A17"
           },
           {
             "type": "color",
             "id": "muted",
             "label": "t:settings_schema.color_schemes.settings.muted.label",
-            "default": "#5A5852"
+            "default": "#55534D"
           },
           {
             "type": "color",
             "id": "border",
             "label": "t:settings_schema.color_schemes.settings.border.label",
-            "default": "#DAD6CB"
+            "default": "#DED7CC"
           },
           {
             "type": "color",
             "id": "accent",
             "label": "t:settings_schema.color_schemes.settings.accent.label",
-            "default": "#3D5A4C"
+            "default": "#1E382A"
           },
           {
             "type": "color",
             "id": "accent_hover",
             "label": "t:settings_schema.color_schemes.settings.accent_hover.label",
-            "default": "#2F473B"
+            "default": "#14271D"
           },
           {
             "type": "color",
             "id": "on_accent",
             "label": "t:settings_schema.color_schemes.settings.on_accent.label",
-            "default": "#FAF9F5"
+            "default": "#FAF8F5"
           }
         ],
         "role": {
@@ -85,19 +85,26 @@
         "type": "color",
         "id": "color_sale",
         "label": "t:settings_schema.colors.settings.color_sale.label",
-        "default": "#9B2C2C"
+        "default": "#A14524"
       },
       {
         "type": "color",
         "id": "color_badge_background",
         "label": "t:settings_schema.colors.settings.color_badge_background.label",
-        "default": "#3D5A4C"
+        "default": "#1E382A"
       },
       {
         "type": "color",
         "id": "color_badge_text",
         "label": "t:settings_schema.colors.settings.color_badge_text.label",
-        "default": "#FAF9F5"
+        "default": "#FAF8F5"
+      },
+      {
+        "type": "color",
+        "id": "color_note",
+        "label": "t:settings_schema.colors.settings.color_note.label",
+        "info": "t:settings_schema.colors.settings.color_note.info",
+        "default": "#A14524"
       }
     ]
   },
@@ -115,6 +122,13 @@
         "id": "type_body_font",
         "label": "t:settings_schema.typography.settings.type_body_font.label",
         "default": "inter_n4"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_mono_font",
+        "label": "t:settings_schema.typography.settings.type_mono_font.label",
+        "info": "t:settings_schema.typography.settings.type_mono_font.info",
+        "default": "ibm_plex_mono_n4"
       },
       {
         "type": "range",

@@ -274,7 +274,7 @@
 
               assign spec_2_val = block.settings.item_2_value | strip
               if spec_2_val == blank
-                assign mf_actives = product.metafields.custom.key_actives | default: product.metafields.custom.key_function | default: product.metafields.custom.benefit
+                assign mf_actives = product.metafields.custom.active_concentration | default: product.metafields.custom.key_actives | default: product.metafields.custom.key_function | default: product.metafields.custom.benefit
                 if mf_actives != blank and mf_actives.value != blank
                   if mf_actives.type contains 'list'
                     assign spec_2_val = mf_actives.value | join: ', '
@@ -296,7 +296,7 @@
                     assign tex_val = mf_tex.value
                   endif
                 endif
-                assign mf_ph = product.metafields.custom.ph
+                assign mf_ph = product.metafields.custom.ph | default: product.metafields.custom.ph_range
                 if mf_ph != blank and mf_ph.value != blank
                   assign ph_raw = mf_ph.value | strip
                   assign ph_down = ph_raw | downcase
@@ -317,7 +317,7 @@
 
               assign spec_4_val = block.settings.item_4_value | strip
               if spec_4_val == blank
-                assign mf_note = product.metafields.custom.origin | default: product.metafields.custom.fragrance
+                assign mf_note = product.metafields.custom.texture_weight | default: product.metafields.custom.origin | default: product.metafields.custom.fragrance
                 if mf_note != blank and mf_note.value != blank
                   if mf_note.type contains 'list'
                     assign spec_4_val = mf_note.value | join: ', '
@@ -342,36 +342,52 @@
               endif
             -%}
             {%- if spec_count > 0 -%}
-              <dl
-                class="product__block formula-specs{% if spec_count == 1 %} formula-specs--single{% endif %}"
-                aria-label="{{ 'products.product.formula_specs_label' | t }}"
-                {{ block.shopify_attributes }}
-              >
-                {%- if spec_1_val != blank -%}
-                  <div class="formula-specs__item">
-                    <dt class="formula-specs__label">{{ block.settings.item_1_label | escape }}</dt>
-                    <dd class="formula-specs__value">{{ spec_1_val | escape }}</dd>
-                  </div>
-                {%- endif -%}
-                {%- if spec_2_val != blank -%}
-                  <div class="formula-specs__item">
-                    <dt class="formula-specs__label">{{ block.settings.item_2_label | escape }}</dt>
-                    <dd class="formula-specs__value">{{ spec_2_val | escape }}</dd>
-                  </div>
-                {%- endif -%}
-                {%- if spec_3_val != blank -%}
-                  <div class="formula-specs__item">
-                    <dt class="formula-specs__label">{{ block.settings.item_3_label | escape }}</dt>
-                    <dd class="formula-specs__value">{{ spec_3_val | escape }}</dd>
-                  </div>
-                {%- endif -%}
-                {%- if spec_4_val != blank -%}
-                  <div class="formula-specs__item">
-                    <dt class="formula-specs__label">{{ block.settings.item_4_label | escape }}</dt>
-                    <dd class="formula-specs__value">{{ spec_4_val | escape }}</dd>
-                  </div>
-                {%- endif -%}
-              </dl>
+              {%- liquid
+                assign batch_label = block.settings.batch_code | strip
+                if batch_label == blank
+                  assign mf_batch = product.metafields.custom.batch_code
+                  if mf_batch != blank and mf_batch.value != blank
+                    assign batch_label = mf_batch.value | strip
+                  endif
+                endif
+              -%}
+              <div class="product__block formula-cert" {{ block.shopify_attributes }}>
+                <div class="formula-cert__head">
+                  <span class="formula-cert__title mono">{{ 'products.product.formulation_certificate' | t }}</span>
+                  {%- if batch_label != blank -%}
+                    <span class="monograph-stamp">{{ batch_label | escape }}</span>
+                  {%- endif -%}
+                </div>
+                <dl
+                  class="formula-specs{% if spec_count == 1 %} formula-specs--single{% endif %}"
+                  aria-label="{{ 'products.product.formula_specs_label' | t }}"
+                >
+                  {%- if spec_1_val != blank -%}
+                    <div class="formula-specs__item">
+                      <dt class="formula-specs__label">{{ block.settings.item_1_label | escape }}</dt>
+                      <dd class="formula-specs__value">{{ spec_1_val | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+                  {%- if spec_2_val != blank -%}
+                    <div class="formula-specs__item">
+                      <dt class="formula-specs__label">{{ block.settings.item_2_label | escape }}</dt>
+                      <dd class="formula-specs__value">{{ spec_2_val | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+                  {%- if spec_3_val != blank -%}
+                    <div class="formula-specs__item">
+                      <dt class="formula-specs__label">{{ block.settings.item_3_label | escape }}</dt>
+                      <dd class="formula-specs__value formula-specs__value--note">{{ spec_3_val | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+                  {%- if spec_4_val != blank -%}
+                    <div class="formula-specs__item">
+                      <dt class="formula-specs__label">{{ block.settings.item_4_label | escape }}</dt>
+                      <dd class="formula-specs__value">{{ spec_4_val | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+                </dl>
+              </div>
             {%- endif -%}
 
           {%- when 'variant_picker' -%}
@@ -542,12 +558,21 @@
                 </summary>
                 <div class="accordion__content">
                   {%- if actives_text != blank -%}
-                    <dl class="product__detail-meta">
-                      <div class="product__detail-meta-item">
-                        <dt class="product__detail-label">{{ 'products.product.key_actives' | t }}</dt>
-                        <dd class="product__detail-value">{{ actives_text | escape }}</dd>
-                      </div>
-                    </dl>
+                    {%- assign active_parts = actives_text | split: '|' -%}
+                    <div class="product__actives-ledger">
+                      <p class="product__detail-label">{{ 'products.product.key_actives' | t }}</p>
+                      <ul class="product__actives-list" role="list">
+                        {%- for part in active_parts -%}
+                          {%- assign clean_part = part | strip -%}
+                          {%- if clean_part != blank -%}
+                            <li class="product__active-item">
+                              <span class="product__active-code mono">0{{ forloop.index }}</span>
+                              <span class="product__active-text">{{ clean_part | escape }}</span>
+                            </li>
+                          {%- endif -%}
+                        {%- endfor -%}
+                      </ul>
+                    </div>
                   {%- endif -%}
                   {%- if has_ingredients_body -%}
                     <div class="rte product__detail-body">
@@ -646,6 +671,31 @@
                       {%- endif -%}
                     </dl>
                   {%- endif -%}
+                  {%- assign step_apply = block.settings.step_apply | strip -%}
+                  {%- assign step_massage = block.settings.step_massage | strip -%}
+                  {%- assign step_frequency = block.settings.step_frequency | strip -%}
+                  {%- if step_apply != blank or step_massage != blank or step_frequency != blank -%}
+                    <ol class="usage-steps" role="list">
+                      {%- if step_apply != blank -%}
+                        <li class="usage-steps__item">
+                          <span class="usage-steps__head mono">{% render 'icon', name: 'drop' %} 01 / {{ 'products.product.step_apply' | t }}</span>
+                          <span class="usage-steps__text">{{ step_apply | escape }}</span>
+                        </li>
+                      {%- endif -%}
+                      {%- if step_massage != blank -%}
+                        <li class="usage-steps__item">
+                          <span class="usage-steps__head mono">{% render 'icon', name: 'layers' %} 02 / {{ 'products.product.step_massage' | t }}</span>
+                          <span class="usage-steps__text">{{ step_massage | escape }}</span>
+                        </li>
+                      {%- endif -%}
+                      {%- if step_frequency != blank -%}
+                        <li class="usage-steps__item">
+                          <span class="usage-steps__head mono">{% render 'icon', name: 'clock' %} 03 / {{ 'products.product.step_frequency' | t }}</span>
+                          <span class="usage-steps__text">{{ step_frequency | escape }}</span>
+                        </li>
+                      {%- endif -%}
+                    </ol>
+                  {%- endif -%}
                   {%- if has_usage_body -%}
                     <div class="rte product__detail-body">
                       {%- if block.settings.content != blank -%}
@@ -657,6 +707,61 @@
                   {%- endif -%}
                 </div>
               </details>
+            {%- endif -%}
+
+          
+          {%- when 'routine_compatibility' -%}
+            {%- liquid
+              assign pairs_val = block.settings.pairs_with | strip
+              if pairs_val == blank
+                assign mf_pairs = product.metafields.custom.pairs_with
+                if mf_pairs != blank and mf_pairs.value != blank
+                  if mf_pairs.type contains 'list'
+                    assign pairs_val = mf_pairs.value | join: ', '
+                  else
+                    assign pairs_val = mf_pairs.value | strip
+                  endif
+                endif
+              endif
+
+              assign avoid_val = block.settings.avoid_with | strip
+              if avoid_val == blank
+                assign mf_avoid = product.metafields.custom.avoid_with
+                if mf_avoid != blank and mf_avoid.value != blank
+                  if mf_avoid.type contains 'list'
+                    assign avoid_val = mf_avoid.value | join: ', '
+                  else
+                    assign avoid_val = mf_avoid.value | strip
+                  endif
+                endif
+              endif
+            -%}
+            {%- if pairs_val != blank or avoid_val != blank -%}
+              <div class="product__block compat-checker" {{ block.shopify_attributes }}>
+                <div class="compat-checker__head">
+                  <span class="mono compat-checker__title">{{ 'products.product.routine_compatibility' | t }}</span>
+                </div>
+                <div class="compat-checker__grid">
+                  {%- if pairs_val != blank -%}
+                    <div class="compat-checker__col compat-checker__col--pairs">
+                      <span class="compat-checker__label mono">
+                        {% render 'icon', name: 'check' %}
+                        <span>{{ 'products.product.pairs_with' | t }}</span>
+                      </span>
+                      <p class="compat-checker__value">{{ pairs_val | escape }}</p>
+                    </div>
+                  {%- endif -%}
+                  {%- if avoid_val != blank -%}
+                    <div class="compat-checker__col compat-checker__col--avoid">
+                      <span class="compat-checker__label mono">
+                        {% render 'icon', name: 'alert' %}
+                        <span>{{ 'products.product.avoid_with' | t }}</span>
+                      </span>
+                      <p class="compat-checker__value">{{ avoid_val | escape }}</p>
+                    </div>
+                  {%- endif -%}
+                </div>
+              </div>
             {%- endif -%}
 
           {%- when 'collapsible_tab' -%}
@@ -730,28 +835,69 @@
     {%- endcomment -%}
     <div class="sticky-atc" data-sticky-atc aria-hidden="true" inert>
       <div class="sticky-atc__inner" data-dynamic="sticky">
-        <div class="sticky-atc__info">
-          <p class="sticky-atc__title">{{ product.title | escape }}</p>
-          {% render 'price', product: product, variant: current_variant %}
+        <div class="sticky-atc__top">
+          <div class="sticky-atc__info">
+            <p class="sticky-atc__title">{{ product.title | escape }}</p>
+            <div class="sticky-atc__meta">
+              {% render 'price', product: product, variant: current_variant %}
+              {%- liquid
+                assign sticky_qty = current_variant.inventory_quantity
+                assign sticky_tracked = false
+                if current_variant.inventory_management == 'shopify' and current_variant.inventory_policy != 'continue'
+                  assign sticky_tracked = true
+                endif
+              -%}
+              {%- if current_variant.available -%}
+                {%- if sticky_tracked and sticky_qty > 0 and sticky_qty <= 10 -%}
+                  <span class="sticky-atc__stock sticky-atc__stock--low mono">{{ 'products.product.low_stock' | t: count: sticky_qty }}</span>
+                {%- else -%}
+                  <span class="sticky-atc__stock mono">{{ 'products.product.in_stock' | t }}</span>
+                {%- endif -%}
+              {%- else -%}
+                <span class="sticky-atc__stock sticky-atc__stock--out mono">{{ 'products.product.sold_out' | t }}</span>
+              {%- endif -%}
+            </div>
+          </div>
         </div>
-        <button
-          class="button button--primary sticky-atc__button"
-          type="submit"
-          form="{{ product_form_id }}"
-          name="add"
-          data-sticky-atc-button
-          {% unless current_variant.available %}
-            disabled
-          {% endunless %}
-        >
-          <span class="button__label">
-            {%- if current_variant.available -%}
-              {{- 'products.product.add_to_cart' | t -}}
-            {%- else -%}
-              {{- 'products.product.sold_out' | t -}}
-            {%- endif -%}
-          </span>
-        </button>
+        <div class="sticky-atc__controls">
+          {%- unless product.has_only_default_variant -%}
+            <label class="visually-hidden" for="StickyVariant-{{ section.id }}">{{ 'products.product.select_variant' | t }}</label>
+            <select
+              class="select sticky-atc__select"
+              id="StickyVariant-{{ section.id }}"
+              data-sticky-variant-select
+            >
+              {%- for variant in product.variants -%}
+                <option
+                  value="{{ variant.id }}"
+                  {% if variant.id == current_variant.id %}selected{% endif %}
+                  {% unless variant.available %}disabled{% endunless %}
+                >
+                  {{- variant.title | escape -}}
+                  {%- unless variant.available %} ({{ 'products.product.sold_out' | t }}){% endunless -%}
+                </option>
+              {%- endfor -%}
+            </select>
+          {%- endunless -%}
+          <button
+            class="button button--primary sticky-atc__button"
+            type="submit"
+            form="{{ product_form_id }}"
+            name="add"
+            data-sticky-atc-button
+            {% unless current_variant.available %}
+              disabled
+            {% endunless %}
+          >
+            <span class="button__label">
+              {%- if current_variant.available -%}
+                {{- 'products.product.add_to_cart' | t -}}
+              {%- else -%}
+                {{- 'products.product.sold_out' | t -}}
+              {%- endif -%}
+            </span>
+          </button>
+        </div>
       </div>
     </div>
   {%- endif -%}
@@ -811,6 +957,12 @@
       "name": "t:sections.main-product.blocks.formula_highlights.name",
       "limit": 1,
       "settings": [
+        {
+          "type": "text",
+          "id": "batch_code",
+          "label": "t:sections.main-product.blocks.formula_highlights.settings.batch_code.label",
+          "default": "DOSSIER / 01"
+        },
         {
           "type": "text",
           "id": "item_1_label",
@@ -1098,6 +1250,21 @@
       "settings": [
         {
           "type": "text",
+          "id": "step_apply",
+          "label": "t:sections.main-product.blocks.usage_accordion.settings.step_apply.label"
+        },
+        {
+          "type": "text",
+          "id": "step_massage",
+          "label": "t:sections.main-product.blocks.usage_accordion.settings.step_massage.label"
+        },
+        {
+          "type": "text",
+          "id": "step_frequency",
+          "label": "t:sections.main-product.blocks.usage_accordion.settings.step_frequency.label"
+        },
+        {
+          "type": "text",
           "id": "heading",
           "label": "t:sections.main-product.blocks.usage_accordion.settings.heading.label"
         },
@@ -1131,6 +1298,25 @@
           "id": "open",
           "label": "t:sections.main-product.blocks.usage_accordion.settings.open.label",
           "default": false
+        }
+      ]
+    },
+    {
+      "type": "routine_compatibility",
+      "name": "t:sections.main-product.blocks.routine_compatibility.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "pairs_with",
+          "label": "t:sections.main-product.blocks.routine_compatibility.settings.pairs_with.label",
+          "info": "t:sections.main-product.blocks.routine_compatibility.settings.pairs_with.info"
+        },
+        {
+          "type": "text",
+          "id": "avoid_with",
+          "label": "t:sections.main-product.blocks.routine_compatibility.settings.avoid_with.label",
+          "info": "t:sections.main-product.blocks.routine_compatibility.settings.avoid_with.info"
         }
       ]
     },

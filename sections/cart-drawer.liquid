@@ -2,7 +2,13 @@
   Static section rendered from layout/theme.liquid. Being a section is what lets the Section Rendering API
   re-render the drawer after every Ajax cart change (sections=cart-drawer).
 {%- endcomment -%}
-{% render 'cart-drawer', section_id: section.id, routine_collection: section.settings.routine_collection %}
+
+{% render 'cart-drawer',
+  section_id: section.id,
+  routine_collection: section.settings.routine_collection,
+  show_routine_progress: section.settings.show_routine_progress,
+  show_packaging_option: section.settings.show_packaging_option
+%}
 
 {% schema %}
 {
@@ -13,6 +19,18 @@
       "id": "routine_collection",
       "label": "t:sections.cart-drawer.settings.routine_collection.label",
       "info": "t:sections.cart-drawer.settings.routine_collection.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_routine_progress",
+      "label": "t:sections.cart-drawer.settings.show_routine_progress.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_packaging_option",
+      "label": "t:sections.cart-drawer.settings.show_packaging_option.label",
+      "default": true
     }
   ]
 }
