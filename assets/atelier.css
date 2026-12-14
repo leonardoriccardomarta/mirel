@@ -2,7 +2,7 @@
 
 :root {
   --atelier-arch: 999px 999px 0 0;
-  --atelier-display: clamp(3.25rem, 9.5vw, 9rem);
+  --atelier-display: clamp(3.25rem, 8vw, 8rem);
 }
 
 /* Typography: quieter, more editorial. Labels use the body face, wide-tracked caps, not mono. */
@@ -60,6 +60,7 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 300; }
 .atelier-hero__title {
   margin: 0;
   font-size: var(--atelier-display);
+  line-height: 1.1;
   position: relative;
   z-index: 2;
 }
@@ -105,7 +106,7 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 300; }
     grid-template-columns: 7fr 5fr;
     align-items: end;
     gap: 0;
-    min-height: 92vh;
+    min-height: min(92vh, 52rem);
   }
   .atelier-hero__copy { grid-column: 1; align-self: center; margin-right: -12vw; }
   .atelier-hero__stage { grid-column: 2; }

@@ -1,7 +1,44 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
       "type": "atelier-hero",
+      "blocks": {
+        "n1": {
+          "type": "note",
+          "settings": {
+            "tier": "Top",
+            "value": "Bergamot, pink pepper"
+          }
+        },
+        "n2": {
+          "type": "note",
+          "settings": {
+            "tier": "Heart",
+            "value": "Iris, damask rose"
+          }
+        },
+        "n3": {
+          "type": "note",
+          "settings": {
+            "tier": "Base",
+            "value": "Cedar, ambrette, musk"
+          }
+        }
+      },
+      "block_order": [
+        "n1",
+        "n2",
+        "n3"
+      ],
       "settings": {
         "color_scheme": "scheme-1"
       }
