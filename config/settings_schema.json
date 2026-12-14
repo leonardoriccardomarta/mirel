@@ -115,7 +115,7 @@
         "type": "font_picker",
         "id": "type_heading_font",
         "label": "t:settings_schema.typography.settings.type_heading_font.label",
-        "default": "cormorant_garamond_n4"
+        "default": "cormorant_n4"
       },
       {
         "type": "font_picker",

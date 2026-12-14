@@ -1,9 +1,18 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "current": {
     "color_sale": "#A14524",
     "color_badge_background": "#4A1F22",
     "color_badge_text": "#EFE8DE",
-    "type_heading_font": "cormorant_garamond_n4",
+    "type_heading_font": "cormorant_n4",
     "type_body_font": "jost_n4",
     "type_base_size": 16,
     "type_heading_scale": 100,
@@ -108,7 +117,7 @@
       "color_sale": "#A14524",
       "color_badge_background": "#4A1F22",
       "color_badge_text": "#EFE8DE",
-      "type_heading_font": "cormorant_garamond_n4",
+      "type_heading_font": "cormorant_n4",
       "type_body_font": "jost_n4",
       "type_base_size": 16,
       "type_heading_scale": 100,
