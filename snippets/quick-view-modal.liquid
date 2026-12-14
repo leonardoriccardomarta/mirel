@@ -1,0 +1,53 @@
+{%- comment -%}
+  Architectural Specimen Quick-View Modal (<dialog>).
+  Populated dynamically on demand by QuickView in theme.js using Shopify's native /products/<handle>.js API,
+  so zero extra network weight is paid on initial page load.
+{%- endcomment -%}
+{%- if settings.enable_quick_view != false -%}
+  <dialog
+    id="QuickViewDialog"
+    class="quick-view"
+    aria-labelledby="QuickViewTitle"
+    data-quick-view-dialog
+  >
+    <div class="quick-view__frame">
+      <div class="quick-view__bar">
+        <span class="monograph-index">
+          <span class="monograph-index__num">SPECIMEN</span>
+          <span class="monograph-index__sep" aria-hidden="true">/</span>
+          <span>{{ 'products.product.quick_view' | t }}</span>
+        </span>
+        <button class="icon-button quick-view__close" type="button" data-quick-view-close>
+          <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+          {% render 'icon', name: 'close' %}
+        </button>
+      </div>
+
+      <div class="quick-view__body" data-quick-view-body>
+        <div class="quick-view__media" data-quick-view-media></div>
+        <div class="quick-view__info">
+          <p class="quick-view__vendor mono" data-quick-view-vendor></p>
+          <h2 class="quick-view__title h2" id="QuickViewTitle" data-quick-view-title></h2>
+          <p class="quick-view__price mono" data-quick-view-price></p>
+          <p class="quick-view__desc" data-quick-view-desc></p>
+
+          <div class="quick-view__variant-wrap" data-quick-view-variant-wrap hidden>
+            <label class="field__label mono" for="QuickViewVariant">{{ 'products.product.select_variant' | t }}</label>
+            <select class="select" id="QuickViewVariant" data-quick-view-select></select>
+          </div>
+
+          <div class="quick-view__actions">
+            <button class="button button--primary button--full" type="button" data-quick-view-add>
+              <span class="button__label">{{ 'products.product.add_to_cart' | t }}</span>
+            </button>
+            <a class="quick-view__link mono" href="#" data-quick-view-link>
+              <span>{{ 'products.product.inspect_dossier' | t }}</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+          <p class="form-error" role="alert" data-quick-view-error hidden></p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+{%- endif -%}

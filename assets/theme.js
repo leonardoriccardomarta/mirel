@@ -3026,6 +3026,176 @@
     return { init };
   })();
 
+
+  /* ------------------------------------------------------------------ Specimen Quick-View Modal */
+  const QuickView = (() => {
+    let activeProduct = null;
+    let triggerEl = null;
+
+    const formatMoney = (cents) => {
+      const amount = (Number(cents || 0) / 100).toFixed(2);
+      const fmt = window.theme?.moneyFormat || '${{amount}}';
+      return fmt
+        .replace(/\{\{\s*amount_no_decimals\s*\}\}/g, String(Math.round(Number(cents || 0) / 100)))
+        .replace(/\{\{\s*amount_with_comma_separator\s*\}\}/g, amount.replace('.', ','))
+        .replace(/\{\{\s*amount\s*\}\}/g, amount);
+    };
+
+    const stripHtml = (html) => {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html || '';
+      return (tmp.textContent || tmp.innerText || '').trim().replace(/\s+/g, ' ');
+    };
+
+    const updateVariantUI = (dialog, variant) => {
+      if (!variant) return;
+      const priceEl = dialog.querySelector('[data-quick-view-price]');
+      const addBtn = dialog.querySelector('[data-quick-view-add]');
+      const addLabel = addBtn?.querySelector('.button__label');
+      if (priceEl) priceEl.textContent = formatMoney(variant.price);
+      if (addBtn) {
+        addBtn.disabled = !variant.available;
+        addBtn.dataset.variantId = String(variant.id);
+      }
+      if (addLabel) {
+        addLabel.textContent = variant.available
+          ? (strings.add_to_cart || 'Add to cart')
+          : (strings.sold_out || 'Sold out');
+      }
+      const mediaEl = dialog.querySelector('[data-quick-view-media]');
+      const imgSrc = variant.featured_image?.src || activeProduct?.featured_image;
+      if (mediaEl && imgSrc) {
+        const img = document.createElement('img');
+        img.src = imgSrc;
+        img.alt = activeProduct?.title || '';
+        img.className = 'quick-view__img';
+        mediaEl.replaceChildren(img);
+      }
+    };
+
+    const open = async (url, trigger) => {
+      const dialog = document.querySelector('[data-quick-view-dialog]');
+      if (!dialog || !url) return;
+      triggerEl = trigger || null;
+
+      const cleanUrl = url.split('?')[0].replace(/\/$/, '');
+      const errEl = dialog.querySelector('[data-quick-view-error]');
+      if (errEl) {
+        errEl.hidden = true;
+        errEl.textContent = '';
+      }
+
+      try {
+        const res = await fetch(`${cleanUrl}.js`, { headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error('Product fetch failed');
+        const product = await res.json();
+        activeProduct = product;
+
+        const vendorEl = dialog.querySelector('[data-quick-view-vendor]');
+        const titleEl = dialog.querySelector('[data-quick-view-title]');
+        const descEl = dialog.querySelector('[data-quick-view-desc]');
+        const linkEl = dialog.querySelector('[data-quick-view-link]');
+        const selectWrap = dialog.querySelector('[data-quick-view-variant-wrap]');
+        const selectEl = dialog.querySelector('[data-quick-view-select]');
+
+        if (vendorEl) vendorEl.textContent = product.vendor || '';
+        if (titleEl) titleEl.textContent = product.title || '';
+        if (descEl) {
+          const text = stripHtml(product.description);
+          descEl.textContent = text.length > 180 ? `${text.slice(0, 177)}…` : text;
+          descEl.hidden = !text;
+        }
+        if (linkEl) linkEl.href = product.url || cleanUrl;
+
+        const variants = Array.isArray(product.variants) ? product.variants : [];
+        const firstAvailable = variants.find((v) => v.available) || variants[0];
+
+        if (selectEl && selectWrap) {
+          const hasChoices = variants.length > 1;
+          selectWrap.hidden = !hasChoices;
+          selectEl.replaceChildren(
+            ...variants.map((v) => {
+              const opt = new Option(
+                v.available ? `${v.title} — ${formatMoney(v.price)}` : `${v.title} (${strings.sold_out || 'Sold out'})`,
+                String(v.id),
+                false,
+                firstAvailable && v.id === firstAvailable.id
+              );
+              opt.disabled = !v.available;
+              return opt;
+            })
+          );
+        }
+
+        updateVariantUI(dialog, firstAvailable);
+
+        if (!dialog.open) {
+          dialog.showModal();
+        }
+      } catch (e) {
+        window.location.href = cleanUrl;
+      }
+    };
+
+    const close = (dialog) => {
+      if (dialog?.open) dialog.close();
+      if (triggerEl && typeof triggerEl.focus === 'function') triggerEl.focus();
+    };
+
+    const init = () => {
+      document.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-quick-view-url]');
+        if (btn) {
+          event.preventDefault();
+          open(btn.dataset.quickViewUrl, btn);
+          return;
+        }
+        const closeBtn = event.target.closest('[data-quick-view-close]');
+        if (closeBtn) {
+          close(closeBtn.closest('[data-quick-view-dialog]'));
+          return;
+        }
+        const dialog = event.target.matches('[data-quick-view-dialog]') ? event.target : null;
+        if (dialog && event.target === dialog) {
+          close(dialog);
+          return;
+        }
+        const addBtn = event.target.closest('[data-quick-view-add]');
+        if (addBtn && !addBtn.disabled) {
+          const dlg = addBtn.closest('[data-quick-view-dialog]');
+          const variantId = Number(addBtn.dataset.variantId);
+          if (!variantId) return;
+          addBtn.disabled = true;
+          Cart.add({ id: variantId, quantity: 1 })
+            .then(() => {
+              close(dlg);
+              Panels.open('cart');
+            })
+            .catch((err) => {
+              const errEl = dlg?.querySelector('[data-quick-view-error]');
+              if (errEl) {
+                errEl.textContent = err?.message || strings.error;
+                errEl.hidden = false;
+              }
+            })
+            .finally(() => {
+              addBtn.disabled = false;
+            });
+        }
+      });
+
+      document.addEventListener('change', (event) => {
+        const select = event.target.closest('[data-quick-view-select]');
+        if (!select || !activeProduct) return;
+        const dlg = select.closest('[data-quick-view-dialog]');
+        const v = (activeProduct.variants || []).find((item) => String(item.id) === String(select.value));
+        updateVariantUI(dlg, v);
+      });
+    };
+
+    return { init };
+  })();
+
   /* ------------------------------------------------------------------ Boot */
   const boot = () => {
     Panels.init();
@@ -3064,6 +3234,7 @@
     StickyMonograph.init();
     BeforeAfterPeek.init();
     MatrixDossier.init();
+    QuickView.init();
     FreeShipping.update();
   };
 

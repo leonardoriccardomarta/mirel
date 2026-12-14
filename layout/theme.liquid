@@ -72,7 +72,9 @@
           free_shipping_remaining: {{ 'cart.free_shipping.remaining' | t: amount: '[amount]' | json }},
           free_shipping_unlocked: {{ 'cart.free_shipping.unlocked' | t | json }},
           remove: {{ 'cart.general.remove' | t | json }},
-          note_saved: {{ 'cart.general.note_saved' | t | json }}
+          note_saved: {{ 'cart.general.note_saved' | t | json }},
+          add_to_cart: {{ 'products.product.add_to_cart' | t | json }},
+          sold_out: {{ 'products.product.sold_out' | t | json }}
         }
       };
     </script>
@@ -101,6 +103,7 @@
     </main>
 
     {% sections 'footer-group' %}
+    {% render 'quick-view-modal' %}
 
     {%- comment -%} Polite live region used by theme.js to announce cart changes to screen readers. {%- endcomment -%}
     <div class="visually-hidden" role="status" aria-live="polite" data-live-region></div>

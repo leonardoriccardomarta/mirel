@@ -18,6 +18,7 @@
     data-panel
   >
     <div class="search-overlay__inner page-width">
+      <p class="monograph-index search-overlay__index"><span class="monograph-index__num">SEARCH</span><span class="monograph-index__sep" aria-hidden="true">/</span><span>{{ 'search.archive_label' | t }}</span></p>
       <div class="search-overlay__bar">
         {% render 'predictive-search', input_id: 'OverlaySearchInput', limit: 6, autofocus: true %}
         <button class="icon-button search-overlay__close" type="button" data-panel-close>

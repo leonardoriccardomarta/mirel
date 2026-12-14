@@ -312,6 +312,12 @@
         "id": "card_swatch_colors",
         "label": "t:settings_schema.product_cards.settings.card_swatch_colors.label",
         "info": "t:settings_schema.product_cards.settings.card_swatch_colors.info"
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_quick_view",
+        "label": "t:settings_schema.product_cards.settings.enable_quick_view.label",
+        "default": true
       }
     ]
   },

@@ -29,6 +29,11 @@
     data-section-id="{{ section.id }}"
   >
     <header class="search__header">
+      <p class="monograph-index search__index">
+        <span class="monograph-index__num">{{ 'search.index_code' | t }}</span>
+        <span class="monograph-index__sep" aria-hidden="true">/</span>
+        <span>{{ 'search.archive_label' | t }}</span>
+      </p>
       <h1 class="search__title">{{ 'search.title' | t }}</h1>
       {% render 'predictive-search', input_id: 'SearchInput', terms: search.terms %}
     </header>

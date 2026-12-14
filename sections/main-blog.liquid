@@ -1,6 +1,11 @@
 {%- paginate blog.articles by section.settings.articles_per_page -%}
   <section class="blog page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}">
     <header class="blog__header">
+      <p class="monograph-index blog__index">
+        <span class="monograph-index__num">{{ 'blogs.general.index_code' | t }}</span>
+        <span class="monograph-index__sep" aria-hidden="true">/</span>
+        <span>{{ 'blogs.general.archive_label' | t }}</span>
+      </p>
       <h1 class="blog__title">{{ blog.title }}</h1>
 
       {%- if section.settings.show_tags and blog.all_tags.size > 0 -%}

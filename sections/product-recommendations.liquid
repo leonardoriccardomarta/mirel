@@ -129,9 +129,9 @@
           </div>
         </form>
       {%- else -%}
-        <ul class="product-grid" role="list">
+        <ul class="product-grid" role="list" data-stagger>
           {%- for rec in recommendations.products limit: limit -%}
-            <li class="product-grid__item">
+            <li class="product-grid__item" data-stagger-item>
               {% render 'product-card',
                 product: rec,
                 heading_tag: 'h3',

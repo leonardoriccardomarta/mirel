@@ -100,7 +100,8 @@
       }
     },
     "color_note": "#A14524",
-    "type_mono_font": "ibm_plex_mono_n4"
+    "type_mono_font": "ibm_plex_mono_n4",
+    "enable_quick_view": true
   },
   "presets": {
     "Mirel": {
@@ -183,7 +184,8 @@
       "card_swatch_options": "Color, Colour, Shade, Tint, Texture, Finish",
       "card_swatch_colors": "",
       "color_note": "#A14524",
-      "type_mono_font": "ibm_plex_mono_n4"
+      "type_mono_font": "ibm_plex_mono_n4",
+      "enable_quick_view": true
     }
   }
 }

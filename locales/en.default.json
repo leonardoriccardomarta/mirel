@@ -101,7 +101,10 @@
       "routine_compatibility": "Routine compatibility",
       "pairs_with": "Pairs with",
       "avoid_with": "Avoid combining with",
-      "select_variant": "Select size or variant"
+      "select_variant": "Select size or variant",
+      "quick_view": "Quick view",
+      "quick_view_aria": "Quick view {{ title }}",
+      "inspect_dossier": "Inspect full dossier"
     },
     "recommendations": {
       "bundle_heading": "Frequently bought together",
@@ -109,7 +112,8 @@
       "this_item": "This item",
       "include": "Include {{ title }} in the bundle",
       "total": "Total",
-      "add_selected": "Add selected to cart ({{ count }})"
+      "add_selected": "Add selected to cart ({{ count }})",
+      "eyebrow": "PAIRED FORMULATIONS"
     },
     "pickup": {
       "available_at": "Pickup available at {{ location }}",
@@ -143,7 +147,8 @@
         "one": "{{ count }} product",
         "other": "{{ count }} products"
       },
-      "index_code": "ARCHIVE"
+      "index_code": "ARCHIVE",
+      "catalogue_label": "COMPLETE CATALOGUE"
     },
     "sorting": {
       "label": "Sort by"
@@ -186,7 +191,8 @@
     "newsletter_success": "Thanks! We'll let you know as soon as we open.",
     "enter_using_password": "Enter using password",
     "password_label": "Password",
-    "enter": "Enter store"
+    "enter": "Enter store",
+    "archive_label": "PRIVATE ARCHIVE"
   },
   "gift_card": {
     "title": "Gift card",
@@ -228,7 +234,12 @@
       "taxes_included_shipping_at_checkout": "Tax included. Shipping calculated at checkout.",
       "discounts": "Discounts applied",
       "eco_packaging_label": "Minimal eco-refill packaging",
-      "eco_packaging_note": "Ship without outer gift sleeves where available."
+      "eco_packaging_note": "Ship without outer gift sleeves where available.",
+      "index_code": "CART DOSSIER",
+      "items_count": {
+        "one": "{{ count }} formula",
+        "other": "{{ count }} formulas"
+      }
     },
     "free_shipping": {
       "remaining": "You are {{ amount }} away from free shipping.",
@@ -269,7 +280,9 @@
       "type_article": "Article",
       "error": "Suggestions are unavailable right now. Press Enter to search."
     },
-    "popular": "Popular searches"
+    "popular": "Popular searches",
+    "index_code": "ARCHIVE",
+    "archive_label": "FORMULATION SEARCH"
   },
   "customers": {
     "login": {
@@ -372,7 +385,9 @@
       "read_more": "Read more",
       "no_articles": "No articles have been published yet.",
       "filter_by_tag": "Filter articles by tag",
-      "all_tags": "All"
+      "all_tags": "All",
+      "index_code": "MONOGRAPH",
+      "archive_label": "EDITORIAL ARCHIVE"
     },
     "article": {
       "back_to_blog": "Back to {{ title }}",
@@ -427,7 +442,8 @@
       "drag_hint": "DRAG SLIDER"
     },
     "shoppable_image": {
-      "view_product": "View {{ title }}"
+      "view_product": "View {{ title }}",
+      "eyebrow": "SHOPPABLE LOOKBOOK"
     },
     "testimonials": {
       "region_label": "Customer testimonials",

@@ -1,14 +1,21 @@
 {%- paginate collections by section.settings.collections_per_page -%}
   <section class="collection-list page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}">
     <header class="collection-list__header">
-      <h1 class="collection-list__title">{{ 'collections.list.title' | t }}</h1>
+      <p class="monograph-index collection-list__index">
+      <span class="monograph-index__num">{{ 'collections.general.index_code' | t }}</span>
+      <span class="monograph-index__sep" aria-hidden="true">/</span>
+      <span>{{ 'collections.general.catalogue_label' | t }}</span>
+    </p>
+    <h1 class="collection-list__title">{{ 'collections.list.title' | t }}</h1>
     </header>
     {%- if collections.size > 0 -%}
-      <ul class="collection-grid" role="list">
+      <ul class="collection-grid" role="list" data-stagger>
         {%- for collection in collections -%}
-          <li class="collection-grid__item">
+          <li class="collection-grid__item" data-stagger-item>
             <article class="collection-card">
-              <div class="collection-card__media">
+              <div class="collection-card__media" data-curtain>
+              <span class="card-corners" aria-hidden="true"></span>
+              <span class="collection-card__index mono" aria-hidden="true">0{{ forloop.index }}</span>
                 {%- if collection.featured_image -%}
                   {{
                     collection.featured_image

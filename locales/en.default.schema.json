@@ -218,6 +218,9 @@
         "card_swatch_colors": {
           "label": "Custom swatch colors",
           "info": "One per line, \"Option value: #HEX\" (e.g. Rose: #C48B7B). Values without a color use the variant image."
+        },
+        "enable_quick_view": {
+          "label": "Enable specimen Quick View modal"
         }
       }
     }
@@ -335,6 +338,9 @@
         "show_follow_on_shop": {
           "label": "Show Follow on Shop",
           "info": "Needs Follow on Shop to be set up in your store. The button keeps Shopify's colors."
+        },
+        "show_large_wordmark": {
+          "label": "Show monumental store wordmark"
         }
       },
       "blocks": {

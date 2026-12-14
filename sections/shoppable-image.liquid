@@ -4,6 +4,7 @@
     aria-labelledby="Shoppable-{{ section.id }}"
   {% endif %}
 >
+  <p class="monograph-index shoppable__index"><span class="monograph-index__num">SPECIMEN</span><span class="monograph-index__sep" aria-hidden="true">/</span><span>{{ 'sections.shoppable_image.eyebrow' | t }}</span></p>
   {%- if section.settings.heading != blank -%}
     <h2 class="shoppable__heading" id="Shoppable-{{ section.id }}">
       {{- section.settings.heading | escape -}}
@@ -11,7 +12,7 @@
   {%- endif -%}
 
   <div class="shoppable__media">
-    <div class="shoppable__image-wrapper">
+    <div class="shoppable__image-wrapper" data-curtain>
       {%- if section.settings.image != blank -%}
         {{
           section.settings.image

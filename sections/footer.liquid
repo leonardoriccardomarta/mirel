@@ -131,6 +131,12 @@
       {%- endif -%}
     </div>
 
+    {%- if section.settings.show_large_wordmark -%}
+      <div class="footer__wordmark-wrap" aria-hidden="true">
+        <p class="footer__wordmark">{{ shop.name | escape }}</p>
+      </div>
+    {%- endif -%}
+
     <div class="footer__bottom">
       <div class="footer__legal">
         <p class="footer__copyright">
@@ -306,6 +312,12 @@
       "id": "color_scheme",
       "label": "t:shared.color_scheme.label",
       "default": "scheme-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_large_wordmark",
+      "label": "t:sections.footer.settings.show_large_wordmark.label",
+      "default": true
     },
     {
       "type": "checkbox",

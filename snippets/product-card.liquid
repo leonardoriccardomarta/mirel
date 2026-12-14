@@ -357,6 +357,17 @@
         </span>
       </div>
     {%- endif -%}
+    {%- if settings.enable_quick_view != false -%}
+      <button
+        class="product-card__quick-view"
+        type="button"
+        data-quick-view-url="{{ product.url }}"
+        aria-label="{{ 'products.product.quick_view_aria' | t: title: product.title | escape }}"
+      >
+        {% render 'icon', name: 'eye' %}
+        <span class="product-card__quick-view-label mono">{{ 'products.product.quick_view' | t }}</span>
+      </button>
+    {%- endif -%}
   </div>
 
   <div class="product-card__info">
