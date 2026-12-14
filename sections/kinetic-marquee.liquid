@@ -1,0 +1,134 @@
+{%- comment -%}
+  Kinetic Monograph Ribbon — full-bleed dual-track architectural ticker pairing oversized italic serif
+  editorial phrases with micro-bordered clinical monospace stamps and optional inline specimen thumbnails.
+  Pauses cleanly on hover and collapses to a calm static strip under prefers-reduced-motion.
+{%- endcomment -%}
+
+{%- assign items = section.blocks | where: 'type', 'item' -%}
+
+<section
+  class="kinetic-marquee {% render 'color-scheme', scheme: section.settings.color_scheme, band: false %}"
+  style="--marquee-speed: {{ section.settings.speed | default: 34 }}s;"
+  aria-label="{{ section.settings.aria_label | default: 'Formulation highlights' | escape }}"
+>
+  {%- if items.size > 0 -%}
+    <div class="kinetic-marquee__viewport">
+      <div class="kinetic-marquee__track">
+        {%- for repeat in (1..3) -%}
+          <div class="kinetic-marquee__group"{% if repeat > 1 %} aria-hidden="true"{% endif %}>
+            {%- for block in items -%}
+              <div class="kinetic-marquee__item" {% if repeat == 1 %}{{ block.shopify_attributes }}{% endif %}>
+                {%- if block.settings.image != blank -%}
+                  <span class="kinetic-marquee__thumb">
+                    {{
+                      block.settings.image
+                      | image_url: width: 160
+                      | image_tag:
+                        loading: 'lazy',
+                        sizes: '52px',
+                        widths: '64, 128',
+                        alt: '',
+                        class: 'kinetic-marquee__thumb-img'
+                    }}
+                  </span>
+                {%- endif -%}
+                {%- if block.settings.stamp != blank -%}
+                  <span class="monograph-stamp monograph-stamp--note">{{ block.settings.stamp | escape }}</span>
+                {%- endif -%}
+                {%- if block.settings.text != blank -%}
+                  <span class="kinetic-marquee__word">{{ block.settings.text | escape }}</span>
+                {%- endif -%}
+                <span class="kinetic-marquee__dot" aria-hidden="true">&diams;</span>
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- if section.settings.secondary_ticker != blank -%}
+    <div class="kinetic-marquee__subbar">
+      <div class="kinetic-marquee__subtrack">
+        {%- for repeat in (1..4) -%}
+          <span class="kinetic-marquee__subitem mono"{% if repeat > 1 %} aria-hidden="true"{% endif %}>
+            {{- section.settings.secondary_ticker | escape -}}
+          </span>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.kinetic-marquee.name",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-4"
+    },
+    {
+      "type": "text",
+      "id": "aria_label",
+      "label": "t:sections.kinetic-marquee.settings.aria_label.label",
+      "default": "Formulation specifications"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "t:sections.kinetic-marquee.settings.speed.label",
+      "min": 16,
+      "max": 60,
+      "step": 2,
+      "unit": "s",
+      "default": 34
+    },
+    {
+      "type": "text",
+      "id": "secondary_ticker",
+      "label": "t:sections.kinetic-marquee.settings.secondary_ticker.label",
+      "default": "BATCH CALIBRATED · 01 PREP → 02 TREAT → 03 HYDRATE → 04 PROTECT · FULL INCI DISCLOSURE · FRAGRANCE FREE · "
+    }
+  ],
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "item",
+      "name": "t:sections.kinetic-marquee.blocks.item.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "stamp",
+          "label": "t:sections.kinetic-marquee.blocks.item.settings.stamp.label",
+          "default": "PH 5.2"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:sections.kinetic-marquee.blocks.item.settings.text.label",
+          "default": "Molecular Precision"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.kinetic-marquee.blocks.item.settings.image.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.kinetic-marquee.presets.name",
+      "blocks": [
+        { "type": "item", "settings": { "stamp": "PH 4.2", "text": "Gluconolactone PHA 5%" } },
+        { "type": "item", "settings": { "stamp": "PH 5.5", "text": "Niacinamide 10% + Zinc" } },
+        { "type": "item", "settings": { "stamp": "PH 5.3", "text": "Multi-Weight Hyaluronic" } },
+        { "type": "item", "settings": { "stamp": "PH 5.4", "text": "Ceramide NP Lipid Seal" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

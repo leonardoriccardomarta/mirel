@@ -490,6 +490,15 @@
         },
         "spec_3_value": {
           "label": "Specification 3 value"
+        },
+        "heading_italic": {
+          "label": "Italic editorial headline line"
+        },
+        "show_seal": {
+          "label": "Show rotating monograph SVG seal"
+        },
+        "seal_text": {
+          "label": "Monograph seal ring text"
         }
       },
       "presets": {
@@ -1812,6 +1821,96 @@
       },
       "presets": {
         "name": "Formulation matrix"
+      }
+    },
+    "kinetic-marquee": {
+      "name": "Kinetic monograph marquee",
+      "settings": {
+        "aria_label": {
+          "label": "Accessible region label"
+        },
+        "speed": {
+          "label": "Scroll cycle duration"
+        },
+        "secondary_ticker": {
+          "label": "Secondary reverse ticker text"
+        }
+      },
+      "blocks": {
+        "item": {
+          "name": "Marquee phrase",
+          "settings": {
+            "stamp": {
+              "label": "Monospace stamp"
+            },
+            "text": {
+              "label": "Editorial serif text"
+            },
+            "image": {
+              "label": "Optional inline specimen thumbnail"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Kinetic monograph marquee"
+      }
+    },
+    "sticky-monograph": {
+      "name": "Sticky monograph chapters",
+      "settings": {
+        "index_code": {
+          "label": "Serial index code"
+        },
+        "eyebrow": {
+          "label": "Eyebrow"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "subheading": {
+          "label": "Subheading"
+        }
+      },
+      "blocks": {
+        "chapter": {
+          "name": "Monograph chapter",
+          "settings": {
+            "image": {
+              "label": "Chapter specimen image"
+            },
+            "stamp": {
+              "label": "Clinical stamp"
+            },
+            "kicker": {
+              "label": "Chapter kicker"
+            },
+            "title": {
+              "label": "Heading"
+            },
+            "text": {
+              "label": "Editorial copy"
+            },
+            "metric_1_label": {
+              "label": "Metric 1 label"
+            },
+            "metric_1_value": {
+              "label": "Metric 1 value"
+            },
+            "metric_2_label": {
+              "label": "Metric 2 label"
+            },
+            "metric_2_value": {
+              "label": "Metric 2 value"
+            },
+            "product": {
+              "label": "Optional linked product"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Sticky monograph chapters"
       }
     }
   },

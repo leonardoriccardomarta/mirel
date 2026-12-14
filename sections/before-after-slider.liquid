@@ -43,7 +43,7 @@
 <section class="before-after page-width {% render 'color-scheme', scheme: section.settings.color_scheme %}">
   <div class="before-after__split{% unless has_dossier %} before-after__split--full{% endunless %}">
     {%- if has_dossier -%}
-      <div class="before-after__dossier">
+      <div class="before-after__dossier" data-kinetic>
         {%- if section.settings.index_code != blank or section.settings.eyebrow != blank -%}
           <p class="monograph-index">
             {%- if section.settings.index_code != blank -%}
@@ -98,10 +98,10 @@
     <div class="before-after__specimen">
       <div class="before-after__specimen-bar">
         <span class="mono">{{ before_label | escape }}</span>
-        <span class="mono before-after__specimen-hint">{{ 'sections.before_after.drag_hint' | t }}</span>
+        <span class="mono before-after__specimen-hint">{{ 'sections.before_after.drag_hint' | t }} &middot; <span data-before-after-pct>50%</span></span>
         <span class="mono">{{ after_label | escape }}</span>
       </div>
-      <div class="before-after__frame" data-before-after style="--position: 50%;">
+      <div class="before-after__frame" data-before-after style="--position: 50;">
         <div class="before-after__layer before-after__layer--after">
           {%- if after_image != blank -%}
             {{

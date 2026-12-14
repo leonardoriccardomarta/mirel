@@ -8,13 +8,15 @@
     <h2 class="section-heading" id="CollectionList-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
   {%- endif -%}
 
-  <ul class="collection-grid" role="list">
+  <ul class="collection-grid" role="list" data-stagger>
     {%- for block in section.blocks -%}
       {%- if block.type == 'collection' -%}
         {%- assign picked = block.settings.collection -%}
-        <li class="collection-grid__item" {{ block.shopify_attributes }}>
+        <li class="collection-grid__item" data-stagger-item {{ block.shopify_attributes }}>
           <article class="collection-card">
-            <div class="collection-card__media">
+            <div class="collection-card__media" data-curtain>
+              <span class="card-corners" aria-hidden="true"></span>
+              <span class="collection-card__index mono" aria-hidden="true">0{{ forloop.index }}</span>
               {%- if picked.featured_image != blank -%}
                 {{
                   picked.featured_image

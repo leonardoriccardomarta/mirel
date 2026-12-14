@@ -517,7 +517,10 @@
       "col_ph": "pH",
       "col_weight": "Weight",
       "col_action": "Price / Action",
-      "inspect_formula": "Inspect"
+      "inspect_formula": "Inspect",
+      "toggle_dossier": "Toggle formula dossier",
+      "detail_focus": "Skin focus",
+      "detail_cadence": "Step / Weight"
     }
   },
   "localization": {

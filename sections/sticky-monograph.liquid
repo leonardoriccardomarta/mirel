@@ -1,0 +1,352 @@
+{%- comment -%}
+  Sticky Editorial Formulation Chapters — flagship split-screen scroll choreography.
+  On desktop, the specimen image stage stays pinned in the viewport and crossfades with smooth scale-bloom
+  as each monograph chapter scrolls into focus. On mobile, each chapter renders cleanly paired with its image.
+{%- endcomment -%}
+
+{%- assign chapters = section.blocks | where: 'type', 'chapter' -%}
+{%- assign total_chapters = chapters.size -%}
+{%- if total_chapters < 10 -%}
+  {%- assign total_code = '0' | append: total_chapters -%}
+{%- else -%}
+  {%- assign total_code = total_chapters -%}
+{%- endif -%}
+
+<section
+  class="sticky-monograph {% render 'color-scheme', scheme: section.settings.color_scheme %}"
+  data-sticky-monograph
+>
+  <div class="page-width">
+    <div class="sticky-monograph__header" data-kinetic>
+      {%- if section.settings.index_code != blank or section.settings.eyebrow != blank -%}
+        <p class="monograph-index">
+          {%- if section.settings.index_code != blank -%}
+            <span class="monograph-index__num">{{ section.settings.index_code | escape }}</span>
+          {%- endif -%}
+          {%- if section.settings.index_code != blank and section.settings.eyebrow != blank -%}
+            <span class="monograph-index__sep" aria-hidden="true">/</span>
+          {%- endif -%}
+          {%- if section.settings.eyebrow != blank -%}
+            <span>{{ section.settings.eyebrow | escape }}</span>
+          {%- endif -%}
+        </p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="sticky-monograph__title">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="sticky-monograph__subheading">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if total_chapters > 0 -%}
+      <div class="sticky-monograph__split">
+        <div class="sticky-monograph__stage-col">
+          <div class="sticky-monograph__stage">
+            <div class="sticky-monograph__stage-hud">
+              <span class="sticky-monograph__counter mono">
+                <span data-monograph-current>01</span>
+                <span class="monograph-index__sep" aria-hidden="true">/</span>
+                <span>{{ total_code }}</span>
+              </span>
+              <span class="sticky-monograph__hud-caption mono" data-monograph-caption>
+                {{- chapters.first.settings.kicker | default: chapters.first.settings.title | escape -}}
+              </span>
+            </div>
+
+            <div class="sticky-monograph__slides">
+              {%- for block in chapters -%}
+                {%- liquid
+                  assign slide_img = block.settings.image
+                  if slide_img == blank and block.settings.product != blank and block.settings.product.featured_image != blank
+                    assign slide_img = block.settings.product.featured_image
+                  endif
+                  assign ph_idx = forloop.index | modulo: 2 | plus: 1
+                -%}
+                <div
+                  class="sticky-monograph__slide{% if forloop.first %} is-active{% endif %}"
+                  data-monograph-slide="{{ forloop.index0 }}"
+                >
+                  {%- if slide_img != blank -%}
+                    {{
+                      slide_img
+                      | image_url: width: 1600
+                      | image_tag:
+                        loading: 'lazy',
+                        sizes: '(min-width: 990px) 46vw, 100vw',
+                        widths: '600, 900, 1200, 1600',
+                        alt: block.settings.title,
+                        class: 'sticky-monograph__img'
+                    }}
+                  {%- else -%}
+                    {%- if ph_idx == 1 -%}
+                      {{ 'lifestyle-1' | placeholder_svg_tag: 'sticky-monograph__img placeholder' }}
+                    {%- else -%}
+                      {{ 'lifestyle-2' | placeholder_svg_tag: 'sticky-monograph__img placeholder' }}
+                    {%- endif -%}
+                  {%- endif -%}
+                </div>
+              {%- endfor -%}
+            </div>
+
+            <div class="sticky-monograph__rail" aria-hidden="true">
+              <span class="sticky-monograph__rail-fill" data-monograph-progress style="--chapter-progress: 0.33;"></span>
+            </div>
+          </div>
+        </div>
+
+        <ol class="sticky-monograph__chapters" role="list">
+          {%- for block in chapters -%}
+            {%- liquid
+              assign ch_num = forloop.index
+              if ch_num < 10
+                assign ch_code = '0' | append: ch_num
+              else
+                assign ch_code = ch_num
+              endif
+              assign ch_prod = block.settings.product
+              assign ch_var = ch_prod.selected_or_first_available_variant
+              assign ch_img = block.settings.image
+              if ch_img == blank and ch_prod != blank and ch_prod.featured_image != blank
+                assign ch_img = ch_prod.featured_image
+              endif
+            -%}
+            <li
+              class="monograph-chapter{% if forloop.first %} is-active{% endif %}"
+              data-monograph-chapter="{{ forloop.index0 }}"
+              data-chapter-caption="{{ block.settings.kicker | default: block.settings.title | escape }}"
+              {{ block.shopify_attributes }}
+            >
+              <div class="monograph-chapter__mobile-media" data-curtain>
+                {%- if ch_img != blank -%}
+                  {{
+                    ch_img
+                    | image_url: width: 1000
+                    | image_tag:
+                      loading: 'lazy',
+                      sizes: '100vw',
+                      widths: '400, 700, 1000',
+                      alt: block.settings.title,
+                      class: 'monograph-chapter__mobile-img'
+                  }}
+                {%- else -%}
+                  {{ 'lifestyle-1' | placeholder_svg_tag: 'monograph-chapter__mobile-img placeholder' }}
+                {%- endif -%}
+              </div>
+
+              <div class="monograph-chapter__top">
+                <span class="monograph-stamp monograph-stamp--accent">CHAPTER {{ ch_code }}</span>
+                {%- if block.settings.stamp != blank -%}
+                  <span class="monograph-stamp monograph-stamp--note">{{ block.settings.stamp | escape }}</span>
+                {%- endif -%}
+              </div>
+
+              {%- if block.settings.kicker != blank -%}
+                <p class="monograph-chapter__kicker mono">{{ block.settings.kicker | escape }}</p>
+              {%- endif -%}
+
+              {%- if block.settings.title != blank -%}
+                <h3 class="monograph-chapter__heading">{{ block.settings.title | escape }}</h3>
+              {%- endif -%}
+
+              {%- if block.settings.text != blank -%}
+                <p class="monograph-chapter__text">{{ block.settings.text | escape }}</p>
+              {%- endif -%}
+
+              {%- if block.settings.metric_1_value != blank or block.settings.metric_2_value != blank -%}
+                <dl class="monograph-chapter__metrics">
+                  {%- if block.settings.metric_1_value != blank -%}
+                    <div class="monograph-chapter__metric">
+                      <dt class="monograph-chapter__metric-label mono">{{ block.settings.metric_1_label | escape }}</dt>
+                      <dd class="monograph-chapter__metric-value">{{ block.settings.metric_1_value | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+                  {%- if block.settings.metric_2_value != blank -%}
+                    <div class="monograph-chapter__metric">
+                      <dt class="monograph-chapter__metric-label mono">{{ block.settings.metric_2_label | escape }}</dt>
+                      <dd class="monograph-chapter__metric-value">{{ block.settings.metric_2_value | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+                </dl>
+              {%- endif -%}
+
+              {%- if ch_prod != blank -%}
+                <div class="monograph-chapter__product">
+                  <div class="monograph-chapter__product-info">
+                    <a class="monograph-chapter__product-title" href="{{ ch_prod.url }}">{{ ch_prod.title | escape }}</a>
+                    {% render 'price', product: ch_prod %}
+                  </div>
+                  {%- if ch_prod.available and ch_prod.variants.size == 1 and ch_prod.requires_selling_plan == false -%}
+                    <button
+                      class="button button--small button--primary"
+                      type="button"
+                      data-quick-add
+                      data-variant-id="{{ ch_var.id }}"
+                    >
+                      <span class="button__label">+ {{ 'products.product.quick_add_short' | t }}</span>
+                    </button>
+                  {%- else -%}
+                    <a class="button button--small button--secondary" href="{{ ch_prod.url }}">
+                      {{- 'sections.formulation_matrix.inspect_formula' | t -}}
+                    </a>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ol>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.sticky-monograph.name",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:shared.color_scheme.label",
+      "default": "scheme-3"
+    },
+    {
+      "type": "text",
+      "id": "index_code",
+      "label": "t:sections.sticky-monograph.settings.index_code.label",
+      "default": "03"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.sticky-monograph.settings.eyebrow.label",
+      "default": "THE CLINICAL METHOD"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.sticky-monograph.settings.heading.label",
+      "default": "Three disciplines behind every bottle"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "t:sections.sticky-monograph.settings.subheading.label",
+      "default": "Scroll through our formulation principles — from active concentration and pH balance to breathable lipid sealing."
+    }
+  ],
+  "max_blocks": 5,
+  "blocks": [
+    {
+      "type": "chapter",
+      "name": "t:sections.sticky-monograph.blocks.chapter.name",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.sticky-monograph.blocks.chapter.settings.image.label"
+        },
+        {
+          "type": "text",
+          "id": "stamp",
+          "label": "t:sections.sticky-monograph.blocks.chapter.settings.stamp.label",
+          "default": "PH 4.8 – 5.5"
+        },
+        {
+          "type": "text",
+          "id": "kicker",
+          "label": "t:sections.sticky-monograph.blocks.chapter.settings.kicker.label",
+          "default": "DISCIPLINE 01 · MOLECULAR PURITY"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.sticky-monograph.blocks.chapter.settings.title.label",
+          "default": "Every ingredient earns its place"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:sections.sticky-monograph.blocks.chapter.settings.text.label",
+          "default": "We eliminate filler silicones, synthetic fragrance, and redundant botanicals so concentrated actives perform in calm, transparent ratios."
+        },
+        {
+          "type": "text",
+          "id": "metric_1_label",
+          "label": "t:sections.sticky-monograph.blocks.chapter.settings.metric_1_label.label",
+          "default": "Average INCI count"
+        },
+        {
+          "type": "text",
+          "id": "metric_1_value",
+          "label": "t:sections.sticky-monograph.blocks.chapter.settings.metric_1_value.label",
+          "default": "12 – 18 disclosed ingredients"
+        },
+        {
+          "type": "text",
+          "id": "metric_2_label",
+          "label": "t:sections.sticky-monograph.blocks.chapter.settings.metric_2_label.label",
+          "default": "Essential oils"
+        },
+        {
+          "type": "text",
+          "id": "metric_2_value",
+          "label": "t:sections.sticky-monograph.blocks.chapter.settings.metric_2_value.label",
+          "default": "0% fragrance-free standard"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:sections.sticky-monograph.blocks.chapter.settings.product.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.sticky-monograph.presets.name",
+      "blocks": [
+        {
+          "type": "chapter",
+          "settings": {
+            "stamp": "INCI TRANSPARENT",
+            "kicker": "DISCIPLINE 01 · MOLECULAR PURITY",
+            "title": "Every ingredient earns its place",
+            "text": "Short, deliberate ingredient architectures free from unnecessary fragrance so daily layering stays calm and predictable.",
+            "metric_1_label": "Average INCI length",
+            "metric_1_value": "12 – 18 disclosed compounds",
+            "metric_2_label": "Formulation note",
+            "metric_2_value": "Fragrance-free & vegan"
+          }
+        },
+        {
+          "type": "chapter",
+          "settings": {
+            "stamp": "PH 4.2 – 5.5",
+            "kicker": "DISCIPLINE 02 · PH CALIBRATION",
+            "title": "Tuned to skin-friendly acidity",
+            "text": "Each cleanser, toner, and serum is documented with its exact pH range so exfoliating acids and balancing vitamins layer harmoniously.",
+            "metric_1_label": "Exfoliating window",
+            "metric_1_value": "pH 4.0 – 4.5 (PHA)",
+            "metric_2_label": "Daily barrier window",
+            "metric_2_value": "pH 5.2 – 5.5 (Serums & Creams)"
+          }
+        },
+        {
+          "type": "chapter",
+          "settings": {
+            "stamp": "WEIGHT 01 → 04",
+            "kicker": "DISCIPLINE 03 · TEXTURE ARCHITECTURE",
+            "title": "Engineered from water to lipid",
+            "text": "Emulsions are graded by viscosity weight so aqueous humectants absorb first and ceramide creams lock in comfort without pilling.",
+            "metric_1_label": "Layering order",
+            "metric_1_value": "Ascending density (Light → Rich)",
+            "metric_2_label": "Daytime finish",
+            "metric_2_value": "Breathable satin dry-down"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

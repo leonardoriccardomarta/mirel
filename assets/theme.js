@@ -708,6 +708,7 @@
       RecipientForm.restore(section, recipient);
       SellingPlans.restore(section, sellingPlan);
       StickyAtc.init();
+    KineticChoreography.scan(event.target || document);
       // The "frequently bought together" total includes the current variant's price.
       Recommendations.refresh();
     };
@@ -1448,10 +1449,13 @@
 
     const setPosition = (slider, percent) => {
       const value = Math.min(100, Math.max(0, percent));
+      const rounded = Math.round(value);
       slider.style.setProperty('--position', String(value));
-      slider
-        .querySelector('[data-before-after-handle]')
-        .setAttribute('aria-valuenow', String(Math.round(value)));
+      const handle = slider.querySelector('[data-before-after-handle]');
+      if (handle) handle.setAttribute('aria-valuenow', String(rounded));
+      const section = slider.closest('.before-after');
+      const readout = section ? section.querySelector('[data-before-after-pct]') : null;
+      if (readout) readout.textContent = `${rounded}%`;
     };
 
     const moveTo = (slider, clientX) => {
@@ -2674,9 +2678,17 @@
         return (Number(a.dataset.index) || 0) - (Number(b.dataset.index) || 0);
       });
 
+      let visibleIdx = 0;
       rows.forEach((row) => {
         const visible = filter === 'all' || row.dataset.weight === filter;
         row.hidden = !visible;
+        if (visible) {
+          row.style.setProperty('--stagger-i', String(visibleIdx));
+          visibleIdx += 1;
+          row.classList.remove('is-matrix-flash');
+          void row.offsetWidth;
+          row.classList.add('is-matrix-flash');
+        }
         body.appendChild(row);
       });
     };
@@ -2789,6 +2801,231 @@
     return { init };
   })();
 
+
+  /* ------------------------------------------------------------------ Header Glass & Reading Progress */
+  const HeaderScroll = (() => {
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY || window.pageYOffset || 0;
+      const header = document.querySelector('[data-header]');
+      if (header) {
+        header.classList.toggle('is-scrolled', y > 24);
+      }
+      const bar = document.querySelector('[data-scroll-progress]');
+      if (bar) {
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const p = Math.min(1, Math.max(0, y / max));
+        bar.style.setProperty('--scroll-progress', p.toFixed(4));
+      }
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    };
+
+    const init = () => {
+      update();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+    };
+
+    return { init, update };
+  })();
+
+  /* ------------------------------------------------------------------ Curtain & Staggered Kinetic Reveals */
+  const KineticChoreography = (() => {
+    let observer = null;
+    const isReduced = () =>
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+      Boolean(window.Shopify && window.Shopify.designMode);
+
+    const revealElement = (el) => {
+      el.classList.add('is-in-view');
+      const children = el.querySelectorAll('[data-stagger-item]');
+      children.forEach((child, index) => {
+        child.style.setProperty('--stagger-i', String(Math.min(index, 12)));
+        child.classList.add('is-in-view');
+      });
+    };
+
+    const scan = (root = document) => {
+      const targets = [
+        ...root.querySelectorAll('[data-curtain]:not(.is-in-view), [data-stagger]:not(.is-in-view), [data-kinetic]:not(.is-in-view)')
+      ];
+      if (!targets.length) return;
+      if (isReduced() || !('IntersectionObserver' in window)) {
+        targets.forEach(revealElement);
+        return;
+      }
+      if (!observer) {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              revealElement(entry.target);
+              observer.unobserve(entry.target);
+            });
+          },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.08 }
+        );
+      }
+      targets.forEach((el) => observer.observe(el));
+    };
+
+    const init = () => {
+      // Trigger hero load-in immediately on next animation frame
+      window.requestAnimationFrame(() => {
+        document.querySelectorAll('[data-hero-animate]').forEach((el) => el.classList.add('is-loaded'));
+      });
+      scan(document);
+    };
+
+    return { init, scan };
+  })();
+
+  /* ------------------------------------------------------------------ GPU Scroll Parallax Engine */
+  const ParallaxEngine = (() => {
+    let rafId = 0;
+
+    const tick = () => {
+      rafId = 0;
+      if (window.innerWidth < 750) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const vh = window.innerHeight || 800;
+      document.querySelectorAll('[data-parallax]').forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < -120 || rect.top > vh + 120) return;
+        const speed = parseFloat(el.dataset.parallax) || 24;
+        const progress = ((rect.top + rect.height * 0.5) / vh) - 0.5;
+        const offset = Math.max(-speed, Math.min(speed, progress * speed * -1.4));
+        el.style.setProperty('--parallax-y', `${offset.toFixed(1)}px`);
+      });
+    };
+
+    const schedule = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const init = () => {
+      tick();
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule, { passive: true });
+    };
+
+    return { init };
+  })();
+
+  /* ------------------------------------------------------------------ Sticky Monograph Chapters */
+  const StickyMonograph = (() => {
+    const activate = (section, index) => {
+      const chapters = [...section.querySelectorAll('[data-monograph-chapter]')];
+      const slides = [...section.querySelectorAll('[data-monograph-slide]')];
+      const total = chapters.length || 1;
+      chapters.forEach((ch, i) => ch.classList.toggle('is-active', i === index));
+      slides.forEach((sl, i) => sl.classList.toggle('is-active', i === index));
+      const numEl = section.querySelector('[data-monograph-current]');
+      if (numEl) numEl.textContent = index + 1 < 10 ? `0${index + 1}` : String(index + 1);
+      const captionEl = section.querySelector('[data-monograph-caption]');
+      const activeChapter = chapters[index];
+      if (captionEl && activeChapter && activeChapter.dataset.chapterCaption) {
+        captionEl.textContent = activeChapter.dataset.chapterCaption;
+      }
+      const fill = section.querySelector('[data-monograph-progress]');
+      if (fill) {
+        fill.style.setProperty('--chapter-progress', String((index + 1) / total));
+      }
+    };
+
+    const initSection = (section) => {
+      const chapters = [...section.querySelectorAll('[data-monograph-chapter]')];
+      if (!chapters.length) return;
+      activate(section, 0);
+
+      chapters.forEach((ch, idx) => {
+        ch.addEventListener('click', () => activate(section, idx));
+      });
+
+      if (!('IntersectionObserver' in window)) return;
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const idx = chapters.indexOf(entry.target);
+            if (idx !== -1) activate(section, idx);
+          });
+        },
+        { rootMargin: '-32% 0px -42% 0px', threshold: 0.05 }
+      );
+      chapters.forEach((ch) => io.observe(ch));
+    };
+
+    const init = () => {
+      document.querySelectorAll('[data-sticky-monograph]').forEach(initSection);
+    };
+
+    return { init };
+  })();
+
+  /* ------------------------------------------------------------------ Before/After Auto-Peek Cue */
+  const BeforeAfterPeek = (() => {
+    const init = () => {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (window.Shopify && window.Shopify.designMode) return;
+      if (!('IntersectionObserver' in window)) return;
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const slider = entry.target;
+            io.unobserve(slider);
+            if (slider.dataset.peeked) return;
+            slider.dataset.peeked = '1';
+            const section = slider.closest('.before-after');
+            const readout = section ? section.querySelector('[data-before-after-pct]') : null;
+            const set = (v) => {
+              slider.style.setProperty('--position', String(v));
+              if (readout) readout.textContent = `${Math.round(v)}%`;
+            };
+            slider.classList.add('is-peeking');
+            window.setTimeout(() => set(62), 250);
+            window.setTimeout(() => set(40), 780);
+            window.setTimeout(() => {
+              set(50);
+              window.setTimeout(() => slider.classList.remove('is-peeking'), 450);
+            }, 1280);
+          });
+        },
+        { threshold: 0.45 }
+      );
+      document.querySelectorAll('[data-before-after]').forEach((el) => io.observe(el));
+    };
+    return { init };
+  })();
+
+  /* ------------------------------------------------------------------ Matrix Inline Dossier Expand */
+  const MatrixDossier = (() => {
+    const init = () => {
+      document.addEventListener('click', (event) => {
+        const toggle = event.target.closest('[data-matrix-expand]');
+        if (!toggle) return;
+        const row = toggle.closest('[data-matrix-row]');
+        const panel = row?.querySelector('[data-matrix-detail]');
+        if (!panel) return;
+        const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!isOpen));
+        row.classList.toggle('is-expanded', !isOpen);
+        panel.hidden = isOpen;
+      });
+    };
+    return { init };
+  })();
+
   /* ------------------------------------------------------------------ Boot */
   const boot = () => {
     Panels.init();
@@ -2821,6 +3058,12 @@
     FormulationMatrix.init();
     CollectionViewSwitcher.init();
     StickyVariantSync.init();
+    HeaderScroll.init();
+    KineticChoreography.init();
+    ParallaxEngine.init();
+    StickyMonograph.init();
+    BeforeAfterPeek.init();
+    MatrixDossier.init();
     FreeShipping.update();
   };
 

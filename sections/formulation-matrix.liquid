@@ -75,7 +75,7 @@
         <span>{{ 'sections.formulation_matrix.col_action' | t }}</span>
       </div>
 
-      <ul class="matrix-table__body" role="list" data-matrix-body>
+      <ul class="matrix-table__body" role="list" data-matrix-body data-stagger>
         {%- for block in rows -%}
           {%- liquid
             assign prod = block.settings.product
@@ -112,8 +112,16 @@
               endif
             endif
             assign ph_num = ph_val | remove: 'pH' | remove: 'PH' | strip | split: '-' | first | split: '–' | first | strip | plus: 0.0
+            assign ph_pct = 50
             if ph_num == 0
               assign ph_num = 99
+            else
+              assign ph_pct = ph_num | minus: 3.0 | times: 20.0 | round
+              if ph_pct < 6
+                assign ph_pct = 6
+              elsif ph_pct > 94
+                assign ph_pct = 94
+              endif
             endif
 
             assign weight_key = block.settings.weight | default: 'light'
@@ -138,6 +146,7 @@
           <li
             class="matrix-row"
             data-matrix-row
+            data-stagger-item
             data-index="{{ forloop.index }}"
             data-weight="{{ weight_key }}"
             data-weight-rank="{{ weight_rank }}"
@@ -192,9 +201,14 @@
               <span class="matrix-row__active">{{ active_val | default: '—' | escape }}</span>
             </div>
 
-            <div class="matrix-row__cell" data-col-label="{{ 'sections.formulation_matrix.col_ph' | t }}">
+            <div class="matrix-row__cell matrix-row__cell--ph" data-col-label="{{ 'sections.formulation_matrix.col_ph' | t }}">
               {%- if ph_val != blank -%}
-                <span class="monograph-stamp monograph-stamp--note">pH {{ ph_val | remove: 'pH' | remove: 'PH' | strip | escape }}</span>
+                <div class="matrix-ph">
+                  <span class="monograph-stamp monograph-stamp--note">pH {{ ph_val | remove: 'pH' | remove: 'PH' | strip | escape }}</span>
+                  <span class="matrix-ph__scale" aria-hidden="true">
+                    <span class="matrix-ph__dot" style="left: {{ ph_pct }}%;"></span>
+                  </span>
+                </div>
               {%- else -%}
                 <span class="mono matrix-row__empty">—</span>
               {%- endif -%}
@@ -233,6 +247,32 @@
                   {{- 'sections.formulation_matrix.inspect_formula' | t -}}
                 </a>
               {%- endif -%}
+              <button
+                class="matrix-row__expand"
+                type="button"
+                aria-expanded="false"
+                aria-controls="MatrixDetail-{{ section.id }}-{{ forloop.index }}"
+                data-matrix-expand
+              >
+                <span class="visually-hidden">{{ 'sections.formulation_matrix.toggle_dossier' | t }}</span>
+                <span class="matrix-row__expand-icon mono" aria-hidden="true">+</span>
+              </button>
+            </div>
+            <div class="matrix-row__detail" id="MatrixDetail-{{ section.id }}-{{ forloop.index }}" data-matrix-detail hidden>
+              <div class="matrix-row__detail-grid">
+                <div class="matrix-row__detail-cell">
+                  <span class="matrix-row__detail-label mono">{{ 'sections.formulation_matrix.col_active' | t }}</span>
+                  <span class="matrix-row__detail-val">{{ active_val | default: '—' | escape }}</span>
+                </div>
+                <div class="matrix-row__detail-cell">
+                  <span class="matrix-row__detail-label mono">{{ 'sections.formulation_matrix.detail_focus' | t }}</span>
+                  <span class="matrix-row__detail-val">{{ block.settings.skin_goal | default: '—' | escape }}</span>
+                </div>
+                <div class="matrix-row__detail-cell">
+                  <span class="matrix-row__detail-label mono">{{ 'sections.formulation_matrix.detail_cadence' | t }}</span>
+                  <span class="matrix-row__detail-val">{{ step_tag | default: weight_label | escape }}</span>
+                </div>
+              </div>
             </div>
           </li>
         {%- endfor -%}

@@ -6,7 +6,7 @@
         "color_scheme": "scheme-1",
         "index_code": "00",
         "eyebrow": "CLINICAL MANIFESTO",
-        "heading": "A radical method for formulation-led skincare",
+        "heading": "A radical method for",
         "text": "Precision-calibrated cosmetic formulas documented by active concentration, pH balance, and layering weight.",
         "stamp_1": "VEGAN FORMULA",
         "stamp_2": "BATCH NO. 04",
@@ -23,7 +23,10 @@
         "spec_2_label": "System",
         "spec_2_value": "04-step AM / PM layering",
         "spec_3_label": "Transparency",
-        "spec_3_value": "Full INCI + compatibility notes"
+        "spec_3_value": "Full INCI + compatibility notes",
+        "heading_italic": "formulation-led skincare",
+        "show_seal": true,
+        "seal_text": "CLINICAL MONOGRAPH \u00b7 PH CALIBRATED \u00b7 FULL INCI \u00b7 "
       }
     },
     "skin_goals": {
@@ -217,7 +220,7 @@
         "layer-4"
       ],
       "settings": {
-        "color_scheme": "scheme-3",
+        "color_scheme": "scheme-1",
         "eyebrow": "LAYERING STEPS \u00b7 AM TO PM",
         "heading": "Layer from light to rich",
         "subheading": "Apply formulas in ascending texture density so every molecule settles cleanly, morning or evening.",
@@ -271,7 +274,7 @@
         "cat-3"
       ],
       "settings": {
-        "color_scheme": "scheme-1",
+        "color_scheme": "scheme-2",
         "heading": "Shop by category"
       }
     },
@@ -318,7 +321,7 @@
         "ing-3"
       ],
       "settings": {
-        "color_scheme": "scheme-2",
+        "color_scheme": "scheme-1",
         "eyebrow": "ACTIVE MONOGRAPHS",
         "heading": "Ingredients, documented in full",
         "subheading": "Every active molecule is listed with its INCI designation, functional role, and routine pairing notes."
@@ -454,12 +457,115 @@
         "exclusive": true,
         "enable_schema": true
       }
+    },
+    "marquee": {
+      "type": "kinetic-marquee",
+      "blocks": {
+        "m-1": {
+          "type": "item",
+          "settings": {
+            "stamp": "PH 4.2",
+            "text": "Gluconolactone PHA 5%"
+          }
+        },
+        "m-2": {
+          "type": "item",
+          "settings": {
+            "stamp": "PH 5.5",
+            "text": "Niacinamide 10% + Zinc"
+          }
+        },
+        "m-3": {
+          "type": "item",
+          "settings": {
+            "stamp": "PH 5.3",
+            "text": "Multi-Weight Hyaluronic"
+          }
+        },
+        "m-4": {
+          "type": "item",
+          "settings": {
+            "stamp": "PH 5.4",
+            "text": "Ceramide NP Lipid Seal"
+          }
+        }
+      },
+      "block_order": [
+        "m-1",
+        "m-2",
+        "m-3",
+        "m-4"
+      ],
+      "settings": {
+        "color_scheme": "scheme-4",
+        "aria_label": "Formulation specifications",
+        "speed": 34,
+        "secondary_ticker": "BATCH CALIBRATED \u00b7 01 PREP \u2192 02 TREAT \u2192 03 HYDRATE \u2192 04 PROTECT \u00b7 FULL INCI DISCLOSURE \u00b7 FRAGRANCE FREE \u00b7 "
+      }
+    },
+    "sticky_monograph": {
+      "type": "sticky-monograph",
+      "blocks": {
+        "ch-1": {
+          "type": "chapter",
+          "settings": {
+            "stamp": "INCI TRANSPARENT",
+            "kicker": "DISCIPLINE 01 \u00b7 MOLECULAR PURITY",
+            "title": "Every ingredient earns its place",
+            "text": "Short, deliberate ingredient architectures free from unnecessary fragrance so daily layering stays calm and predictable.",
+            "metric_1_label": "Average INCI length",
+            "metric_1_value": "12 \u2013 18 disclosed compounds",
+            "metric_2_label": "Formulation note",
+            "metric_2_value": "Fragrance-free & vegan"
+          }
+        },
+        "ch-2": {
+          "type": "chapter",
+          "settings": {
+            "stamp": "PH 4.2 \u2013 5.5",
+            "kicker": "DISCIPLINE 02 \u00b7 PH CALIBRATION",
+            "title": "Tuned to skin-friendly acidity",
+            "text": "Each cleanser, toner, and serum is documented with its exact pH range so exfoliating acids and balancing vitamins layer harmoniously.",
+            "metric_1_label": "Exfoliating window",
+            "metric_1_value": "pH 4.0 \u2013 4.5 (PHA)",
+            "metric_2_label": "Daily barrier window",
+            "metric_2_value": "pH 5.2 \u2013 5.5 (Serums & Creams)"
+          }
+        },
+        "ch-3": {
+          "type": "chapter",
+          "settings": {
+            "stamp": "WEIGHT 01 \u2192 04",
+            "kicker": "DISCIPLINE 03 \u00b7 TEXTURE ARCHITECTURE",
+            "title": "Engineered from water to lipid",
+            "text": "Emulsions are graded by viscosity weight so aqueous humectants absorb first and ceramide creams lock in comfort without pilling.",
+            "metric_1_label": "Layering order",
+            "metric_1_value": "Ascending density (Light \u2192 Rich)",
+            "metric_2_label": "Daytime finish",
+            "metric_2_value": "Breathable satin dry-down"
+          }
+        }
+      },
+      "block_order": [
+        "ch-1",
+        "ch-2",
+        "ch-3"
+      ],
+      "settings": {
+        "color_scheme": "scheme-3",
+        "index_code": "03",
+        "eyebrow": "THE CLINICAL METHOD",
+        "heading": "Three disciplines behind every bottle",
+        "subheading": "Scroll through our formulation principles \u2014 from active concentration and pH balance to breathable lipid sealing."
+      }
     }
   },
   "order": [
     "hero",
+    "marquee",
     "skin_goals",
     "formulation_matrix",
+    "sticky_monograph",
     "texture_ritual",
     "texture_compare",
     "categories",

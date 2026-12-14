@@ -68,7 +68,7 @@
   </div>
 
   {%- if layer_count > 0 -%}
-    <ol class="texture-layering__grid" role="list" style="--layer-cols: {{ desktop_cols }};">
+    <ol class="texture-layering__grid" role="list" style="--layer-cols: {{ desktop_cols }};" data-stagger>
       {%- for block in layer_blocks -%}
         {%- liquid
           assign step_num = block.settings.step_number | strip
@@ -96,6 +96,7 @@
         <li
           class="texture-card"
           data-texture-card
+          data-stagger-item
           data-layer-phase="{{ block.settings.phase }}"
           {{ block.shopify_attributes }}
         >

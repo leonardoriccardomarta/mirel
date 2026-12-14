@@ -1,8 +1,8 @@
 {%- comment -%}
-  Hero "Clinical Manifesto" — asymmetric 1px-grid-divided monograph banner.
-  Left column: serial monograph index, editorial serif manifesto headline, clinical stamps, and hairline-anchored CTA.
-  Right column: architectural specimen image frame attached to a 3-cell Batch Overview technical dossier.
-  Gracefully hides optional stamps or batch spec rows when left blank by the merchant.
+  Hero "Clinical Manifesto" — monumental full-viewport architectural showcase.
+  Features staggered kinetic split-line typography, a bespoke orbiting SVG monograph seal,
+  scroll-linked parallax specimen photography with ambient breathe, and a floating frosted-glass
+  pH calibration dossier with visual 0-14 pH ruler.
 {%- endcomment -%}
 
 {%- liquid
@@ -26,130 +26,169 @@
   if section.settings.stamp_1 != blank or section.settings.stamp_2 != blank or section.settings.stamp_3 != blank
     assign has_stamps = true
   endif
+  assign seal_text = section.settings.seal_text | strip
 -%}
 
-<section class="hero-manifesto {% render 'color-scheme', scheme: section.settings.color_scheme %}">
-  <div class="page-width">
-    <div class="hero-manifesto__frame">
-      <div class="hero-manifesto__grid">
-        <div class="hero-manifesto__editorial">
-          <div class="hero-manifesto__topbar">
-            {%- if section.settings.index_code != blank or section.settings.eyebrow != blank -%}
-              <p class="monograph-index">
-                {%- if section.settings.index_code != blank -%}
-                  <span class="monograph-index__num">{{ section.settings.index_code | escape }}</span>
-                {%- endif -%}
-                {%- if section.settings.index_code != blank and section.settings.eyebrow != blank -%}
-                  <span class="monograph-index__sep" aria-hidden="true">/</span>
-                {%- endif -%}
-                {%- if section.settings.eyebrow != blank -%}
-                  <span>{{ section.settings.eyebrow | escape }}</span>
-                {%- endif -%}
-              </p>
+<section
+  class="hero-manifesto hero-manifesto--full {% render 'color-scheme', scheme: section.settings.color_scheme %}"
+  data-hero-animate
+>
+  <div class="hero-manifesto__grid">
+    <div class="hero-manifesto__editorial">
+      <div class="hero-manifesto__topbar">
+        {%- if section.settings.index_code != blank or section.settings.eyebrow != blank -%}
+          <p class="monograph-index">
+            {%- if section.settings.index_code != blank -%}
+              <span class="monograph-index__num">{{ section.settings.index_code | escape }}</span>
             {%- endif -%}
+            {%- if section.settings.index_code != blank and section.settings.eyebrow != blank -%}
+              <span class="monograph-index__sep" aria-hidden="true">/</span>
+            {%- endif -%}
+            {%- if section.settings.eyebrow != blank -%}
+              <span>{{ section.settings.eyebrow | escape }}</span>
+            {%- endif -%}
+          </p>
+        {%- endif -%}
 
-            {%- if has_stamps -%}
-              <div class="hero-manifesto__stamps">
-                {%- if section.settings.stamp_1 != blank -%}
-                  <span class="monograph-stamp">{{ section.settings.stamp_1 | escape }}</span>
-                {%- endif -%}
-                {%- if section.settings.stamp_2 != blank -%}
-                  <span class="monograph-stamp monograph-stamp--accent">{{ section.settings.stamp_2 | escape }}</span>
-                {%- endif -%}
-                {%- if section.settings.stamp_3 != blank -%}
-                  <span class="monograph-stamp monograph-stamp--note">{{ section.settings.stamp_3 | escape }}</span>
-                {%- endif -%}
-              </div>
+        {%- if has_stamps -%}
+          <div class="hero-manifesto__stamps">
+            {%- if section.settings.stamp_1 != blank -%}
+              <span class="monograph-stamp">{{ section.settings.stamp_1 | escape }}</span>
+            {%- endif -%}
+            {%- if section.settings.stamp_2 != blank -%}
+              <span class="monograph-stamp monograph-stamp--accent">{{ section.settings.stamp_2 | escape }}</span>
+            {%- endif -%}
+            {%- if section.settings.stamp_3 != blank -%}
+              <span class="monograph-stamp monograph-stamp--note">{{ section.settings.stamp_3 | escape }}</span>
             {%- endif -%}
           </div>
+        {%- endif -%}
+      </div>
 
-          <div class="hero-manifesto__body">
+      <div class="hero-manifesto__body">
+        {%- if section.settings.heading != blank or section.settings.heading_italic != blank -%}
+          <h1 class="hero-manifesto__heading">
             {%- if section.settings.heading != blank -%}
-              <h1 class="hero-manifesto__heading">{{ section.settings.heading | escape }}</h1>
+              <span class="kinetic-line">
+                <span class="kinetic-line__inner" style="--line-i: 0;">{{ section.settings.heading | escape }}</span>
+              </span>
             {%- endif -%}
-
-            {%- if section.settings.text != blank -%}
-              <p class="hero-manifesto__text">{{ section.settings.text | escape }}</p>
+            {%- if section.settings.heading_italic != blank -%}
+              <span class="kinetic-line">
+                <em class="kinetic-line__inner hero-manifesto__italic" style="--line-i: 1;">{{ section.settings.heading_italic | escape }}</em>
+              </span>
             {%- endif -%}
-          </div>
+          </h1>
+        {%- endif -%}
 
-          {%- if section.settings.button_label != blank or section.settings.secondary_button_label != blank -%}
-            <div class="hero-manifesto__actions">
-              {%- if section.settings.button_label != blank -%}
-                <a class="hero-manifesto__cta" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">
-                  <span>{{ section.settings.button_label | escape }}</span>
-                  <span class="hero-manifesto__cta-arrow mono" aria-hidden="true">&rarr;</span>
-                </a>
-              {%- endif -%}
-              {%- if section.settings.secondary_button_label != blank -%}
-                <a class="hero-manifesto__cta hero-manifesto__cta--secondary" href="{{ section.settings.secondary_button_link | default: '#MainContent' }}">
-                  <span>{{ section.settings.secondary_button_label | escape }}</span>
-                  <span class="hero-manifesto__cta-arrow mono" aria-hidden="true">&rarr;</span>
-                </a>
-              {%- endif -%}
+        <div class="hero-manifesto__thesis-row">
+          {%- if section.settings.text != blank -%}
+            <p class="hero-manifesto__text">{{ section.settings.text | escape }}</p>
+          {%- endif -%}
+
+          {%- if section.settings.show_seal and seal_text != blank -%}
+            <div class="hero-seal" aria-hidden="true">
+              <svg class="hero-seal__ring" viewBox="0 0 120 120" width="96" height="96">
+                <defs>
+                  <path id="HeroSealPath-{{ section.id }}" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
+                </defs>
+                <text class="hero-seal__text">
+                  <textPath href="#HeroSealPath-{{ section.id }}" startOffset="0%">{{ seal_text | escape }}</textPath>
+                </text>
+              </svg>
+              <span class="hero-seal__core mono">{{ section.settings.index_code | default: '00' | escape }}</span>
             </div>
           {%- endif -%}
         </div>
+      </div>
 
-        <div class="hero-manifesto__specimen">
-          <div class="hero-manifesto__media">
-            {%- if section.settings.image != blank -%}
-              {%- assign hero_alt = section.settings.image.alt | default: section.settings.heading -%}
-              {{
-                section.settings.image
-                | image_url: width: 1600
-                | image_tag:
-                  loading: 'eager',
-                  fetchpriority: 'high',
-                  sizes: '(min-width: 990px) 46vw, 100vw',
-                  widths: '600, 900, 1200, 1600',
-                  alt: hero_alt,
-                  class: 'hero-manifesto__img'
-              }}
-            {%- else -%}
-              {{ 'lifestyle-2' | placeholder_svg_tag: 'hero-manifesto__img placeholder' }}
-            {%- endif -%}
-            {%- if section.settings.figure_caption != blank -%}
-              <span class="hero-manifesto__fig mono">{{ section.settings.figure_caption | escape }}</span>
-            {%- endif -%}
-          </div>
+      {%- if section.settings.button_label != blank or section.settings.secondary_button_label != blank -%}
+        <div class="hero-manifesto__actions">
+          {%- if section.settings.button_label != blank -%}
+            <a class="hero-manifesto__cta btn-curtain" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">
+              <span class="btn-curtain__label">{{ section.settings.button_label | escape }}</span>
+              <span class="hero-manifesto__cta-arrow mono btn-curtain__label" aria-hidden="true">&rarr;</span>
+            </a>
+          {%- endif -%}
+          {%- if section.settings.secondary_button_label != blank -%}
+            <a class="hero-manifesto__cta hero-manifesto__cta--secondary btn-curtain" href="{{ section.settings.secondary_button_link | default: '#MainContent' }}">
+              <span class="btn-curtain__label">{{ section.settings.secondary_button_label | escape }}</span>
+              <span class="hero-manifesto__cta-arrow mono btn-curtain__label" aria-hidden="true">&rarr;</span>
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
 
-          {%- if has_dossier -%}
-            <div class="hero-manifesto__dossier">
-              <div class="hero-manifesto__dossier-head">
-                {%- if section.settings.dossier_heading != blank -%}
-                  <span class="hero-manifesto__dossier-title mono">{{ section.settings.dossier_heading | escape }}</span>
-                {%- endif -%}
-                {%- if section.settings.ph_stamp != blank -%}
-                  <span class="monograph-stamp monograph-stamp--note">{{ section.settings.ph_stamp | escape }}</span>
-                {%- endif -%}
+    <div class="hero-manifesto__specimen">
+      <div class="hero-manifesto__media" data-curtain>
+        <div class="hero-manifesto__parallax" data-parallax="24">
+          {%- if section.settings.image != blank -%}
+            {%- assign hero_alt = section.settings.image.alt | default: section.settings.heading -%}
+            {{
+              section.settings.image
+              | image_url: width: 2000
+              | image_tag:
+                loading: 'eager',
+                fetchpriority: 'high',
+                sizes: '(min-width: 990px) 50vw, 100vw',
+                widths: '600, 900, 1200, 1600, 2000',
+                alt: hero_alt,
+                class: 'hero-manifesto__img'
+            }}
+          {%- else -%}
+            {{ 'lifestyle-2' | placeholder_svg_tag: 'hero-manifesto__img placeholder' }}
+          {%- endif -%}
+        </div>
+
+        {%- if section.settings.figure_caption != blank -%}
+          <span class="hero-manifesto__fig mono">{{ section.settings.figure_caption | escape }}</span>
+        {%- endif -%}
+
+        {%- if has_dossier -%}
+          <div class="hero-manifesto__glass-card">
+            <div class="hero-manifesto__dossier-head">
+              {%- if section.settings.dossier_heading != blank -%}
+                <span class="hero-manifesto__dossier-title mono">{{ section.settings.dossier_heading | escape }}</span>
+              {%- endif -%}
+              {%- if section.settings.ph_stamp != blank -%}
+                <span class="monograph-stamp monograph-stamp--note">{{ section.settings.ph_stamp | escape }}</span>
+              {%- endif -%}
+            </div>
+
+            <div class="ph-ruler" aria-hidden="true">
+              <span class="ph-ruler__end mono">0</span>
+              <div class="ph-ruler__track">
+                <span class="ph-ruler__window"></span>
+                <span class="ph-ruler__pulse"></span>
               </div>
-
-              {%- if has_spec_1 or has_spec_2 or has_spec_3 -%}
-                <dl class="hero-manifesto__specs">
-                  {%- if has_spec_1 -%}
-                    <div class="hero-manifesto__spec">
-                      <dt class="hero-manifesto__spec-label mono">{{ section.settings.spec_1_label | escape }}</dt>
-                      <dd class="hero-manifesto__spec-value">{{ section.settings.spec_1_value | escape }}</dd>
-                    </div>
-                  {%- endif -%}
-                  {%- if has_spec_2 -%}
-                    <div class="hero-manifesto__spec">
-                      <dt class="hero-manifesto__spec-label mono">{{ section.settings.spec_2_label | escape }}</dt>
-                      <dd class="hero-manifesto__spec-value">{{ section.settings.spec_2_value | escape }}</dd>
-                    </div>
-                  {%- endif -%}
-                  {%- if has_spec_3 -%}
-                    <div class="hero-manifesto__spec">
-                      <dt class="hero-manifesto__spec-label mono">{{ section.settings.spec_3_label | escape }}</dt>
-                      <dd class="hero-manifesto__spec-value">{{ section.settings.spec_3_value | escape }}</dd>
-                    </div>
-                  {%- endif -%}
-                </dl>
-              {%- endif -%}
+              <span class="ph-ruler__end mono">14</span>
             </div>
-          {%- endif -%}
-        </div>
+
+            {%- if has_spec_1 or has_spec_2 or has_spec_3 -%}
+              <dl class="hero-manifesto__specs">
+                {%- if has_spec_1 -%}
+                  <div class="hero-manifesto__spec">
+                    <dt class="hero-manifesto__spec-label mono">{{ section.settings.spec_1_label | escape }}</dt>
+                    <dd class="hero-manifesto__spec-value">{{ section.settings.spec_1_value | escape }}</dd>
+                  </div>
+                {%- endif -%}
+                {%- if has_spec_2 -%}
+                  <div class="hero-manifesto__spec">
+                    <dt class="hero-manifesto__spec-label mono">{{ section.settings.spec_2_label | escape }}</dt>
+                    <dd class="hero-manifesto__spec-value">{{ section.settings.spec_2_value | escape }}</dd>
+                  </div>
+                {%- endif -%}
+                {%- if has_spec_3 -%}
+                  <div class="hero-manifesto__spec">
+                    <dt class="hero-manifesto__spec-label mono">{{ section.settings.spec_3_label | escape }}</dt>
+                    <dd class="hero-manifesto__spec-value">{{ section.settings.spec_3_value | escape }}</dd>
+                  </div>
+                {%- endif -%}
+              </dl>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
       </div>
     </div>
   </div>
@@ -181,13 +220,31 @@
       "type": "text",
       "id": "heading",
       "label": "t:sections.hero.settings.heading.label",
-      "default": "A radical method for formulation-led skincare"
+      "default": "A radical method for"
+    },
+    {
+      "type": "text",
+      "id": "heading_italic",
+      "label": "t:sections.hero.settings.heading_italic.label",
+      "default": "formulation-led skincare"
     },
     {
       "type": "textarea",
       "id": "text",
       "label": "t:sections.hero.settings.text.label",
       "default": "Precision-calibrated cosmetic formulas documented by active concentration, pH balance, and layering weight."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_seal",
+      "label": "t:sections.hero.settings.show_seal.label",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "seal_text",
+      "label": "t:sections.hero.settings.seal_text.label",
+      "default": "CLINICAL MONOGRAPH · PH CALIBRATED · FULL INCI · "
     },
     {
       "type": "text",
