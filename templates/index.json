@@ -1,32 +1,9 @@
 {
   "sections": {
     "hero": {
-      "type": "hero",
+      "type": "atelier-hero",
       "settings": {
-        "color_scheme": "scheme-1",
-        "index_code": "00",
-        "eyebrow": "CLINICAL MANIFESTO",
-        "heading": "A radical method for",
-        "text": "Precision-calibrated cosmetic formulas documented by active concentration, pH balance, and layering weight.",
-        "stamp_1": "VEGAN FORMULA",
-        "stamp_2": "BATCH NO. 04",
-        "stamp_3": "FRAGRANCE FREE",
-        "button_label": "Explore formulations",
-        "button_link": "/collections/all",
-        "secondary_button_label": "Formulation matrix",
-        "secondary_button_link": "#MainContent",
-        "figure_caption": "FIG. 01 \u00b7 BOTANICAL SPECIMEN",
-        "dossier_heading": "BATCH OVERVIEW / 01",
-        "ph_stamp": "[PH RANGE 4.8 \u2013 5.5]",
-        "spec_1_label": "Key molecules",
-        "spec_1_value": "Niacinamide 10%, PHA 5%, Ceramide NP",
-        "spec_2_label": "System",
-        "spec_2_value": "04-step AM / PM layering",
-        "spec_3_label": "Transparency",
-        "spec_3_value": "Full INCI + compatibility notes",
-        "heading_italic": "formulation-led skincare",
-        "show_seal": true,
-        "seal_text": "CLINICAL MONOGRAPH \u00b7 PH CALIBRATED \u00b7 FULL INCI \u00b7 "
+        "color_scheme": "scheme-1"
       }
     },
     "skin_goals": {
@@ -35,45 +12,45 @@
         "goal-1": {
           "type": "goal",
           "settings": {
-            "kicker": "REGIMEN 01 \u00b7 HYDRATION",
+            "kicker": "REGIMEN 01 · HYDRATION",
             "title": "Deep hydration & elasticity",
             "description": "Multi-weight humectants layered under a breathable lipid seal to keep dry or dehydrated skin comfortable all day.",
             "skin_types": "Dry, dehydrated, normal",
-            "key_active": "Hyaluronic Acid 2% \u00b7 Panthenol 5%",
-            "cadence": "AM & PM \u00b7 Daily"
+            "key_active": "Hyaluronic Acid 2% · Panthenol 5%",
+            "cadence": "AM & PM · Daily"
           }
         },
         "goal-2": {
           "type": "goal",
           "settings": {
-            "kicker": "REGIMEN 02 \u00b7 BARRIER",
+            "kicker": "REGIMEN 02 · BARRIER",
             "title": "Barrier calm & comfort",
             "description": "Minimal-ingredient emulsions built around skin-identical ceramides and squalane for reactive or sensitised skin.",
             "skin_types": "Sensitive, reactive, dry",
-            "key_active": "Ceramide NP 3% \u00b7 Squalane 5%",
-            "cadence": "AM & PM \u00b7 Daily"
+            "key_active": "Ceramide NP 3% · Squalane 5%",
+            "cadence": "AM & PM · Daily"
           }
         },
         "goal-3": {
           "type": "goal",
           "settings": {
-            "kicker": "REGIMEN 03 \u00b7 CLARITY",
+            "kicker": "REGIMEN 03 · CLARITY",
             "title": "Surface texture & tone",
             "description": "Gentle polyhydroxy acids paired with balancing niacinamide for smoother-feeling texture without harsh stripping.",
             "skin_types": "Combination, blemish-prone, normal",
-            "key_active": "PHA 5% \u00b7 Niacinamide 10%",
-            "cadence": "PM \u00b7 2\u20133\u00d7 Weekly"
+            "key_active": "PHA 5% · Niacinamide 10%",
+            "cadence": "PM · 2–3× Weekly"
           }
         },
         "goal-4": {
           "type": "goal",
           "settings": {
-            "kicker": "REGIMEN 04 \u00b7 PROTECT",
+            "kicker": "REGIMEN 04 · PROTECT",
             "title": "Daily mineral protection",
             "description": "Featherweight daytime layers designed to sit cleanly beneath mineral broad-spectrum UV care without pilling.",
             "skin_types": "All skin types",
-            "key_active": "Zinc Oxide \u00b7 Ectoin",
-            "cadence": "AM \u00b7 Final Step"
+            "key_active": "Zinc Oxide · Ectoin",
+            "cadence": "AM · Final Step"
           }
         }
       },
@@ -99,7 +76,7 @@
           "settings": {
             "code": "F-01",
             "title": "PHA Refining Toner",
-            "routine_step": "STEP 01 \u00b7 PM",
+            "routine_step": "STEP 01 · PM",
             "skin_goal": "Texture refinement",
             "active_molecule": "Gluconolactone (PHA) 5%",
             "ph_value": "4.2",
@@ -111,7 +88,7 @@
           "settings": {
             "code": "F-02",
             "title": "Niacinamide Balancing Serum",
-            "routine_step": "STEP 02 \u00b7 AM/PM",
+            "routine_step": "STEP 02 · AM/PM",
             "skin_goal": "Tone & sebum balance",
             "active_molecule": "Niacinamide 10% + Zinc PCA 1%",
             "ph_value": "5.5",
@@ -123,7 +100,7 @@
           "settings": {
             "code": "F-03",
             "title": "Multi-Weight Hydration Serum",
-            "routine_step": "STEP 03 \u00b7 AM/PM",
+            "routine_step": "STEP 03 · AM/PM",
             "skin_goal": "Deep water binding",
             "active_molecule": "Hyaluronic Acid 2% + Panthenol 5%",
             "ph_value": "5.3",
@@ -135,7 +112,7 @@
           "settings": {
             "code": "F-04",
             "title": "Ceramide Lipid Barrier Cream",
-            "routine_step": "STEP 04 \u00b7 AM/PM",
+            "routine_step": "STEP 04 · AM/PM",
             "skin_goal": "Lipid seal & comfort",
             "active_molecule": "Ceramide NP 3% + Squalane 5%",
             "ph_value": "5.4",
@@ -156,7 +133,7 @@
         "heading": "Compare by molecule, pH, and weight",
         "subheading": "Filter and sort active formulas by pH calibration and texture density to pair compatible layers.",
         "enable_quick_add": true,
-        "footer_note": "SPECIFICATION NOTE \u00b7 APPLY LOWEST TEXTURE WEIGHT FIRST",
+        "footer_note": "SPECIFICATION NOTE · APPLY LOWEST TEXTURE WEIGHT FIRST",
         "button_label": "Open full technical catalogue",
         "button_link": "/collections/all"
       }
@@ -168,7 +145,7 @@
           "type": "layer",
           "settings": {
             "step_number": "01",
-            "texture_type": "PREP \u00b7 WATER-WEIGHT",
+            "texture_type": "PREP · WATER-WEIGHT",
             "title": "Prep & rebalance",
             "weight_level": 1,
             "finish": "Weightless, matte-fresh",
@@ -180,7 +157,7 @@
           "type": "layer",
           "settings": {
             "step_number": "02",
-            "texture_type": "TREAT \u00b7 FLUID SERUM",
+            "texture_type": "TREAT · FLUID SERUM",
             "title": "Targeted active serum",
             "weight_level": 2,
             "finish": "Dewy, fast-absorbing",
@@ -192,7 +169,7 @@
           "type": "layer",
           "settings": {
             "step_number": "03",
-            "texture_type": "HYDRATE \u00b7 EMULSION",
+            "texture_type": "HYDRATE · EMULSION",
             "title": "Lipid barrier cream",
             "weight_level": 3,
             "finish": "Satin, cushioned comfort",
@@ -204,7 +181,7 @@
           "type": "layer",
           "settings": {
             "step_number": "04",
-            "texture_type": "PROTECT \u00b7 MINERAL SHIELD",
+            "texture_type": "PROTECT · MINERAL SHIELD",
             "title": "Daytime UV veil",
             "weight_level": 4,
             "finish": "Sheer, velvety dry-down",
@@ -221,7 +198,7 @@
       ],
       "settings": {
         "color_scheme": "scheme-1",
-        "eyebrow": "LAYERING STEPS \u00b7 AM TO PM",
+        "eyebrow": "LAYERING STEPS · AM TO PM",
         "heading": "Layer from light to rich",
         "subheading": "Apply formulas in ascending texture density so every molecule settles cleanly, morning or evening.",
         "show_phase_toggle": true,
@@ -239,9 +216,9 @@
         "spec_1_label": "Protocol",
         "spec_1_value": "Step 01 Toner + Step 03 Ceramide Emulsion",
         "spec_2_label": "Finish profile",
-        "spec_2_value": "Non-greasy \u00b7 Satin breathable layer",
-        "before_label": "STATE A \u00b7 BARE",
-        "after_label": "STATE B \u00b7 LAYERED",
+        "spec_2_value": "Non-greasy · Satin breathable layer",
+        "before_label": "STATE A · BARE",
+        "after_label": "STATE B · LAYERED",
         "button_label": "Explore the range",
         "button_link": "/collections/all"
       }
@@ -285,7 +262,7 @@
           "type": "ingredient",
           "settings": {
             "name": "Niacinamide",
-            "inci_name": "Niacinamide \u00b7 Vitamin B3",
+            "inci_name": "Niacinamide · Vitamin B3",
             "description": "A versatile water-soluble vitamin included across our balancing serums to support an even, calm-looking complexion.",
             "function": "Tone & sebum balance",
             "skin_types": "All skin types",
@@ -296,7 +273,7 @@
           "type": "ingredient",
           "settings": {
             "name": "Gluconolactone",
-            "inci_name": "Gluconolactone \u00b7 PHA",
+            "inci_name": "Gluconolactone · PHA",
             "description": "A larger-molecule polyhydroxy acid that gently exfoliates surface buildup while acting as a humectant.",
             "function": "Gentle surface refinement",
             "skin_types": "Sensitive, combination, normal",
@@ -307,7 +284,7 @@
           "type": "ingredient",
           "settings": {
             "name": "Ceramide NP",
-            "inci_name": "Ceramide NP \u00b7 Skin-identical Lipid",
+            "inci_name": "Ceramide NP · Skin-identical Lipid",
             "description": "A structural lipid paired with plant-derived squalane to cushion dry skin and lock in aqueous serums.",
             "function": "Moisture barrier comfort",
             "skin_types": "Dry, reactive, compromised",
@@ -500,7 +477,7 @@
         "color_scheme": "scheme-4",
         "aria_label": "Formulation specifications",
         "speed": 34,
-        "secondary_ticker": "BATCH CALIBRATED \u00b7 01 PREP \u2192 02 TREAT \u2192 03 HYDRATE \u2192 04 PROTECT \u00b7 FULL INCI DISCLOSURE \u00b7 FRAGRANCE FREE \u00b7 "
+        "secondary_ticker": "BATCH CALIBRATED · 01 PREP → 02 TREAT → 03 HYDRATE → 04 PROTECT · FULL INCI DISCLOSURE · FRAGRANCE FREE · "
       }
     },
     "sticky_monograph": {
@@ -510,11 +487,11 @@
           "type": "chapter",
           "settings": {
             "stamp": "INCI TRANSPARENT",
-            "kicker": "DISCIPLINE 01 \u00b7 MOLECULAR PURITY",
+            "kicker": "DISCIPLINE 01 · MOLECULAR PURITY",
             "title": "Every ingredient earns its place",
             "text": "Short, deliberate ingredient architectures free from unnecessary fragrance so daily layering stays calm and predictable.",
             "metric_1_label": "Average INCI length",
-            "metric_1_value": "12 \u2013 18 disclosed compounds",
+            "metric_1_value": "12 – 18 disclosed compounds",
             "metric_2_label": "Formulation note",
             "metric_2_value": "Fragrance-free & vegan"
           }
@@ -522,25 +499,25 @@
         "ch-2": {
           "type": "chapter",
           "settings": {
-            "stamp": "PH 4.2 \u2013 5.5",
-            "kicker": "DISCIPLINE 02 \u00b7 PH CALIBRATION",
+            "stamp": "PH 4.2 – 5.5",
+            "kicker": "DISCIPLINE 02 · PH CALIBRATION",
             "title": "Tuned to skin-friendly acidity",
             "text": "Each cleanser, toner, and serum is documented with its exact pH range so exfoliating acids and balancing vitamins layer harmoniously.",
             "metric_1_label": "Exfoliating window",
-            "metric_1_value": "pH 4.0 \u2013 4.5 (PHA)",
+            "metric_1_value": "pH 4.0 – 4.5 (PHA)",
             "metric_2_label": "Daily barrier window",
-            "metric_2_value": "pH 5.2 \u2013 5.5 (Serums & Creams)"
+            "metric_2_value": "pH 5.2 – 5.5 (Serums & Creams)"
           }
         },
         "ch-3": {
           "type": "chapter",
           "settings": {
-            "stamp": "WEIGHT 01 \u2192 04",
-            "kicker": "DISCIPLINE 03 \u00b7 TEXTURE ARCHITECTURE",
+            "stamp": "WEIGHT 01 → 04",
+            "kicker": "DISCIPLINE 03 · TEXTURE ARCHITECTURE",
             "title": "Engineered from water to lipid",
             "text": "Emulsions are graded by viscosity weight so aqueous humectants absorb first and ceramide creams lock in comfort without pilling.",
             "metric_1_label": "Layering order",
-            "metric_1_value": "Ascending density (Light \u2192 Rich)",
+            "metric_1_value": "Ascending density (Light → Rich)",
             "metric_2_label": "Daytime finish",
             "metric_2_value": "Breathable satin dry-down"
           }
@@ -556,7 +533,7 @@
         "index_code": "03",
         "eyebrow": "THE CLINICAL METHOD",
         "heading": "Three disciplines behind every bottle",
-        "subheading": "Scroll through our formulation principles \u2014 from active concentration and pH balance to breathable lipid sealing."
+        "subheading": "Scroll through our formulation principles — from active concentration and pH balance to breathable lipid sealing."
       }
     }
   },

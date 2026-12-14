@@ -18,19 +18,19 @@
             "type": "color",
             "id": "background",
             "label": "t:settings_schema.color_schemes.settings.background.label",
-            "default": "#FAF8F5"
+            "default": "#EFE8DE"
           },
           {
             "type": "color",
             "id": "surface",
             "label": "t:settings_schema.color_schemes.settings.surface.label",
-            "default": "#F2EDE6"
+            "default": "#E4DACB"
           },
           {
             "type": "color",
             "id": "text",
             "label": "t:settings_schema.color_schemes.settings.text.label",
-            "default": "#171A17"
+            "default": "#1C1412"
           },
           {
             "type": "color",
@@ -42,25 +42,25 @@
             "type": "color",
             "id": "border",
             "label": "t:settings_schema.color_schemes.settings.border.label",
-            "default": "#DED7CC"
+            "default": "#CFC2AE"
           },
           {
             "type": "color",
             "id": "accent",
             "label": "t:settings_schema.color_schemes.settings.accent.label",
-            "default": "#1E382A"
+            "default": "#4A1F22"
           },
           {
             "type": "color",
             "id": "accent_hover",
             "label": "t:settings_schema.color_schemes.settings.accent_hover.label",
-            "default": "#14271D"
+            "default": "#33151A"
           },
           {
             "type": "color",
             "id": "on_accent",
             "label": "t:settings_schema.color_schemes.settings.on_accent.label",
-            "default": "#FAF8F5"
+            "default": "#EFE8DE"
           }
         ],
         "role": {
@@ -91,13 +91,13 @@
         "type": "color",
         "id": "color_badge_background",
         "label": "t:settings_schema.colors.settings.color_badge_background.label",
-        "default": "#1E382A"
+        "default": "#4A1F22"
       },
       {
         "type": "color",
         "id": "color_badge_text",
         "label": "t:settings_schema.colors.settings.color_badge_text.label",
-        "default": "#FAF8F5"
+        "default": "#EFE8DE"
       },
       {
         "type": "color",
@@ -115,13 +115,13 @@
         "type": "font_picker",
         "id": "type_heading_font",
         "label": "t:settings_schema.typography.settings.type_heading_font.label",
-        "default": "playfair_display_n4"
+        "default": "cormorant_garamond_n4"
       },
       {
         "type": "font_picker",
         "id": "type_body_font",
         "label": "t:settings_schema.typography.settings.type_body_font.label",
-        "default": "inter_n4"
+        "default": "jost_n4"
       },
       {
         "type": "font_picker",

@@ -47,9 +47,9 @@
   endcase
 
   assign sale_brightness = settings.color_sale | color_brightness
-  assign sale_badge_text = '#FAF8F5'
+  assign sale_badge_text = '#EFE8DE'
   if sale_brightness >= 145
-    assign sale_badge_text = '#171A17'
+    assign sale_badge_text = '#1C1412'
   endif
 
   assign note_color = settings.color_note | default: '#A14524'

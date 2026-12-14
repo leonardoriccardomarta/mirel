@@ -1,10 +1,10 @@
 {
   "current": {
     "color_sale": "#A14524",
-    "color_badge_background": "#1E382A",
-    "color_badge_text": "#FAF8F5",
-    "type_heading_font": "playfair_display_n4",
-    "type_body_font": "inter_n4",
+    "color_badge_background": "#4A1F22",
+    "color_badge_text": "#EFE8DE",
+    "type_heading_font": "cormorant_garamond_n4",
+    "type_body_font": "jost_n4",
     "type_base_size": 16,
     "type_heading_scale": 100,
     "type_heading_case": "none",
@@ -52,14 +52,14 @@
     "color_schemes": {
       "scheme-1": {
         "settings": {
-          "background": "#FAF8F5",
-          "surface": "#F2EDE6",
-          "text": "#171A17",
+          "background": "#EFE8DE",
+          "surface": "#E4DACB",
+          "text": "#1C1412",
           "muted": "#55534D",
-          "border": "#DED7CC",
-          "accent": "#1E382A",
-          "accent_hover": "#14271D",
-          "on_accent": "#FAF8F5"
+          "border": "#CFC2AE",
+          "accent": "#4A1F22",
+          "accent_hover": "#33151A",
+          "on_accent": "#EFE8DE"
         }
       },
       "scheme-2": {
@@ -83,7 +83,7 @@
           "border": "#D9CCB8",
           "accent": "#7D451B",
           "accent_hover": "#5F3413",
-          "on_accent": "#FAF8F5"
+          "on_accent": "#EFE8DE"
         }
       },
       "scheme-4": {
@@ -106,10 +106,10 @@
   "presets": {
     "Mirel": {
       "color_sale": "#A14524",
-      "color_badge_background": "#1E382A",
-      "color_badge_text": "#FAF8F5",
-      "type_heading_font": "playfair_display_n4",
-      "type_body_font": "inter_n4",
+      "color_badge_background": "#4A1F22",
+      "color_badge_text": "#EFE8DE",
+      "type_heading_font": "cormorant_garamond_n4",
+      "type_body_font": "jost_n4",
       "type_base_size": 16,
       "type_heading_scale": 100,
       "type_heading_case": "none",
@@ -131,14 +131,14 @@
       "color_schemes": {
         "scheme-1": {
           "settings": {
-            "background": "#FAF8F5",
-            "surface": "#F2EDE6",
-            "text": "#171A17",
+            "background": "#EFE8DE",
+            "surface": "#E4DACB",
+            "text": "#1C1412",
             "muted": "#55534D",
-            "border": "#DED7CC",
-            "accent": "#1E382A",
-            "accent_hover": "#14271D",
-            "on_accent": "#FAF8F5"
+            "border": "#CFC2AE",
+            "accent": "#4A1F22",
+            "accent_hover": "#33151A",
+            "on_accent": "#EFE8DE"
           }
         },
         "scheme-2": {
@@ -162,7 +162,7 @@
             "border": "#D9CCB8",
             "accent": "#7D451B",
             "accent_hover": "#5F3413",
-            "on_accent": "#FAF8F5"
+            "on_accent": "#EFE8DE"
           }
         },
         "scheme-4": {

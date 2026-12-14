@@ -1,0 +1,100 @@
+{%- comment -%}
+  Atelier hero: an arched "niche" image (the silhouette of a flacon), an oversized serif title that
+  overlaps the arch, and a three-tier note pyramid (top / heart / base) that becomes the theme's
+  signature motif across hero, product cards and product page.
+{%- endcomment -%}
+
+<section class="atelier-hero {% render 'color-scheme', scheme: section.settings.color_scheme %}">
+  <div class="atelier-hero__inner">
+    <div class="atelier-hero__copy">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="atelier-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h1 class="atelier-hero__title">
+        {{- section.settings.heading | escape -}}
+        {%- if section.settings.heading_italic != blank -%}
+          <em>{{ section.settings.heading_italic | escape }}</em>
+        {%- endif -%}
+      </h1>
+      {%- if section.settings.text != blank -%}
+        <p class="atelier-hero__text">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.button_label != blank -%}
+        <a class="atelier-link" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">
+          <span>{{ section.settings.button_label | escape }}</span>
+          <svg width="40" height="8" viewBox="0 0 40 8" aria-hidden="true" focusable="false"><path d="M0 4h38M34 1l4 3-4 3" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div class="atelier-hero__stage">
+      <div class="atelier-arch">
+        {%- if section.settings.image != blank -%}
+          {{
+            section.settings.image
+            | image_url: width: 1400
+            | image_tag:
+              loading: 'eager',
+              fetchpriority: 'high',
+              widths: '600, 900, 1200, 1400',
+              sizes: '(min-width: 990px) 40vw, 90vw',
+              class: 'atelier-arch__img'
+          }}
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag: 'atelier-arch__img atelier-arch__placeholder' }}
+        {%- endif -%}
+      </div>
+
+      {%- if section.blocks.size > 0 -%}
+        <ol class="atelier-notes" aria-label="{{ section.settings.notes_label | escape }}">
+          {%- for block in section.blocks -%}
+            <li class="atelier-notes__item" {{ block.shopify_attributes }}>
+              <span class="atelier-notes__tier">{{ block.settings.tier | escape }}</span>
+              <span class="atelier-notes__value">{{ block.settings.value | escape }}</span>
+            </li>
+          {%- endfor -%}
+        </ol>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Atelier hero",
+  "tag": "section",
+  "class": "section-atelier-hero",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "image_picker", "id": "image", "label": "Image (portrait)" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Maison de parfum — Edition 01" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Scents kept" },
+    { "type": "text", "id": "heading_italic", "label": "Italic heading", "default": "in small batches" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Composed slowly, bottled by hand and numbered. Each fragrance opens, evolves and settles like a conversation." },
+    { "type": "text", "id": "button_label", "label": "Link label", "default": "Discover the collection" },
+    { "type": "url", "id": "button_link", "label": "Link" },
+    { "type": "text", "id": "notes_label", "label": "Notes accessible label", "default": "Olfactory notes" }
+  ],
+  "blocks": [
+    {
+      "type": "note",
+      "name": "Note",
+      "limit": 3,
+      "settings": [
+        { "type": "text", "id": "tier", "label": "Tier", "default": "Top" },
+        { "type": "text", "id": "value", "label": "Notes", "default": "Bergamot, pink pepper" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Atelier hero",
+      "blocks": [
+        { "type": "note", "settings": { "tier": "Top", "value": "Bergamot, pink pepper" } },
+        { "type": "note", "settings": { "tier": "Heart", "value": "Iris, damask rose" } },
+        { "type": "note", "settings": { "tier": "Base", "value": "Cedar, ambrette, musk" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

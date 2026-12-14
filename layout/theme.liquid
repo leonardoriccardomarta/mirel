@@ -51,6 +51,7 @@
 
     {{ 'base.css' | asset_url | stylesheet_tag: preload: true }}
     {{ 'theme.css' | asset_url | stylesheet_tag: preload: true }}
+    {{ 'atelier.css' | asset_url | stylesheet_tag: preload: true }}
 
     <script>
       document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
